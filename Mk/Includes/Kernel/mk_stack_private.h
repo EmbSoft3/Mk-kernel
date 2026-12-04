@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stack_private.h
-* @brief Déclaration des fonctions privées dédiées aux stack.
-* @date 17 septembre 2026
+* @brief Declaration of the private functions dedicated to stacks.
+* @date September 17, 2026
 *
 */
 
@@ -38,20 +38,20 @@
 #define MK_STACK_PRIVATE_H
 
 /**
- * @fn T_mkCode mk_stack_create ( T_mkStack* p_mkStack, uint32_t p_mkType, uint32_t* p_mkAddress, uint32_t p_mkSize );
- * @brief Cette fonction retourne la taille minimale d'une pile. \n
- *        Pour déterminer si la taille d'une stack est suffisante, cette fonction récupère le type du noyau 
- *        (flottant/non flottant) et compare la valeur du paramètre "p_mkSize" avec les constantes
- *        suivantes :
- *        \li \ref K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE   : taille minimale d'une pile non flottante pour un noyau configuré non flottant.
- *        \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE  : taille minimale d'une pile non flottante pour un noyau configuré en flottant.
- *        \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE : taille minimale d'une pile flottante pour un noyau configuré en flottant.
+ * @fn uint32_t mk_stack_getMinSize ( uint32_t p_mkType );
+ * @brief This function returns the minimum size of a stack. \n
+ *        To determine the minimum size of a stack, this function retrieves the kernel type
+ *        (floating/non-floating) and returns the value of one of the following
+ *        constants:
+ *        \li \ref K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE   : minimum size of a non-floating stack for a kernel configured as non-floating.
+ *        \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE  : minimum size of a non-floating stack for a kernel configured as floating.
+ *        \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE : minimum size of a floating stack for a kernel configured as floating.
  *
- * @param[in] p_mkType Ce paramètre contient le type de la stack à allouer. Les constantes suivantes peuvent être utilisées :
- *                     \li \ref K_MK_TYPE_DEFAULT  : la pile est de type non flottante.
- *                     \li \ref K_MK_TYPE_FLOATING : la pile est de type flottante.
+ * @param[in] p_mkType Type of the stack to allocate. The following constants can be used:
+ *                     \li \ref K_MK_TYPE_DEFAULT  : the stack is of non-floating type.
+ *                     \li \ref K_MK_TYPE_FLOATING : the stack is of floating type.
  *
- * @return Cette fonction retourne la taille de la stack en multiple de mots 32 bits.
+ * @return This function returns the size of the stack in multiples of 32-bit words.
  *
  */
 

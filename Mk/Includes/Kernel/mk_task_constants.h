@@ -78,13 +78,6 @@
 #define K_MK_TASK_IDLE_STACK_SIZE 0x80
 
 /**
- * @def K_MK_TASK_SIZE
- * @brief Cette constante définit la taille [en octets] d'une tâche de type \ref T_mkTask.
- */
-
-#define K_MK_TASK_SIZE 0x6C
-
-/**
  * @def K_MK_TASK_STACK_PATTERN
  * @brief Cette constante définit le pattern par défaut écrit dans la stack d'une tâche. \n
  *        Elle peut être modifiée par l'utilisateur.

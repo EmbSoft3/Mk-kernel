@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_types.h
-* @brief Déclaration des types dédiés aux tâches.
-* @date 4 mars 2018
+* @brief Declaration of the types dedicated to tasks.
+* @date March 4, 2018
 *
 */
 
@@ -39,199 +39,194 @@
 
 /**
  * @typedef T_mkAddress
- * @brief Déclaration du type T_mkAddress.
+ * @brief Declaration of the type T_mkAddress.
  */
 
 typedef void ( *T_mkAddress ) ( T_mkAddr );
 
 /**
  * @enum T_mkTaskListIndex
- * @brief Déclaration du type T_mkTaskListIndex.
+ * @brief Declaration of the type T_mkTaskListIndex.
  */
 
 typedef enum T_mkTaskListIndex
 {
-   K_MK_LIST_TASK = 0,                                   /*!< Ce code est l'index de la liste chainée contenant les tâches prêtes à être exécutées de même priorité. */
-   K_MK_LIST_SYNC = 1                                    /*!< Ce code est l'index de la liste chainée contenant les tâches bloquées d'un même objet de synchronisation. */
+   K_MK_LIST_TASK = 0,                                   /*!< This code is the index of the linked list containing the tasks of the same priority that are ready to be executed. */
+   K_MK_LIST_SYNC = 1                                    /*!< This code is the index of the linked list containing the tasks blocked on the same synchronization object. */
 } T_mkTaskListIndex;
 
 /**
  * @enum T_mkTaskType
- * @brief Déclaration du type T_mkTaskType.
+ * @brief Declaration of the type T_mkTaskType.
  */
 
 typedef enum T_mkTaskType
 {
-   K_MK_TYPE_DEFAULT = 0,                                /*!< Ce code indique que la tâche est de type non flottant, non priviligié. */
-   K_MK_TYPE_PRIVILEGED = 1,                             /*!< Ce code indique que la tâche est de type non flottant, priviligié. */
-   K_MK_TYPE_FLOATING = 2,                               /*!< Ce code indique que la tâche est de type flottant, non priviligié. */
-   K_MK_TYPE_FLOATING_PRIVILEGED = 3,                    /*!< Ce code indique que la tâche est de type flottant, priviligié. */
-   K_MK_TYPE_DYNAMIC = 4                                 /*!< Ce code indique que la stack attribuée à la tâche doit être allouée dynamiquement. */
+   K_MK_TYPE_DEFAULT = 0,                                /*!< This code indicates that the task is of non-floating, unprivileged type. */
+   K_MK_TYPE_PRIVILEGED = 1,                             /*!< This code indicates that the task is of non-floating, privileged type. */
+   K_MK_TYPE_FLOATING = 2,                               /*!< This code indicates that the task is of floating, unprivileged type. */
+   K_MK_TYPE_FLOATING_PRIVILEGED = 3,                    /*!< This code indicates that the task is of floating, privileged type. */
+   K_MK_TYPE_DYNAMIC = 4                                 /*!< This code indicates that the stack assigned to the task must be dynamically allocated. */
 } T_mkTaskType;
 
 /**
  * @enum T_mkTaskState
- * @brief Déclaration du type T_mkTaskState.
+ * @brief Declaration of the type T_mkTaskState.
  */
 
 typedef enum T_mkTaskState
 {
-   K_MK_STATE_NO = 0,                                    /*!< Ce code indique que la tâche est dans aucun état. */
-   K_MK_STATE_READY = 1,                                 /*!< Ce code indique que la tâche est dans l'état prêt à être exécuté. */
-   K_MK_STATE_DELAYED = 2,                               /*!< Ce code indique que la tâche est dans l'état temporisé. */
-   K_MK_STATE_READY_DELAYED = 3,                         /*!< Ce code indique que la tâche est dans l'état prêt à être exécuté ou temporisé. */
-   K_MK_STATE_SUSPENDED = 4,                             /*!< Ce code indique que la tâche est dans l'état suspendu. */
-   K_MK_STATE_READY_DELAYED_SUSPENDED = 7,               /*!< Ce code indique que la tâche est dans l'état prêt, temporisé ou suspendu. */
-   K_MK_STATE_BLOCKED = 8,                               /*!< Ce code indique que la tâche est dans l'état bloqué. */
-   K_MK_STATE_DELAYED_BLOCKED = 10,                      /*!< Ce code indique que la tâche est dans l'état bloqué et temporisé. */
-   K_MK_STATE_DELETED = 16                               /*!< Ce code indique que la tâche est dans l'état supprimé. */
+   K_MK_STATE_NO = 0,                                    /*!< This code indicates that the task is in no state. */
+   K_MK_STATE_READY = 1,                                 /*!< This code indicates that the task is in the ready-to-run state. */
+   K_MK_STATE_DELAYED = 2,                               /*!< This code indicates that the task is in the delayed state. */
+   K_MK_STATE_READY_DELAYED = 3,                         /*!< This code indicates that the task is in the ready-to-run or delayed state. */
+   K_MK_STATE_SUSPENDED = 4,                             /*!< This code indicates that the task is in the suspended state. */
+   K_MK_STATE_READY_DELAYED_SUSPENDED = 7,               /*!< This code indicates that the task is in the ready, delayed or suspended state. */
+   K_MK_STATE_BLOCKED = 8,                               /*!< This code indicates that the task is in the blocked state. */
+   K_MK_STATE_DELAYED_BLOCKED = 10,                      /*!< This code indicates that the task is in the blocked and delayed state. */
+   K_MK_STATE_DELETED = 16                               /*!< This code indicates that the task is in the deleted state. */
 } T_mkTaskState;
 
 /**
  * @struct T_mkTaskAttribute
- * @brief Déclaration du type T_mkTaskAttribute.
+ * @brief Declaration of the type T_mkTaskAttribute.
  */
 
 typedef enum T_mkTaskAttribute
 {
-   K_MK_ID = 0,                                          /*!< Ce code contient l'offset du champ "identifier" du bloc de contrôle d'une tâche. */
-   K_MK_TYPE = 1,                                        /*!< Ce code contient l'offset du champ "type" du bloc de contrôle d'une tâche. */
-   K_MK_STATE = 2,                                       /*!< Ce code contient l'offset du champ "state" du bloc de contrôle d'une tâche. */
-   K_MK_PRIORITY = 3,                                    /*!< Ce code contient l'offset du champ "priority" du bloc de contrôle d'une tâche. */
-   K_MK_CURRENT_PRIORITY = 4                             /*!< Ce code contient l'offset du champ "currentPriority" du bloc de contrôle d'une tâche. */
+   K_MK_ID = 0,                                          /*!< This code contains the offset of the "identifier" field of a task control block. */
+   K_MK_TYPE = 1,                                        /*!< This code contains the offset of the "type" field of a task control block. */
+   K_MK_STATE = 2,                                       /*!< This code contains the offset of the "state" field of a task control block. */
+   K_MK_PRIORITY = 3,                                    /*!< This code contains the offset of the "priority" field of a task control block. */
+   K_MK_CURRENT_PRIORITY = 4                             /*!< This code contains the offset of the "currentPriority" field of a task control block. */
 } T_mkTaskAttribute;
 
 /**
  * @struct T_mkStack
- * @brief Déclaration de la structure T_mkStack.
+ * @brief Declaration of the structure T_mkStack.
  */
 
 typedef struct T_mkStack T_mkStack;
 struct T_mkStack
 {
-   uint32_t* top;                                        /*!< Ce membre contient l'adresse du pointeur de stack. */
-   uint32_t* base;                                       /*!< Ce membre contient l'adresse de base de la stack. */
-   uint32_t* end;                                        /*!< Ce membre contient l'adresse de fin de la stack. */
-   uint32_t  size;                                       /*!< Ce membre contient la taille de la stack. */
+   uint32_t* top;                                        /*!< This member contains the address of the stack pointer. */
+   uint32_t* base;                                       /*!< This member contains the base address of the stack. */
+   uint32_t* end;                                        /*!< This member contains the end address of the stack. */
+   uint32_t  size;                                       /*!< This member contains the size of the stack. */
 };
 
 /**
  * @struct T_mkAttribute
- * @brief Déclaration de la structure T_mkAttribute.
+ * @brief Declaration of the structure T_mkAttribute.
  */
 
 typedef struct T_mkAttribute T_mkAttribute;
 struct T_mkAttribute
 {
-   uint32_t identifier;                                  /*!< Ce membre contient l'identifiant de la tâche. */
-   uint32_t type;                                        /*!< Ce membre contient le type de la tâche. */
-   uint32_t state;                                       /*!< Ce membre contient l'état de la tâche. */
-   uint32_t priority;                                    /*!< Ce membre contient la priorité de base de la tâche. */
-   uint32_t currentPriority;                             /*!< Ce membre contient la priorité courante de la tâche. */
+   uint32_t identifier;                                  /*!< This member contains the identifier of the task. */
+   uint32_t type;                                        /*!< This member contains the type of the task. */
+   uint32_t state;                                       /*!< This member contains the state of the task. */
+   uint32_t priority;                                    /*!< This member contains the base priority of the task. */
+   uint32_t currentPriority;                             /*!< This member contains the current priority of the task. */
 };
 
 /**
  * @struct T_mkFunction
- * @brief Déclaration de la structure T_mkFunction.
+ * @brief Declaration of the structure T_mkFunction.
  */
 
 typedef struct T_mkFunction T_mkFunction;
 struct T_mkFunction
 {
-   T_mkAddress address;                                  /*!< Ce membre contient l'adresse du point d'entrée de la tâche. */
-   T_mkAddr argument;                                    /*!< Ce membre contient l'argument de la tâche. */
+   T_mkAddress address;                                  /*!< This member contains the address of the entry point of the task. */
+   T_mkAddr argument;                                    /*!< This member contains the argument of the task. */
 };
 
 /**
  * @struct T_mkTick
- * @brief Déclaration de la structure T_mkTick.
+ * @brief Declaration of the structure T_mkTick.
  */
 
 typedef struct T_mkTick T_mkTick;
 struct T_mkTick
 {
-   uint32_t timeout;                                     /*!< Ce membre contient le timeout de la temporisation. */
-   uint32_t count;                                       /*!< Ce membre contient la durée de la temporisation. */
-   uint32_t refTime;                                     /*!< Ce membre contient la valeur du tick de référence de la temporisation. */
+   uint32_t timeout;                                     /*!< This member contains the timeout of the delay. */
+   uint32_t count;                                       /*!< This member contains the duration of the delay. */
+   uint32_t refTime;                                     /*!< This member contains the value of the reference tick of the delay. */
 };
 
 /**
  * @struct T_mkSynchro
- * @brief Déclaration de la structure T_mkSynchro.
+ * @brief Declaration of the structure T_mkSynchro.
  */
 
 typedef struct T_mkSynchro T_mkSynchro;
 struct T_mkSynchro
 {
-   T_mkAddr object;                                      /*!< Ce membre contient l'adresse du dernier objet de synchronisation manipulé par la tâche. */
-   T_mkAddr mutex;                                       /*!< Ce membre contient l'adresse du dernier mutex manipulé par la tâche. Il a pour but d'interdire l'imbrication des mutex. */
-   T_mkAddr message;                                     /*!< Ce membre contient l'adresse du dernier message manipulé par la tâche (boite de messages). */
-   uint32_t event;                                       /*!< Ce membre contient l'adresse du dernier champ d'événements manipulé par la tâche. */
+   T_mkAddr object;                                      /*!< This member contains the address of the last synchronization object manipulated by the task. */
+   T_mkAddr mutex;                                       /*!< This member contains the address of the last mutex manipulated by the task. Its purpose is to forbid the nesting of mutexes. */
+   T_mkAddr message;                                     /*!< This member contains the address of the last message manipulated by the task (mailbox). */
+   uint32_t event;                                       /*!< This member contains the address of the last event field manipulated by the task. */
 };
 
 /**
  * @struct T_mkTaskCtrlBlock
- * @brief Déclaration de la structure T_mkTaskCtrlBlock.
+ * @brief Declaration of the structure T_mkTaskCtrlBlock.
  */
 
 typedef struct T_mkTaskCtrlBlock T_mkTaskCtrlBlock;
 struct T_mkTaskCtrlBlock
 {
-   uint32_t id;                                          /*!< Ce membre contient l'identifiant de la tâche. */
-   uint32_t type;                                        /*!< Ce membre contient le type de la tâche. */
-   uint32_t priority;                                    /*!< Ce membre contient la priorité de la tâche. */
-   T_mkAddr owner;                                       /*!< Ce membre contient le propriétaire de la tâche (adresse quelconque à disposition de l'utilisateur). */
+   uint32_t id;                                          /*!< This member contains the identifier of the task. */
+   uint32_t type;                                        /*!< This member contains the type of the task. */
+   uint32_t priority;                                    /*!< This member contains the priority of the task. */
+   T_mkAddr owner;                                       /*!< This member contains the owner of the task (any address, left at the user's disposal). */
 };
 
 /**
  * @struct T_mkTaskLoad
- * @brief Déclaration de la structure T_mkTaskLoad.
+ * @brief Declaration of the structure T_mkTaskLoad.
  */
 
 typedef struct T_mkTaskLoad T_mkTaskLoad;
 struct T_mkTaskLoad
 {
-   uint32_t lastValue;                                   /*!< Ce membre contient la valeur du taux de charge CPU calculé lors du dernier cycle (à disposition de l'utilisateur). */
-   uint32_t value;                                       /*!< Ce membre contient la valeur du taux de charge CPU en cours de calcul. */
+   uint32_t lastValue;                                   /*!< This member contains the value of the CPU load computed during the last cycle (at the user's disposal). */
+   uint32_t value;                                       /*!< This member contains the value of the CPU load currently being computed. */
 };
 
 /**
  * @struct T_mkTask
- * @brief Déclaration de la structure T_mkTask.
- * @warning La valeur de la constante \ref K_MK_TASK_SIZE doit être
- *          modifiée si des attributs sont ajoutés.
- * @warning La valeur des constantes \ref K_MK_SCHEDULER_TASK_LOAD_OFFSET et
- *          \ref K_MK_SCHEDULER_TASK_LAST_LOAD_OFFSET doit être adaptée
- *          si la position du champ 'load' est modifiée.
+ * @brief Declaration of the structure T_mkTask.
  *
  */
 
 typedef volatile struct T_mkTask T_mkTask;
 struct T_mkTask
 {
-   T_mkStack stack;                                      /*!< Ce membre contient les attributs de la stack. */
-   T_mkFunction function;                                /*!< Ce membre contient l'adresse de démarrage et l'argument de la tâche. */
-   T_mkAttribute attribute;                              /*!< Ce membre contient les attributs de la tâche. */
-   T_mkTask* next[2];                                    /*!< Ces membres servent à effectuer le chainage des tâches dans les listes de l'ordonnanceur. */
-   T_mkTask* previous[2];                                /*!< Ces membres servent à effectuer le chainage des tâches dans les listes de l'ordonnanceur. */
-   T_mkTaskLoad load;                                    /*!< Ce membre contient le taux de charge CPU de la tâche. */
-   T_mkTick tick;                                        /*!< Ce membre contient les attributs de la tâche lors d'une temporisation. */
-   T_mkSynchro synchro;                                  /*!< Ce membre contient les attributs de synchronisation de la tâche. */
-   T_mkPool* pool;                                       /*!< Ce membre contient l'adresse de la pool ayant servit à allouer dynamiquement la stack. */
-   T_mkAddr svc;                                         /*!< Ce membre contient l'adresse d'un gestionnaire SVC. */
-   T_mkAddr owner;                                       /*!< Ce membre contient l'adresse du propriétaire de la tâche. */
+   T_mkStack stack;                                      /*!< This member contains the attributes of the stack. */
+   T_mkFunction function;                                /*!< This member contains the start address and the argument of the task. */
+   T_mkAttribute attribute;                              /*!< This member contains the attributes of the task. */
+   T_mkTask* next[2];                                    /*!< These members are used to chain the tasks in the scheduler lists. */
+   T_mkTask* previous[2];                                /*!< These members are used to chain the tasks in the scheduler lists. */
+   T_mkTaskLoad load;                                    /*!< This member contains the CPU load of the task. */
+   T_mkTick tick;                                        /*!< This member contains the attributes of the task during a delay. */
+   T_mkSynchro synchro;                                  /*!< This member contains the synchronization attributes of the task. */
+   T_mkPool* pool;                                       /*!< This member contains the address of the pool that was used to dynamically allocate the stack. */
+   T_mkAddr svc;                                         /*!< This member contains the address of an SVC handler. */
+   T_mkAddr owner;                                       /*!< This member contains the address of the owner of the task. */
 };
 
 /**
  * @typedef T_mkPoolTakeSyncFunction
- * @brief Déclaration du type T_mkPoolTakeSyncFunction.
+ * @brief Declaration of the type T_mkPoolTakeSyncFunction.
  */
 
 typedef uint32_t ( *T_mkPoolTakeSyncFunction ) ( T_mkTask*, T_mkPool*, T_mkAddr, T_mkAddr*, uint32_t );
 
 /**
  * @typedef T_mkPoolReleaseSyncFunction
- * @brief Déclaration du type T_mkPoolReleaseSyncFunction.
+ * @brief Declaration of the type T_mkPoolReleaseSyncFunction.
  */
 
 typedef uint32_t ( *T_mkPoolReleaseSyncFunction ) ( T_mkTask*, T_mkPool*, T_mkAddr, T_mkAddr, uint32_t );
@@ -241,5 +236,3 @@ typedef uint32_t ( *T_mkPoolReleaseSyncFunction ) ( T_mkTask*, T_mkPool*, T_mkAd
  */
 
 #endif
-
-

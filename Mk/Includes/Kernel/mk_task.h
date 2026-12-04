@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task.h
-* @brief Déclaration des fonctions publiques dédiées aux tâches.
-* @date 4 mars 2018
+* @brief Declaration of the public functions dedicated to tasks.
+* @date March 4, 2018
 *
 */
 
@@ -38,28 +38,24 @@
 #define MK_TASK_H
 
 /**
- * @fn T_mkCode mk_task_setTaskCtrlBlock ( T_mkTaskCtrlBlock* p_mkAttribute, uint32_t p_mkType, uint32_t p_mkIdentifier, uint32_t p_mkPriority );
- * @brief Cette fonction écrit la valeur des attributs 'type', 'identifier' et 'priority' dans une structure de type \ref T_mkTaskCtrlBlock. La fonction ne réalise aucun contrôle fonctionnel. Ils sont
- *        réalisés dans la fonction \ref mk_task_create
+ * @fn T_mkCode mk_task_setTaskCtrlBlock ( T_mkTaskCtrlBlock* p_mkAttribute, uint32_t p_mkType, uint32_t p_mkIdentifier, uint32_t p_mkPriority, T_mkAddr p_mkOwner );
+ * @brief This function writes the values of the 'type', 'identifier', 'priority' and 'owner' attributes into a structure of type \ref T_mkTaskCtrlBlock.
  *
- * @param[out]    p_mkAttribute  Ce paramètre contient l'adresse d'une structure de type \ref T_mkTaskCtrlBlock.
- * @param[in]     p_mkIdentifier Ce paramètre contient l'identifiant de la tâche à créer. La valeur peut évoluer de [0 à 0xFFFFFFFF].
- *                               Les valeurs \ref K_MK_TASK_ID_MAIN et \ref K_MK_TASK_ID_IDLE sont réservées.
- * @param[in]     p_mkType       Ce paramètre contient le type de la tâche à créer. Le type de la tâche peut prendre les valeurs suivantes :
- *                               \li \ref K_MK_TYPE_DEFAULT    : le contexte de la tâche est de type non flottant, la tâche est de type non privilégié.
- *                               \li \ref K_MK_TYPE_PRIVILEGED : le contexte de la tâche est de type non flottant, la tâche est de type privilégié.
- *                               \li \ref K_MK_TYPE_FLOATING   : le contexte de la tâche est de type flottant, la tâche est de type non privilégié.
- *                               \li \ref K_MK_TYPE_FLOATING_PRIVILEGED : le contexte de la tâche est de type flottant, la tâche est de type privilégié.
- * @param[in]     p_mkPriority   Ce paramètre contient la priorité de la tâche à créer. La valeur de priorité peut évoluer de [1 à \ref K_MK_SCHEDULER_PRIORITY_NUMBER]
- *                               La valeur de priorité \ref K_MK_SCHEDULER_PRIORITY_NUMBER est la plus élevée.
- * @param[in]     p_mkOwner      Ce paramètre contient l'adresse du propriétaire de la tâche. Ce paramètre peut être nul (\ref K_MK_NULL) si aucun propriétaire
- *                               n'existe. Ce paramètre est sans effet lorsque l'attribut p_mkOwner de la tâche créatrice est non nul (héritage des propriétaires). Cette
- *                               règle ne s'applique pas aux interruptions.
+ * @param[out]    p_mkAttribute  Address of a structure of type \ref T_mkTaskCtrlBlock.
+ * @param[in]     p_mkType       Type of the task to create. The task type can take the following values:
+ *                               \li \ref K_MK_TYPE_DEFAULT             : the task context is non-floating, the task is unprivileged.
+ *                               \li \ref K_MK_TYPE_PRIVILEGED          : the task context is non-floating, the task is privileged.
+ *                               \li \ref K_MK_TYPE_FLOATING            : the task context is floating, the task is unprivileged.
+ *                               \li \ref K_MK_TYPE_FLOATING_PRIVILEGED : the task context is floating, the task is privileged.
+ * @param[in]     p_mkIdentifier Identifier of the task to create. The value can range from [0 to 0xFFFFFFFF].
+ *                               The values \ref K_MK_TASK_ID_MAIN and \ref K_MK_TASK_ID_IDLE are reserved.
+ * @param[in]     p_mkPriority   Priority of the task to create. The priority value can range from 1 to \ref K_MK_SCHEDULER_PRIORITY_NUMBER (the highest).
+ * @param[in]     p_mkOwner      Address of the task owner. This parameter can be null (\ref K_MK_NULL) if no owner exists. This parameter has no effect when the
+ *                               p_mkOwner attribute of the creating task is non-null (owner inheritance). This rule does not apply to interrupts.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : les attributs ont été écrit.
- *         \li \ref K_MK_ERROR_PARAM : les attributs n'ont pas été écrit car le paramètre 'p_mkAttribute' est invalide.
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the task attributes have been written.
+ *         \li \ref K_MK_ERROR_PARAM : the attributes have not been written because the parameter 'p_mkAttribute' is invalid.
  *
  */
 
@@ -67,28 +63,30 @@ T_mkCode mk_task_setTaskCtrlBlock ( T_mkTaskCtrlBlock* p_mkAttribute, uint32_t p
 
 /**
  * @fn T_mkCode mk_task_create ( T_mkTask** p_mkHandle, T_mkStack* p_mkStack, T_mkPool* p_mkPool, T_mkTaskCtrlBlock* p_mkAttribute, T_mkAddress p_mkFunction, T_mkAddr p_mkArg );
- * @brief Cette fonction crée une nouvelle tâche. Suite à la création, la tâche se situe dans l'état \ref K_MK_STATE_READY.
+ * @brief This function creates a new task. Following its creation, the task is in the \ref K_MK_STATE_READY state.
  *
- * @param[out]     p_mkHandle     Ce paramètre contient l'adresse d'un pointeur de tâche de type \ref T_mkTask.\n
- *                                Si cette fonction est appelée depuis un vecteur d'interruption, ce paramètre doit prendre la valeur \ref K_MK_NULL.
- * @param[in]      p_mkStack      Ce paramètre contient l'adresse d'une structure de type \ref T_mkStack. Cette stucture stocke les informations relatives à la création d'une stack statique.\n
- *                                Si une stack dynamique doit être créée alors ce paramètre doit prendre la valeur \ref K_MK_NULL.
- * @param[in]      p_mkPool       Ce paramètre contient un pointeur vers une structure de type \ref T_mkPool. Cette structure stocke les informations relatives à un gestionnaire d'allocation dynamique de taille fixe.
- *                                Lors de la création d'une stack dynamique, l'espace mémoire dédié à la stack sera alloué dans ce gestionnaire.\n
- *                                Si une stack statique doit être créée alors ce paramètre doit prendre la valeur \ref K_MK_NULL.
- * @param[in]      p_mkAttribute  Ce paramètre contient l'adresse d'une structure de type \ref T_mkTaskCtrlBlock initialisée en utilisant la fonction \ref mk_task_setTaskCtrlBlock.
- * @param[in]      p_mkFunction   Ce paramètre contient l'adresse de la fonction de démarrage.
- * @param[in]      p_mkArg        Ce paramètre contient la valeur de l'argument de la tâche.
+ * @param[out]     p_mkHandle     Address of a task pointer of type \ref T_mkTask*. If this function is called from an interrupt vector,
+ *                                this parameter must be \ref K_MK_NULL.
+ * @param[in]      p_mkStack      Address of a structure of type \ref T_mkStack. This structure stores the information required to create a static stack.
+ *                                If a dynamic stack must be created, this parameter must be \ref K_MK_NULL.
+ * @param[in]      p_mkPool       Address of a structure of type \ref T_mkPool. This structure stores the information of the fixed-size allocation manager
+ *                                that will be used to dynamically allocate the stack. If a static stack must be created, this parameter must be \ref K_MK_NULL.
+ * @param[in]      p_mkAttribute  Address of a structure of type \ref T_mkTaskCtrlBlock. This structure stores the attributes of the task to create.
+ * @param[in]      p_mkFunction   Address of the start function.
+ * @param[in]      p_mkArg        Value of the task argument.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK           : la tâche a été démarrée.
- *         \li \ref K_MK_ERROR_PARAM  : la tâche n'a pas été démarrée car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_MALLOC : la tâche n'a pas été démarrée car le nombre de tâches maximales pouvant être allouées est atteint, la quantité de mémoire disponible dans le gestionnaire
- *                                      d'allocation de taille fixe est insuffisante ou la taille de stack statique est insufisante.
- *         \li \ref K_MK_ERROR_RIGHT  : la tâche n'a pas été démarrée car une tâche de type non privilégié ne peut pas créer une tâche de type privilégié.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : the task has been started.
+ *         \li \ref K_MK_ERROR_PARAM  : the task has not been started because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_MALLOC : the task has not been started because the maximum number of tasks that can be allocated has been reached, the amount of memory
+ *                                      available in the fixed-size allocation manager is insufficient or the stack size is insufficient.
+ *         \li \ref K_MK_ERROR_RIGHT  : the task has not been started because an unprivileged task cannot create a privileged task.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption. Le paramètre "p_mkHandle" doit être nul dans ce cas de figure.
- * @note Si au moins une tâche est de type flottant alors le noyau doit être initialisé en mode flottant en utilisant la fonction \ref mk_init.
+ * @note This function can be executed in an interrupt vector. The parameter 'p_mkHandle' must be null in this case.
+ * @note If at least one task is of floating type, the kernel must be initialized in floating mode (function \ref mk_init).
+ *
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
@@ -96,15 +94,16 @@ T_mkCode mk_task_create ( T_mkTask** p_mkHandle, T_mkStack* p_mkStack, T_mkPool*
 
 /**
  * @fn T_mkCode mk_task_terminate ( T_mkTask* p_mkTask );
- * @brief Cette fonction supprime une tâche.\n
- *        La mémoire ou les objets alloués par la tâche à détruire ne sont pas libérés (\ref T_mkPool, \ref T_mkSemaphore).
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse de la tâche à détruire. Il peut prendre la valeur \ref K_MK_NULL pour désigner la tâche courante.
+ * @brief This function deletes a task. The memory or the objects allocated by this task are not released.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la tâche a été supprimée.
- *         \li \ref K_MK_ERROR_RIGHT : la tâche n'a pas été détruite car une tâche de type non privilégié ne peut pas détruire une tâche privilégiée.
+ * @param[in] p_mkTask Address of the task to delete. It can take the value \ref K_MK_NULL to designate the current task.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the task has been deleted.
+ *         \li \ref K_MK_ERROR_RIGHT : the task has not been deleted because an unprivileged task cannot delete a privileged task.
+ *
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
@@ -112,13 +111,14 @@ T_mkCode mk_task_terminate ( T_mkTask* p_mkTask );
 
 /**
  * @fn T_mkCode mk_task_yield ( void );
- * @brief Cette fonction déclenche un changement de contexte.
+ * @brief This function triggers a context switch.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK        : le changement de contexte a été réalisé.
- *         \li \ref K_MK_ERROR_ISR : le changement de contexte n'a pas été réalisé car cette fonction est exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK        : the context switch has been performed.
+ *         \li \ref K_MK_ERROR_ISR : the context switch has not been performed because this function was executed in an interrupt vector.
  *
- * @note Si aucune tâche de priorité identique à la tâche courante n'existe alors la tâche courante recommence son exécution.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If no task with the same priority as the current task exists, the current task resumes its execution.
  *
  */
 
@@ -126,14 +126,19 @@ T_mkCode mk_task_yield ( void );
 
 /**
  * @fn T_mkCode mk_task_sleep ( uint32_t p_mkTick );
- * @brief Cette fonction stoppe l'exécution de la tâche courante pendant au moins la durée "p_mkTick".
- *        La durée de la temporisation est calibrée en fonction de la durée d'un tick du noyau.
- * @param[in] p_mkTick Ce paramètre contient la durée de la temporisation [en multiple de tick]. Il peut prendre les valeurs [1 à 0xFFFFFFFF].
+ * @brief This function stops the execution of the current task for a defined duration. The wake-up tick is computed by adding the duration 'p_mkTick'
+ *        to the current kernel tick.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la temporisation a été réalisée.
- *         \li \ref K_MK_ERROR_PARAM : la temporisation n'a pas été réalisée car la valeur de la temporisation est nulle.
- *         \li \ref K_MK_ERROR_ISR   : la temporisation n'a pas été réalisée car cette fonction est exécutée dans un vecteur d'interruption.
+ * @param[in] p_mkTick Duration of the delay [in multiples of ticks]. It can take the values [1 to 0xFFFFFFFF].
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the delay has been performed.
+ *         \li \ref K_MK_ERROR_PARAM : the delay has not been performed because the value of the parameter 'p_mkTick' is null.
+ *         \li \ref K_MK_ERROR_ISR   : the delay has not been performed because this function was executed in an interrupt vector.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If a higher-priority task preempts the current task, the latter resumes its execution after a delay at least equal to the specified duration,
+ *       once the tasks of higher or equal priority have finished executing.
  *
  */
 
@@ -141,15 +146,22 @@ T_mkCode mk_task_sleep ( uint32_t p_mkTick );
 
 /**
  * @fn T_mkCode mk_task_delay ( uint32_t p_mkTick );
- * @brief Cette fonction stoppe l'exécution de la tâche courante pendant au moins la durée "p_mkTick".
- *        La durée de la temporisation est calibrée en fonction de la durée d'un tick du noyau. Elle est relative au tick de référence mesurée lors
- *        de chaque exécution de la fonction.
- * @param[in] p_mkTick Ce paramètre contient la durée de la temporisation [en multiple de tick]. Il peut prendre les valeurs [1 à 0xFFFFFFFF].
+ * @brief This function stops the execution of the current task for a duration relative to the reference tick.\n
+ *        The wake-up tick is computed by adding the duration 'p_mkTick' to the reference tick of the task. If this wake-up tick has already elapsed
+ *        at the time of the call, the task is not delayed and its reference tick is immediately updated to the current value of the kernel tick counter.
+ *        Otherwise, the task is placed in the list of delayed tasks until this wake-up tick.\n
+ *        The reference tick of a task is initially null.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la temporisation a été réalisée.
- *         \li \ref K_MK_ERROR_PARAM : la temporisation n'a pas été réalisée car la valeur de la temporisation est nulle.
- *         \li \ref K_MK_ERROR_ISR   : la temporisation n'a pas été réalisée car cette fonction est exécutée dans un vecteur d'interruption.
+ * @param[in] p_mkTick Duration of the delay [in multiples of ticks]. It can take the values [1 to 0xFFFFFFFF].
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the delay has been performed.
+ *         \li \ref K_MK_ERROR_PARAM : the delay has not been performed because the value of the parameter 'p_mkTick' is null.
+ *         \li \ref K_MK_ERROR_ISR   : the delay has not been performed because this function was executed in an interrupt vector.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If a higher-priority task preempts the current task, the latter resumes its execution after a delay at least equal to the specified duration,
+ *       once the tasks of higher or equal priority have finished executing.
  *
  */
 
@@ -157,15 +169,19 @@ T_mkCode mk_task_delay ( uint32_t p_mkTick );
 
 /**
  * @fn T_mkCode mk_task_resume ( T_mkTask* p_mkTask );
- * @brief Cette fonction redémarre une tâche suspendue.
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse de la tâche à redémarrer.
+ * @brief This function resumes a suspended task.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la tâche a été redémarrée.
- *         \li \ref K_MK_ERROR_PARAM : la tâche n'a pas été redémarrée car le paramètre est invalide ou car l'état de la tâche à redémarrer n'est pas l'état \ref K_MK_STATE_SUSPENDED.
- *         \li \ref K_MK_ERROR_RIGHT : la tâche n'a pas été redémarrée car une tâche de type non privilégié ne peut pas redémarrer une tâche privilégiée.
+ * @param[in] p_mkTask Address of the task to resume.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the task has been resumed.
+ *         \li \ref K_MK_ERROR_PARAM : the task has not been resumed because the parameter is invalid or because the state of the task to resume is not the \ref K_MK_STATE_SUSPENDED state.
+ *         \li \ref K_MK_ERROR_RIGHT : the task has not been resumed because an unprivileged task cannot resume a privileged task.
+ *
+ * @note A task can be suspended with the function \ref mk_task_suspend.
+ *
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
@@ -173,15 +189,19 @@ T_mkCode mk_task_resume ( T_mkTask* p_mkTask );
 
 /**
  * @fn T_mkCode mk_task_suspend ( T_mkTask* p_mkTask );
- * @brief Cette fonction suspend une tâche.
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse de la tâche à suspendre. Il peut prendre la valeur \ref K_MK_NULL pour désigner la tâche courante.
+ * @brief This function suspends a task.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la tâche a été suspendue.
- *         \li \ref K_MK_ERROR_PARAM : la tâche n'a pas été suspendue car l'état de la tâche à suspendre est \ref K_MK_STATE_SUSPENDED ou \ref K_MK_STATE_DELETED.
- *         \li \ref K_MK_ERROR_RIGHT : la tâche n'a pas été suspendue car une tâche de type non privilégié ne peut pas suspendre une tâche privilégiée.
+ * @param[in] p_mkTask Address of the task to suspend. It can take the value \ref K_MK_NULL to designate the current task.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the task has been suspended.
+ *         \li \ref K_MK_ERROR_PARAM : the task has not been suspended because the state of the task to suspend is \ref K_MK_STATE_SUSPENDED or \ref K_MK_STATE_DELETED.
+ *         \li \ref K_MK_ERROR_RIGHT : the task has not been suspended because an unprivileged task cannot suspend a privileged task.
+ *
+ * @note A task can be resumed with the function \ref mk_task_resume.
+ *
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
@@ -189,19 +209,21 @@ T_mkCode mk_task_suspend ( T_mkTask* p_mkTask );
 
 /**
  * @fn T_mkCode mk_task_priority ( T_mkTask* p_mkTask, uint32_t p_mkPriority );
- * @brief Cette fonction modifie la priorité d'une tâche.\n La priorité d'une tâche peut être modifiée seulement si elle se situe dans l'état \ref K_MK_STATE_READY, \ref K_MK_STATE_DELAYED
- *        ou \ref K_MK_STATE_SUSPENDED. La priorité d'une tâche possédant un objet de synchronisation de type \ref T_mkMutex ne peut pas être modifiée.
-
- * @param[in,out] p_mkTask     Ce paramètre contient l'adresse de la tâche dont la priorité doit être modifiée. Il peut prendre la valeur \ref K_MK_NULL pour désigner tâche courante.
- * @param[in]     p_mkPriority Ce paramètre contient la nouvelle valeur de priorité. La valeur de priorité peut évoluer de [1 à \ref K_MK_SCHEDULER_PRIORITY_NUMBER].
+ * @brief This function changes the priority of a task.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la priorité de la tâche a été modifiée.
- *         \li \ref K_MK_ERROR_PARAM : la priorité de la tâche n'a pas été modifiée car au moins un paramètre est invalide ou car la tâche dont la priorité doit être modifiée n'est pas dans l'état
- *                                     \ref K_MK_STATE_READY, \ref K_MK_STATE_DELAYED ou \ref K_MK_STATE_SUSPENDED ou possède un objet de synchronisation de type \ref T_mkMutex.
- *         \li \ref K_MK_ERROR_RIGHT : la priorité de la tâche n'a pas été modifiée car une tâche de type non privilégié ne peut pas modifier une tâche privilégiée.
+ * @param[in] p_mkTask     Address of the task whose priority must be changed. It can take the value \ref K_MK_NULL to designate the current task.
+ * @param[in] p_mkPriority New priority value. The priority value can range from 1 to \ref K_MK_SCHEDULER_PRIORITY_NUMBER (the highest).
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the priority of the task has been changed.
+ *         \li \ref K_MK_ERROR_PARAM : the priority of the task has not been changed because at least one parameter is invalid or the task is in an invalid state.
+ *         \li \ref K_MK_ERROR_RIGHT : the priority of the task has not been changed because an unprivileged task cannot modify a privileged task.
+ *
+ * @note The priority of a task can be changed if it is in the \ref K_MK_STATE_READY, \ref K_MK_STATE_DELAYED or \ref K_MK_STATE_SUSPENDED state.
+ * @note The priority of a task that owns a synchronization object of type \ref T_mkMutex cannot be changed.
+ *
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
@@ -209,17 +231,20 @@ T_mkCode mk_task_priority ( T_mkTask* p_mkTask, uint32_t p_mkPriority );
 
 /**
  * @fn T_mkCode mk_task_getHandle ( T_mkTask** p_mkTask, uint32_t p_mkIdentifier );
- * @brief Cette fonction récupére l'adresse d'une tâche à partir de son identifiant.\n L'adresse de la tâche de repos et de la tâche principale ne peut pas être récupérée à partir de cette fonction.
- *        Si deux tâches possède le même identifiant, l'adresse de la première tâche trouvée est renvoyée.
-
- * @param[out] p_mkTask       Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask
- * @param[in]  p_mkIdentifier Ce paramètre contient l'identifiant de la tâche dont l'adresse doit être récupérée.
+ * @brief This function retrieves the address of a task from its identifier.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK                  : l'adresse de la tâche correspondant à l'identifiant en paramètre a été écrite en paramètre.
- *         \li \ref K_MK_ERROR_PARAM         : l'adresse de la tâche correspondant à l'identifiant en paramètre n'a pas été écrite en paramètre car le paramètre "p_mkTask" est invalide.
- *         \li \ref K_MK_ERROR_ISR           : l'adresse de la tâche correspondant à l'identifiant en paramètre n'a pas été écrite en paramètre car cette fonction est exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_NOT_AVAILABLE : l'adresse de la tâche correspondant à l'identifiant en paramètre n'a pas été écrite en paramètre car aucune tâche possèdant cet identifiant n'existe.
+ * @param[out] p_mkTask       Address of a task of type \ref T_mkTask.
+ * @param[in]  p_mkIdentifier Identifier of the task whose address must be retrieved.
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK                  : the address of the task has been retrieved.
+ *         \li \ref K_MK_ERROR_PARAM         : the address of the task has not been retrieved because the parameter 'p_mkTask' is invalid.
+ *         \li \ref K_MK_ERROR_ISR           : the address of the task has not been retrieved because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_NOT_AVAILABLE : the address of the task has not been retrieved because no task with this identifier exists.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The address of the idle task and of the main task cannot be retrieved using this function.
+ * @note When two tasks have the same identifier, the address of the first task found is returned.
  *
  */
 
@@ -227,8 +252,9 @@ T_mkCode mk_task_getHandle ( T_mkTask** p_mkTask, uint32_t p_mkIdentifier );
 
 /**
  * @fn T_mkTask* mk_task_getCurrent ( void );
- * @brief Cette fonction retourne l'adresse de la tâche en cours d'exécution.
- * @return Cette fonction retourne l'adresse d'une tâche de type \ref T_mkTask.
+ * @brief This function returns the address of the task currently running.
+ *
+ * @return The address of a task of type \ref T_mkTask.
  *
  */
 
@@ -236,21 +262,23 @@ T_mkTask* mk_task_getCurrent ( void );
 
 /**
  * @fn T_mkCode mk_task_get ( T_mkTask* p_mkTask, uint32_t* p_mkAttribute, uint32_t p_mkOffset );
- * @brief Cette fonction récupére l'identifiant, le type, l'état ou la priorité d'une tâche à partir de son adresse.
-
- * @param[in]  p_mkTask      Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask
- * @param[out] p_mkAttribute Ce paramètre contient la valeur de l'attribut récupéré.
- * @param[in]  p_mkOffset    Ce paramètre contient l'offset de l'attribut qui doit être récupéré. Les constantes suivantes peuvent être utilisées :
- *                           \li \ref K_MK_ID               : offset de l'attribut id.
- *                           \li \ref K_MK_TYPE             : offset de l'attribut type.
- *                           \li \ref K_MK_STATE            : offset de l'attribut state.
- *                           \li \ref K_MK_PRIORITY         : offset de l'attribut priority.
- *                           \li \ref K_MK_CURRENT_PRIORITY : offset de l'attribut currentPriority.
+ * @brief This function retrieves the identifier, the type, the state or the priority of a task from its address.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : l'attribut a été récupéré.
- *         \li \ref K_MK_ERROR_PARAM : l'attribut n'a pas été récupéré car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR   : l'attribut n'a pas été récupéré car cette fonction est exécutée depuis un vecteur d'interruption.
+ * @param[in]  p_mkTask      Address of a task of type \ref T_mkTask.
+ * @param[out] p_mkAttribute Value of the retrieved attribute.
+ * @param[in]  p_mkOffset    Offset of the attribute that must be retrieved. The following constants can be used:
+ *                           \li \ref K_MK_ID               : offset of the attribute id.
+ *                           \li \ref K_MK_TYPE             : offset of the attribute type.
+ *                           \li \ref K_MK_STATE            : offset of the attribute state.
+ *                           \li \ref K_MK_PRIORITY         : offset of the attribute priority.
+ *                           \li \ref K_MK_CURRENT_PRIORITY : offset of the attribute currentPriority.
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the attribute has been retrieved.
+ *         \li \ref K_MK_ERROR_PARAM : the attribute has not been retrieved because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_ISR   : the attribute has not been retrieved because this function was executed in an interrupt vector.
+ *
+ * @note This function cannot be executed in an interrupt vector.
  *
  */
 
@@ -258,16 +286,15 @@ T_mkCode mk_task_get ( T_mkTask* p_mkTask, uint32_t* p_mkAttribute, uint32_t p_m
 
 /**
  * @fn T_mkCode mk_task_getLoad ( T_mkTask* p_mkTask, uint32_t* p_mkTaskLoad );
- * @brief Cette fonction récupére le taux de charge CPU d'une tâche.
-
- * @param[in]  p_mkTask     Ce paramètre contient l'adresse de la tâche dont le taux de charge doit être récupéré.
- * @param[out] p_mkTaskLoad Ce paramètre contient la valeur du taux de charge CPU de la tâche.
+ * @brief This function retrieves the CPU load of a task.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le taux de charge a été récupéré.
- *         \li \ref K_MK_ERROR_PARAM : le taux de charge n'a pas été récupéré car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR   : le taux de charge n'a pas été récupéré car cette fonction est exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT : le taux de charge n'a pas été récupéré car une tâche de type non privilégié ne peut pas exécuter cette fonction.
+ * @param[in]  p_mkTask     Address of the task whose load must be retrieved.
+ * @param[out] p_mkTaskLoad Value of the CPU load of the task (as a percentage).
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the CPU load of the task has been retrieved.
+ *         \li \ref K_MK_ERROR_PARAM : the CPU load of the task has not been retrieved because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_ISR   : the CPU load of the task has not been retrieved because this function was executed in an interrupt vector.
  *
  */
 

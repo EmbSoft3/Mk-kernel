@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stack.h
-* @brief Déclaration des fonctions dédiées aux stack.
-* @date 10 mars 2018
+* @brief Declaration of the functions dedicated to stacks.
+* @date March 10, 2018
 *
 */
 
@@ -39,28 +39,28 @@
 
 /**
  * @fn T_mkCode mk_stack_create ( T_mkStack* p_mkStack, uint32_t p_mkType, uint32_t* p_mkAddress, uint32_t p_mkSize );
- * @brief Cette fonction initialise les attributs d'une structure \ref T_mkStack.
+ * @brief This function stores the attributes of a stack in a \ref T_mkStack structure.
  *
- * @param[out] p_mkStack   Ce paramètre contient l'adresse d'une structure de type \ref T_mkStack.
- * @param[in]  p_mkType    Ce paramètre contient le type de la stack à allouer. Les constantes suivantes peuvent être utilisées :
- *                         \li \ref K_MK_TYPE_DEFAULT  : la stack est de type non flottante.
- *                         \li \ref K_MK_TYPE_FLOATING : la stack est de type flottante.
- * @param[in]  p_mkAddress Ce paramètre contient l'adresse mémoire de la stack. Elle doit être alignée sur 32bits.
- * @param[in]  p_mkSize    Ce paramètre contient la taille de la stack. Elle est exprimée en multiple de mots 32bits.
+ * @param[out] p_mkStack   Address of a structure of type \ref T_mkStack.
+ * @param[in]  p_mkType    Type of the stack to allocate. The possible values are the following:
+ *                         \li \ref K_MK_TYPE_DEFAULT  : the stack is of non-floating type.
+ *                         \li \ref K_MK_TYPE_FLOATING : the stack is of floating type.
+ * @param[in]  p_mkAddress Memory address of the stack (32-bit aligned).
+ * @param[in]  p_mkSize    Size of the stack (in multiples of 32-bit words).
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_OK          : les attributs de la stack ont été configurés dans la structure \ref T_mkStack.
- *         \li \ref K_MK_ERROR_PARAM : les attributs de la stack n'ont pas été configurés car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_INIT  : les attributs de la stack n'ont pas été configurés car le noyau n'est pas initialisé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the stack attributes have been configured in the \ref T_mkStack structure.
+ *         \li \ref K_MK_ERROR_PARAM : the stack attributes have not been configured because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_INIT  : the stack attributes have not been configured because the kernel is not initialized.
  *
- * @note Pour déterminer si la taille d'une stack est suffisante, cette fonction récupére le type du noyau (flottant/non flottant) et compare la valeur du paramètre "p_mkSize" avec les constantes
- *       suivantes :
- *       \li \ref K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE   : taille minimale d'une stack non flottante pour un noyau de type non flottant.
- *       \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE  : taille minimale d'une stack non flottante pour un noyau de type flottant.
- *       \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE : taille minimale d'une stack flottante pour un noyau de type flottant.
+ * @note To determine whether the size of a stack is sufficient, this function retrieves the kernel type (floating/non-floating) and compares the value of the
+ *       parameter 'p_mkSize' with the following constants:
+ *       \li \ref K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE   : minimum size of a non-floating stack for a non-floating kernel.
+ *       \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE  : minimum size of a non-floating stack for a floating kernel.
+ *       \li \ref K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE : minimum size of a floating stack for a floating kernel.
  *
- * @note Les stacks sont de type descendant. Il en résulte que pour un buffer définit entre "p_mkAddress" et "p_mkAddress + p_mkSize - 1", l'adresse de début de la stack est "p_mkAddress + p_mkSize - 1",
- *       l'adresse de fin de la stack est "p_mkAddress".
+ * @note The Cortex-M7 architecture uses descending stacks. For a given buffer, the start address of the stack is "p_mkAddress + p_mkSize - 1",
+ *       and the end address of the stack is "p_mkAddress".
  *
  */
 
