@@ -93,7 +93,7 @@ void mk_system_mpu_init ( void )
                    K_MPU_SUBREGION_DEFAULT );
 
    /* DTCM_RAM : */
-   /* Cache L1 utilisé */
+   /* Cache L1 non utilisé */
    /* Mode priviligié : RW */
    /* Mode non priviligié : RO */
    /* Fetch désactivé */
@@ -102,7 +102,6 @@ void mk_system_mpu_init ( void )
                    K_MPU_REGION_SIZE_32KB,
                    K_MPU_TYPE_NORMAL_NOT_SHAREABLE,
                    K_MPU_RW_PRIVILEGED_ACCESS_RO_UNPRIVILEGED_ACCESS |
-                   K_MPU_TYPE_INNER_WRITEBACK_READ_WRITE_ALLOCATE |
                    K_MPU_FETCH_DISABLED,
                    K_MPU_SUBREGION_DEFAULT );
 
