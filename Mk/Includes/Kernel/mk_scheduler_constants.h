@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_constants.h
-* @brief Déclaration des constantes dédiées à l'ordonnanceur du noyau.
-* @date 6 mars 2018
+* @brief Declaration of the constants dedicated to the kernel scheduler.
+* @date March 6, 2018
 *
 */
 
@@ -39,136 +39,136 @@
 
 /**
  * @def K_MK_SCHEDULER_BASE_PRIORITY
- * @brief Cette constante définit la valeur de priorité des exceptions SYSTICK et PENDSV.
+ * @brief This constant defines the priority value of the SYSTICK and PENDSV exceptions.
  */
 
 #define K_MK_SCHEDULER_BASE_PRIORITY 15
 
 /**
  * @def K_MK_SCHEDULER_MASK_PRIORITY
- * @brief Cette constante définit la valeur du masque de priorité appliquée au registre
- *        BASEPRI lors des appels systèmes. Elle permet de masquer les vecteurs d'interruptions dont
- *        la priorité est supérieur ou égale au registre BASEPRI.\n
- *        Cette constante peut être modifiée par l'utilisateur. La valeur peut évoluée de 1 à 15.
- * @warning Il n'est pas conseillé de modifier cette constante.
+ * @brief This constant defines the value of the priority mask applied to the BASEPRI
+ *        register during system calls. It allows masking the interrupt vectors whose
+ *        priority is greater than or equal to the BASEPRI register.\n
+ *        This constant can be modified by the user. The value can range from 1 to 15.
+ * @warning Modifying this constant is not recommended.
  */
 
 #define K_MK_SCHEDULER_MASK_PRIORITY 8
 
 /**
  * @def K_MK_SCHEDULER_IDLE_PRIORITY
- * @brief Cette constante définit la valeur du masque de priorité appliquée au registre
- *        BASEPRI au repos. Elle permet de démasquer la totalité des vecteurs d'interruptions.
+ * @brief This constant defines the value of the priority mask applied to the BASEPRI
+ *        register when idle. It allows unmasking all the interrupt vectors.
  */
 
 #define K_MK_SCHEDULER_IDLE_PRIORITY 0
 
 /**
  * @def K_MK_SCHEDULER_SVC_PRIORITY
- * @brief Cette constante définit la valeur de priorité appliquée au vecteur d'interruption SVC.\n
- *        Cette constante peut être modifiée par l'utilisateur. La valeur peut évoluée de 0 à 14.
- *        Elle ne doit pas être égale à la valeur K_MK_SCHEDULER_MASK_PRIORITY.
- * @warning Il n'est pas conseillé de modifier cette constante.
+ * @brief This constant defines the priority value applied to the SVC interrupt vector.\n
+ *        This constant can be modified by the user. The value can range from 0 to 14.
+ *        It must not be equal to the value K_MK_SCHEDULER_MASK_PRIORITY.
+ * @warning Modifying this constant is not recommended.
  */
 
 #define K_MK_SCHEDULER_SVC_PRIORITY ( K_MK_SCHEDULER_MASK_PRIORITY - 1 )
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS
- * @brief Cette constante définit le nombre total de tâches pouvant être allouées.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of tasks that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS 32
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS
- * @brief Cette constante définit le nombre total de gestionnaires d'allocation de taille fixe pouvant être alloués.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of fixed-size allocation managers that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS 48
 
 /**
- * @def K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS
- * @brief Cette constante définit le nombre total de boites de messages pouvant être allouées.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @def K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS
+ * @brief This constant defines the total number of mailboxes that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS 48
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS
- * @brief Cette constante définit le nombre total d'items de boites de messages pouvant être allouées.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0 et supérieure à \ref K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS.
+ * @brief This constant defines the total number of mailbox items that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0 and greater than \ref K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS 768
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS
- * @brief Cette constante définit le nombre total de champs d'événement pouvant être alloués.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of event fields that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS 100
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX
- * @brief Cette constante définit le nombre total de mutex pouvant être alloués.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of mutexes that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX 32
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES
- * @brief Cette constante définit le nombre total de sémaphores pouvant être alloués.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of semaphores that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES 32
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS
- * @brief Cette constante définit le nombre totale de gestionnaires de rappel pouvant être allouées.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of callback handlers that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS 32
 
 /**
  * @def K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS
- * @brief Cette constante définit le nombre totale de fonctions de rappel pouvant être allouées.
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the total number of callback functions that can be allocated.
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS 48
 
 /**
  * @def K_MK_SCHEDULER_PRIORITY_NUMBER
- * @brief Cette constante définit le nombre de priorités supportées par l'ordonnanceur.
- *        Ce nombre ne peut pas évoluer en Runtime mais uniquement lors de la compilation.\n
- *        Cette constante peut être modifiée par l'utilisateur. La valeur peut évoluée de 1 à 32.
+ * @brief This constant defines the number of priorities supported by the scheduler.
+ *        This number cannot change at runtime, only at compile time.\n
+ *        This constant can be modified by the user. The value can range from 1 to 32.
  */
 
 #define K_MK_SCHEDULER_PRIORITY_NUMBER 10
 
 /**
  * @def K_MK_SCHEDULER_CPU_LOAD_RATE
- * @brief Cette constante définit la période de calcul de la charge CPU en multiple du tick
- *        système.\n
- *        Cette constante peut être modifiée par l'utilisateur. Elle doit être différente de la
- *        valeur 0.
+ * @brief This constant defines the period of the CPU load computation, in multiples of the
+ *        system tick.\n
+ *        This constant can be modified by the user. It must be different from the
+ *        value 0.
  */
 
 #define K_MK_SCHEDULER_CPU_LOAD_RATE 1000
@@ -179,35 +179,35 @@
 
 /**
  * @def K_MK_SCHEDULER_OFFSET_STATUS_REGISTER
- * @brief Cette constante définit la position du registre de statut de l'ordonnanceur.
+ * @brief This constant defines the position of the scheduler status register.
  */
 
 #define K_MK_SCHEDULER_OFFSET_STATUS_REGISTER ( 16 + ( 4 * K_MK_SCHEDULER_PRIORITY_NUMBER ) )
 
 /**
  * @def K_MK_SCHEDULER_OFFSET_PRIORITY_REGISTER
- * @brief Cette constante définit la position du registre de priorité de l'ordonnanceur.
+ * @brief This constant defines the position of the scheduler priority register.
  */
 
 #define K_MK_SCHEDULER_OFFSET_PRIORITY_REGISTER ( 20 + ( 4 * K_MK_SCHEDULER_PRIORITY_NUMBER ) )
 
 /**
  * @def K_MK_SCHEDULER_OFFSET_TICK_REGISTER
- * @brief Cette constante définit la position du registre de comptage (tick) de l'ordonnanceur.
+ * @brief This constant defines the position of the scheduler counting register (tick).
  */
 
 #define K_MK_SCHEDULER_OFFSET_TICK_REGISTER ( 24 + ( 4 * K_MK_SCHEDULER_PRIORITY_NUMBER ) )
 
 /**
  * @def K_MK_SCHEDULER_OFFSET_LOAD_REGISTER
- * @brief Cette constante définit la position du registre de comptage (charge) de l'ordonnanceur.
+ * @brief This constant defines the position of the scheduler counting register (load).
  */
 
 #define K_MK_SCHEDULER_OFFSET_LOAD_REGISTER ( 32 + ( 4 * K_MK_SCHEDULER_PRIORITY_NUMBER ) )
 
 /**
  * @def K_MK_SCHEDULER_OFFSET_IDLE_TASK
- * @brief Cette constante définit la position de la tâche de repos.
+ * @brief This constant defines the position of the idle task.
  */
 
 #define K_MK_SCHEDULER_OFFSET_IDLE_TASK ( 56 + ( 4 * K_MK_SCHEDULER_PRIORITY_NUMBER ) )

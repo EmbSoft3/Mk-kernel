@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stack_constants.h
-* @brief Déclaration des constantes dédiées aux stacks.
-* @date 7 juil. 2018
+* @brief Declaration of the constants dedicated to stacks.
+* @date July 7, 2018
 *
 */
 
@@ -39,34 +39,34 @@
 
 /**
  * @def K_MK_STACK_DEFAULT_STACK_PUSH
- * @brief Cette constante définit la quantité de mots 32bits positionnés dans la stack lors de
- *        l'entrée dans une fonction.\n
- *        Cette constante peut être modifiée par l'utilisateur en fonction des caractéristiques
- *        du compilateur.
+ * @brief This constant defines the number of 32-bit words pushed onto the stack when
+ *        entering a function.\n
+ *        This constant can be modified by the user according to the characteristics
+ *        of the compiler.
  */
 
 #define K_MK_STACK_DEFAULT_STACK_PUSH 2
 
 /**
  * @def K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE
- * @brief Cette constante définit la taille minimale d'une stack non flottante [en multiple de mots 32bits].
- *        Le noyau est initialisé en mode non flottant.
+ * @brief This constant defines the minimum size of a non-floating stack [in multiples of 32-bit words].
+ *        The kernel is initialized in non-floating mode.
  */
 
 #define K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE   ( 19 + K_MK_STACK_DEFAULT_STACK_PUSH + ( K_MK_SVC_OBJECT_FULL_SIZE >> 2 ) )
 
 /**
  * @def K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE
- * @brief Cette constante définit la taille minimale d'une stack non flottante [en multiple de mots 32bits].
- *        Le noyau est initialisé en mode flottant.
+ * @brief This constant defines the minimum size of a non-floating stack [in multiples of 32-bit words].
+ *        The kernel is initialized in floating mode.
  */
 
 #define K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE  ( 37 + K_MK_STACK_DEFAULT_STACK_PUSH + ( K_MK_SVC_OBJECT_FULL_SIZE >> 2 ) )
 
 /**
  * @def K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE
- * @brief Cette constante définit la taille minimale d'une stack flottante [en multiple de mots 32bits].
- *        Le noyau est initialisé en mode flottant.
+ * @brief This constant defines the minimum size of a floating stack [in multiples of 32-bit words].
+ *        The kernel is initialized in floating mode.
  */
 
 #define K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE ( 53 + K_MK_STACK_DEFAULT_STACK_PUSH + ( K_MK_SVC_OBJECT_FULL_SIZE >> 2 ) )

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_svc_private.h
-* @brief Déclaration des fonctions privées dédiées aux gestionnaires SVC.
-* @date 10 mai 2018
+* @brief Declaration of the private functions dedicated to SVC handlers.
+* @date May 10, 2018
 *
 */
 
@@ -39,23 +39,23 @@
 
 /**
  * @fn void _mk_svc_call ( void );
- * @brief Cette fonction déclenche un appel système SVC.\n
- * @note Si l'appel système est effectué depuis un vecteur d'interruption, l'appel système est positionné en liste d'attente (le
- *       bit SVC_PEND est positionné au niveau logique 1). Sinon l'interruption SVC est déclenché.
+ * @brief This function triggers an SVC system call.\n
+ * @note If the system call is made from an interrupt vector, the system call is placed in the pending queue (the
+ *       SVC_PEND bit is set to logic level 1). Otherwise, the SVC interrupt is triggered.
  *
- * @return Sans objet. *
+ * @return Not applicable. 
  */
 
 void _mk_svc_call ( void );
 
 /**
- * @fn mk_svc_set ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction copie les attributs du gestionnaire SVC présent en paramètre dans :\n
- *        \li le gestionnaire SVC de la tâche courante si cette fonction n'est pas exécutée depuis un vecteur d'interruption.
- *        \li le gestionnaire SVC \ref g_mkSVCObject si cette fonction est exécutée depuis un vecteur d'interruption.
- * @param[in] p_mkObject Ce paramètre contient l'adresse d'un gestionnaire SVC de type \ref T_mkSVCObject.
+ * @fn T_mkSVCObject* mk_svc_set ( T_mkSVCObject* p_mkObject );
+ * @brief This function copies the attributes of the SVC handler passed as a parameter into:\n
+ *        \li the SVC handler of the current task if this function is not executed from an interrupt vector.
+ *        \li the SVC handler \ref g_mkSVCObject if this function is executed from an interrupt vector.
+ * @param[in] p_mkObject Address of an SVC handler of type \ref T_mkSVCObject.
  *
- * @return Cette fonction retourne un pointeur sur l'objet SVC à utiliser.
+ * @return This function returns a pointer to the SVC object to use.
  *
  */
 
@@ -63,12 +63,12 @@ T_mkSVCObject* mk_svc_set ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn uint32_t mk_svc_available ( T_mkSVCObject** p_mkSVCObject );
- * @brief Cette fonction retourne l'adresse d'un gestionnaire SVC.
- * @param[out] p_mkSVCObject Ce paramètre contient l'adresse d'un gestionnaire SVC de type \ref T_mkSVCObject.
+ * @brief This function returns the address of an SVC handler.
+ * @param[out] p_mkSVCObject Address of an SVC handler of type \ref T_mkSVCObject.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SVC_FILLED : le gestionnaire SVC disponible en paramètre est valide.
- *         \li \ref K_MK_SVC_EMPTY  : le gestionnaire SVC disponible en paramètre n'est pas valide.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SVC_FILLED : the SVC handler available in the parameter is valid.
+ *         \li \ref K_MK_SVC_EMPTY  : the SVC handler available in the parameter is not valid.
  */
 
 uint32_t mk_svc_available ( T_mkSVCObject** p_mkSVCObject );
@@ -78,6 +78,3 @@ uint32_t mk_svc_available ( T_mkSVCObject** p_mkSVCObject );
  */
 
 #endif
-
-
-

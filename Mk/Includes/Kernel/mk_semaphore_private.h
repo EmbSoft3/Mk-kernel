@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_private.h
-* @brief Déclaration des fonctions privées dédiées aux sémaphores.
-* @date 1 juil. 2018
+* @brief Declaration of the private functions dedicated to semaphores.
+* @date July 1, 2018
 *
 */
 
@@ -39,34 +39,34 @@
 
 /**
  * @fn uint32_t mk_semaphore_lock ( T_mkTask* p_mkTask, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction réserve un jeton d'un sémaphore.
+ * @brief This function locks a token of a semaphore.
  *
- * @param[out]    p_mkTask      Ce paramètre contient l'adresse de la tâche qui souhaite verrouiller un sémaphore.
- * @param[in,out] p_mkSemaphore Ce paramètre contient l'adresse d'un sémaphore de type \ref T_mkSemaphore.
- * @param[in]     p_mkUnused1   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused2   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[out]    p_mkTask      Address of the task that wants to lock a semaphore.
+ * @param[in,out] p_mkSemaphore Address of a semaphore of type \ref T_mkSemaphore.
+ * @param[in]     p_mkUnused1   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3   This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : un des jeton(s) du sémaphore a été verrouillé.
- *         \li \ref K_MK_SYNC_KO : aucun des jeton(s) du semaphore n'a été verrouillé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : one of the tokens of the semaphore has been locked.
+ *         \li \ref K_MK_SYNC_KO : none of the tokens of the semaphore has been locked.
  */
 
 uint32_t mk_semaphore_lock ( T_mkTask* p_mkTask, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
 
 /**
  * @fn uint32_t mk_semaphore_unlock ( T_mkTask* p_mkUnused1, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 );
- * @brief Cette fonction libère un jeton d'un sémaphore.
+ * @brief This function unlocks a token of a semaphore.
  *
- * @param[in]     p_mkUnused1   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in,out] p_mkSemaphore Ce paramètre contient l'adresse d'un sémaphore de type \ref T_mkSemaphore.
- * @param[in]     p_mkUnused2   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused4   Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in]     p_mkUnused1   This parameter is not used but exists for the sake of uniformity of the synchronization objects.
+ * @param[in,out] p_mkSemaphore Address of a semaphore of type \ref T_mkSemaphore.
+ * @param[in]     p_mkUnused2   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused4   This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : le jeton précédemment vérrouillé a été libéré.
- *         \li \ref K_MK_SYNC_KO : le jeton précédemment vérrouillé a été libéré.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : the previously locked token has been released.
+ *         \li \ref K_MK_SYNC_KO : no token has been released.
  */
 
 uint32_t mk_semaphore_unlock ( T_mkTask* p_mkUnused1, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 );
@@ -76,4 +76,3 @@ uint32_t mk_semaphore_unlock ( T_mkTask* p_mkUnused1, T_mkSemaphore* p_mkSemapho
  */
 
 #endif
-

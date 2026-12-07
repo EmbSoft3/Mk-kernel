@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_types.h
-* @brief Déclaration des types dédiés aux sémaphores.
-* @date 6 mai 2018
+* @brief Declaration of the types dedicated to semaphores.
+* @date May 6, 2018
 *
 */
 
@@ -39,23 +39,23 @@
 
 /**
  * @struct T_mkSemaphore
- * @brief Déclaration de la structure T_mkSemaphore.
- * @warning La position des 4 premiers champs ne peut pas être modifiée.
+ * @brief Declaration of the structure T_mkSemaphore.
+ * @warning The position of the first 4 fields cannot be modified.
  */
 
 typedef volatile struct T_mkSemaphore T_mkSemaphore;
 struct T_mkSemaphore
 {
-   uint32_t type;          /*!< Ce membre stocke le type de l'objet de synchronisation (\ref K_MK_ID_SEMAPHORE).  */
-   uint32_t token;         /*!< Ce membre stocke le nombre de jetons non disponibles dans le sémaphore. */
-   uint32_t tokenNumber;   /*!< Ce membre stocke le nombre total de jetons dans le sémaphore. */
-   T_mkList pendingList;   /*!< Ce membre stocke l'adresse des tâches en attente du semaphore. */
-   T_mkAddr createByAddr;  /*!< Ce membre contient l'adresse du créateur du sémaphore. */
+   uint32_t type;          /*!< This member stores the type of the synchronization object (\ref K_MK_ID_SEMAPHORE).  */
+   uint32_t token;         /*!< This member stores the number of unavailable tokens in the semaphore. */
+   uint32_t tokenNumber;   /*!< This member stores the total number of tokens in the semaphore. */
+   T_mkList pendingList;   /*!< This member stores the address of the tasks waiting for the semaphore. */
+   T_mkAddr createByAddr;  /*!< This member contains the address of the creator of the semaphore. */
 };
 
 /**
  * @typedef T_mkSemaphoreSyncFunction
- * @brief Déclaration du type T_mkSemaphoreSyncFunction.
+ * @brief Declaration of the type T_mkSemaphoreSyncFunction.
  */
 
 typedef uint32_t ( *T_mkSemaphoreSyncFunction ) ( T_mkTask*, T_mkSemaphore*, T_mkAddr, T_mkAddr, uint32_t );

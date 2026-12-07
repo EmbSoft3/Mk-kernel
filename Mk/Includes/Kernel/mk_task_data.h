@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_data.h
-* @brief Déclaration des données dédiées aux tâches.
-* @date 5 mai 2019
+* @brief Declaration of the data dedicated to tasks.
+* @date May 5, 2019
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn uint32_t g_mkIdleStack [ K_MK_TASK_IDLE_STACK_SIZE ]
- * @brief Déclaration de la stack de la tâche de repos.
+ * @brief Declaration of the stack of the idle task.
  *
  */
 
@@ -50,4 +50,3 @@ extern uint32_t g_mkIdleStack [ K_MK_TASK_IDLE_STACK_SIZE ];
  */
 
 #endif
-

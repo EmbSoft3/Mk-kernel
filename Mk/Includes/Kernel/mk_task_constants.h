@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_constants.h
-* @brief Déclaration des constantes dédiées aux tâches.
-* @date 4 mars 2018
+* @brief Declaration of the constants dedicated to tasks.
+* @date March 4, 2018
 *
 */
 
@@ -39,56 +39,56 @@
 
 /**
  * @def K_MK_TASK_ID_MAIN
- * @brief Cette constante définit l'identifiant de la tâche principale.\n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the identifier of the main task.\n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_ID_MAIN 0xFFFFFFFE
 
 /**
  * @def K_MK_TASK_ID_IDLE
- * @brief Cette constante définit l'identifiant de la tâche de repos.\n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the identifier of the idle task.\n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_ID_IDLE 0xFFFFFFFD
 
 /**
  * @def K_MK_TASK_ID_CALLBACK_PRIVILEGED
- * @brief Cette constante définit l'identifiant de la tâche de rappel privilégié.\n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the identifier of the privileged callback task.\n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_ID_CALLBACK_PRIVILEGED 0xFFFFFFFC
 
 /**
  * @def K_MK_TASK_ID_CALLBACK_UNPRIVILEGED
- * @brief Cette constante définit l'identifiant de la tâche de rappel non privilégié.\n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the identifier of the unprivileged callback task.\n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_ID_CALLBACK_UNPRIVILEGED 0xFFFFFFFB
 
 /**
  * @def K_MK_TASK_IDLE_STACK_SIZE
- * @brief Cette constante définit la taille de la stack de la tâche de repos.\n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the size of the stack of the idle task.\n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_IDLE_STACK_SIZE 0x80
 
 /**
  * @def K_MK_TASK_STACK_PATTERN
- * @brief Cette constante définit le pattern par défaut écrit dans la stack d'une tâche. \n
- *        Elle peut être modifiée par l'utilisateur.
+ * @brief This constant defines the default pattern written in the stack of a task. \n
+ *        It can be modified by the user.
  */
 
 #define K_MK_TASK_STACK_PATTERN 0xAAAAAAAA
 
 /**
  * @def K_MK_TASK_WAIT_FOREVER
- * @brief Cette constante définie la valeur permettant de configurer une temporisation
- *        infinie.
+ * @brief This constant defines the value used to configure an infinite
+ *        delay.
  */
 
 #define K_MK_TASK_WAIT_FOREVER 0xFFFFFFFF
@@ -98,5 +98,3 @@
  */
 
 #endif
-
-

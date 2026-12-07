@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_sync_types.h
-* @brief Déclaration des types dédiés aux objets de synchronisation.
-* @date 21 juil. 2018
+* @brief Declaration of the types dedicated to synchronization objects.
+* @date July 21, 2018
 *
 */
 
@@ -39,44 +39,44 @@
 
 /**
  * @enum T_mkTaskSync
- * @brief Déclaration de l'énumération T_mkTaskSync.
+ * @brief Declaration of the enumeration T_mkTaskSync.
  */
 
 typedef enum T_mkTaskSync
 {
-   K_MK_ID_MASK = 1,                   /*!< Ce code contient le masque de synchronisation. */
+   K_MK_ID_MASK = 1,                   /*!< This code contains the synchronization mask. */
 
-   /* Attention, positionner le bit "0" au niveau logique "1" uniquement */
-   /* si la liste des tâches bloquées doit être parcourue entièrement. */
+   /* Warning: set bit "0" to logic level "1" only */
+   /* if the list of blocked tasks must be fully traversed. */
 
-   K_MK_ID_NO = 0,                     /*!< Ce code indique que l'objet de synchronisation n'a pas de type. */
-   K_MK_ID_MUTEX = 2,                  /*!< Ce code indique que l'objet de synchronisation est un mutex. */
-   K_MK_ID_SEMAPHORE = 4,              /*!< Ce code indique que l'objet de synchronisation est un sémaphore. */
-   K_MK_ID_MAIL = 8,                   /*!< Ce code indique que l'objet de synchronisation est une boite de messages. */
-   K_MK_ID_POOL = 16,                  /*!< Ce code indique que l'objet de synchronisation est un gestionnaire d'allocation dynamique. */
-   K_MK_ID_EVENT_SINGLE = 32,          /*!< Ce code indique que l'objet de synchronisation est un champ d'événements de type SINGLE. */
-   K_MK_ID_EVENT_MULTI = 65,           /*!< Ce code indique que l'objet de synchronisation est un champ d'événements de type MULTI. */
-   K_MK_ID_CALLBACK_HANDLER = 128,     /*!< Ce code indique que l'objet de synchronisation est un gestionnaire de fonctions rappel. */
-   K_MK_ID_CALLBACK_FUNCTION = 256     /*!< Ce code indique que l'objet de synchronisation est une fonction de rappel. */
+   K_MK_ID_NO = 0,                     /*!< This code indicates that the synchronization object has no type. */
+   K_MK_ID_MUTEX = 2,                  /*!< This code indicates that the synchronization object is a mutex. */
+   K_MK_ID_SEMAPHORE = 4,              /*!< This code indicates that the synchronization object is a semaphore. */
+   K_MK_ID_MAIL = 8,                   /*!< This code indicates that the synchronization object is a mailbox. */
+   K_MK_ID_POOL = 16,                  /*!< This code indicates that the synchronization object is a dynamic allocation manager. */
+   K_MK_ID_EVENT_SINGLE = 32,          /*!< This code indicates that the synchronization object is an event field of type SINGLE. */
+   K_MK_ID_EVENT_MULTI = 65,           /*!< This code indicates that the synchronization object is an event field of type MULTI. */
+   K_MK_ID_CALLBACK_HANDLER = 128,     /*!< This code indicates that the synchronization object is a callback function handler. */
+   K_MK_ID_CALLBACK_FUNCTION = 256     /*!< This code indicates that the synchronization object is a callback function. */
 } T_mkTaskSync;
 
 /**
  * @enum T_mkAreaType
- * @brief Déclaration de l'énumération T_mkAreaType.
+ * @brief Declaration of the enumeration T_mkAreaType.
  */
 
 typedef enum T_mkAreaType
 {
-   K_MK_AREA_UNPROTECTED = 0,          /*!< Ce code indique que l'objet n'est pas protégé. */
-   K_MK_AREA_PROTECTED = 65536,        /*!< Ce code indique que l'objet est protégé. */
+   K_MK_AREA_UNPROTECTED = 0,          /*!< This code indicates that the object is not protected. */
+   K_MK_AREA_PROTECTED = 65536,        /*!< This code indicates that the object is protected. */
 
-   K_MK_AREA_CACHEABLE = 0,            /*!< Ce code indique que l'objet n'est pas situé dans la mémoire DMA. */
-   K_MK_AREA_DMA = 65536               /*!< Ce code indique que l'objet est situé dans la mémoire DMA. */
+   K_MK_AREA_CACHEABLE = 0,            /*!< This code indicates that the object is not located in the DMA memory. */
+   K_MK_AREA_DMA = 65536               /*!< This code indicates that the object is located in the DMA memory. */
 } T_mkAreaType;
 
 /**
  * @typedef T_mkSyncFunction
- * @brief Déclaration du type T_mkSyncFunction.
+ * @brief Declaration of the type T_mkSyncFunction.
  */
 
 typedef uint32_t ( *T_mkSyncFunction ) ( T_mkAddr, T_mkAddr, T_mkAddr, T_mkAddr, uint32_t );

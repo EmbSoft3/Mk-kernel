@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_svc_data.h
-* @brief Déclaration des données dédiées aux gestionnaires SVC.
-* @date 1 juil. 2018
+* @brief Declaration of the data dedicated to SVC handlers.
+* @date July 1, 2018
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn T_mkSVCObject g_mkSVCObject;
- * @brief Déclaration du gestionnaire SVC dédié aux vecteurs d'interruption.
+ * @brief Declaration of the SVC handler dedicated to interrupt vectors.
  *
  */
 
@@ -47,7 +47,7 @@ extern T_mkSVCObject g_mkSVCObject;
 
 /**
  * @fn T_mkSVCObject g_mkSVCMainObject;
- * @brief Déclaration du gestionnaire SVC dédié à la tâche principale.
+ * @brief Declaration of the SVC handler dedicated to the main task.
  *
  */
 
@@ -55,7 +55,7 @@ extern T_mkSVCObject g_mkSVCMainObject;
 
 /**
  * @fn T_mkSVCObject g_mkSVCIdleObject;
- * @brief Déclaration du gestionnaire SVC dédié à la tâche de repos.
+ * @brief Declaration of the SVC handler dedicated to the idle task.
  *
  */
 
@@ -66,4 +66,3 @@ extern T_mkSVCObject g_mkSVCIdleObject;
  */
 
 #endif
-

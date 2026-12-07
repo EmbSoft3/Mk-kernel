@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_data.h
-* @brief Déclaration des données dédiées à l'ordonnanceur du noyau.
-* @date 11 mars 2018
+* @brief Declaration of the data dedicated to the kernel scheduler.
+* @date March 11, 2018
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn T_mkScheduler g_mkScheduler;
- * @brief Déclaration de l'ordonnanceur.
+ * @brief Declaration of the scheduler.
  *
  */
 
@@ -50,5 +50,3 @@ extern T_mkScheduler g_mkScheduler;
  */
 
 #endif
-
-

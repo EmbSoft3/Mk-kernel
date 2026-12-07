@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_types.h
-* @brief Déclaration des types dédiés à l'ordonnanceur du noyau.
-* @date 5 mars 2018
+* @brief Declaration of the types dedicated to the kernel scheduler.
+* @date March 5, 2018
 *
 */
 
@@ -39,89 +39,89 @@
 
 /**
  * @struct T_mkStatus
- * @brief Déclaration de la structure T_mkStatus.
+ * @brief Declaration of the structure T_mkStatus.
  */
 
 typedef struct T_mkStatus T_mkStatus;
 struct T_mkStatus
 {
-   unsigned_t initialized:1;                                        /*!< Ce bit indique si le noyau est initialisé ("1") ou non ("0"). */
-   unsigned_t started:1;                                            /*!< Ce bit indique si le noyau est lancé ("1") ou non ("0"). */
-   unsigned_t idle:1;                                               /*!< Ce bit indique si la tâche de repos est initialisée ("1") ou non ("0"). */
-   unsigned_t type:1;                                               /*!< Ce bit indique si le noyau fonctionne en mode flottant ("1") ou non ("0"). */
-   unsigned_t locked:1;                                             /*!< Ce bit indique si la tâche courante est vérrouillée ("1") ou non ("0"). Ce verrou permet d'exécuter une tâche pendant au moins 1 tick lors d'un changement de contexte explicite. */
-   unsigned_t isr:1;                                                /*!< Ce bit indique si l'appel système a été effectué depuis un vecteur d'interruption ("1") ou non ("0"). */
-   unsigned_t reserved:26;                                          /*!< Ces bits sont réservés pour un usage ultérieur. */
+   unsigned_t initialized:1;                                        /*!< This bit indicates whether the kernel is initialized ("1") or not ("0"). */
+   unsigned_t started:1;                                            /*!< This bit indicates whether the kernel is started ("1") or not ("0"). */
+   unsigned_t idle:1;                                               /*!< This bit indicates whether the idle task is initialized ("1") or not ("0"). */
+   unsigned_t type:1;                                               /*!< This bit indicates whether the kernel is running in floating mode ("1") or not ("0"). */
+   unsigned_t locked:1;                                             /*!< This bit indicates whether the current task is locked ("1") or not ("0"). This lock allows a task to run for at least 1 tick during an explicit context switch. */
+   unsigned_t isr:1;                                                /*!< This bit indicates whether the system call was made from an interrupt vector ("1") or not ("0"). */
+   unsigned_t reserved:26;                                          /*!< These bits are reserved for future use. */
 };
 
 /**
  * @struct T_mkLoad
- * @brief Déclaration de la structure T_mkLoad.
+ * @brief Declaration of the structure T_mkLoad.
  */
 
 typedef struct T_mkLoad T_mkLoad;
 struct T_mkLoad
 {
-   uint32_t tickRegister;                                         /*!< Ce membre contient la valeur du dernier tick système mémorisé (g_mkScheduler.tickRegister) lors de l'exécution de la fonction \ref _mk_scheduler_load. */
-   uint32_t timerRegister;                                        /*!< Ce membre contient la valeur maximale du timer système. La valeur est définie par l'utilisateur lors de l'exécution des fonction \ref mk_start et \ref mk_restart. */
-   uint32_t usTickRegister;                                       /*!< Ce membre contient la valeur du timer système lors du dernier changement de contexte. */
-   uint32_t usTickRegisterSum;                                    /*!< Ce membre contient la durée écoulée depuis le début d'un cycle de calcul. */
-   uint32_t usTickRegisterLastSum;                                /*!< Ce membre contient la durée du dernier cycle de calcul. */
-   uint32_t cycleRegister;                                        /*!< Ce membre contient le nombre de ticks écoulé dans le cycle calcul courant. Il évolue entre 0 et \ref K_MK_SCHEDULER_CPU_LOAD_RATE. */
+   uint32_t tickRegister;                                         /*!< This member contains the value of the last system tick stored (g_mkScheduler.tickRegister) during the execution of the function \ref mk_scheduler_load. */
+   uint32_t timerRegister;                                        /*!< This member contains the maximum value of the system timer. The value is defined by the user during the execution of the functions \ref mk_start and \ref mk_restart. */
+   uint32_t usTickRegister;                                       /*!< This member contains the value of the system timer at the last context switch. */
+   uint32_t usTickRegisterSum;                                    /*!< This member contains the time elapsed since the beginning of a computation cycle. */
+   uint32_t usTickRegisterLastSum;                                /*!< This member contains the duration of the last computation cycle. */
+   uint32_t cycleRegister;                                        /*!< This member contains the number of ticks elapsed in the current computation cycle. It ranges from 0 to \ref K_MK_SCHEDULER_CPU_LOAD_RATE. */
 };
 
 /**
  * @struct T_mkScheduler
- * @brief Déclaration de la structure T_mkScheduler.
+ * @brief Declaration of the structure T_mkScheduler.
  */
 
 typedef volatile struct T_mkScheduler T_mkScheduler;
 struct T_mkScheduler
 {
-   T_mkTask*  currentTask;                                        /*!< Ce membre contient l'adresse de la tâche en cours d'exécution. */
-   T_mkList   readyList [ K_MK_SCHEDULER_PRIORITY_NUMBER + 1 ];   /*!< Ce membre contient les listes chainées des tâches prêtes à être exécutées. */
-   T_mkList   delayList;                                          /*!< Ce membre contient la liste des tâches temporisées. */
-   T_mkList   suspendList;                                        /*!< Ce membre contient la liste des tâches suspendues. */
-   T_mkStatus statusRegister;                                     /*!< Ce membre contient le registre de statut de l'ordonnanceur. */
-   uint32_t   priorityRegister;                                   /*!< Ce membre contient le registre de priorité de l'ordonnanceur. */
-   uint32_t   tickRegister;                                       /*!< Ce membre contient le registre de comptage de l'ordonnanceur. */
-   uint32_t   taskCounter;                                        /*!< Ce membre contient le nombre de tâches allouées par le noyau. */
-   T_mkLoad   load;                                               /*!< Ce membre contient les attributs permettant de déterminer le taux de charge CPU des tâches. */
-   T_mkTask   idle;                                               /*!< Ce membre contient les attributs de la tâche de repos. */
-   T_mkTask   main;                                               /*!< Ce membre contient les attributs de la tâche principale (ne pas confondre avec la tâche courante). */
+   T_mkTask*  currentTask;                                        /*!< This member contains the address of the task currently running. */
+   T_mkList   readyList [ K_MK_SCHEDULER_PRIORITY_NUMBER + 1 ];   /*!< This member contains the linked lists of the tasks ready to run. */
+   T_mkList   delayList;                                          /*!< This member contains the list of delayed tasks. */
+   T_mkList   suspendList;                                        /*!< This member contains the list of suspended tasks. */
+   T_mkStatus statusRegister;                                     /*!< This member contains the scheduler status register. */
+   uint32_t   priorityRegister;                                   /*!< This member contains the scheduler priority register. */
+   uint32_t   tickRegister;                                       /*!< This member contains the scheduler counting register. */
+   uint32_t   taskCounter;                                        /*!< This member contains the number of tasks allocated by the kernel. */
+   T_mkLoad   load;                                               /*!< This member contains the attributes used to determine the CPU load of the tasks. */
+   T_mkTask   idle;                                               /*!< This member contains the attributes of the idle task. */
+   T_mkTask   main;                                               /*!< This member contains the attributes of the main task (not to be confused with the current task). */
 };
 
 /**
  * @enum T_mkMode
- * @brief Déclaration du type T_mkMode.
+ * @brief Declaration of the type T_mkMode.
  */
 
 typedef enum T_mkMode
 {
-   K_MK_MODE_DEFAULT = 0,                                         /*!< Ce code indique que le noyau doit être initialisé en mode non flottant. */
-   K_MK_MODE_FLOATING = 1                                         /*!< Ce code indique que le noyau doit être initialisé en mode flottant. */
+   K_MK_MODE_DEFAULT = 0,                                         /*!< This code indicates that the kernel must be initialized in non-floating mode. */
+   K_MK_MODE_FLOATING = 1                                         /*!< This code indicates that the kernel must be initialized in floating mode. */
 } T_mkMode;
 
 /**
  * @struct T_mkThread
- * @brief Déclaration du type T_mkThread.
+ * @brief Declaration of the type T_mkThread.
  */
 
 typedef enum T_mkThread
 {
-   K_MK_MODE_HANDLER = 0,                                         /*!< Ce code indique que le processeur s'exécute en mode superviseur. */
-   K_MK_MODE_THREAD = 1                                           /*!< Ce code indique que le processeur s'exécute en mode utilisateur. */
+   K_MK_MODE_HANDLER = 0,                                         /*!< This code indicates that the processor is running in supervisor mode. */
+   K_MK_MODE_THREAD = 1                                           /*!< This code indicates that the processor is running in user mode. */
 } T_mkThread;
 
 /**
  * @enum T_mkISRStatus
- * @brief Déclaration du type T_mkISRStatus.
+ * @brief Declaration of the type T_mkISRStatus.
  */
 
 typedef enum T_mkISRStatus
 {
-   K_MK_ISR_NO = 0,                                               /*!< Ce code indique que l'appel système a été effectué en mode Thread. */
-   K_MK_ISR_YES = 1                                               /*!< Ce code indique que l'appel système a été effectué depuis un vecteur d'interruption. */
+   K_MK_ISR_NO = 0,                                               /*!< This code indicates that the system call was not made from an interrupt vector. */
+   K_MK_ISR_YES = 1                                               /*!< This code indicates that the system call was made from an interrupt vector. */
 } T_mkISRStatus;
 
 /**

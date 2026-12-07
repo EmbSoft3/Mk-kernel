@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_svc_constants.h
-* @brief Déclaration des constantes dédiées aux gestionnaires SVC.
-* @date 10 mai 2018
+* @brief Declaration of the constants dedicated to SVC handlers.
+* @date May 10, 2018
 *
 */
 
@@ -39,15 +39,15 @@
 
 /**
  * @def K_MK_SVC_OBJECT_SIZE
- * @brief Définition du nombre de mots 32 bits contenus dans un gestionnaire SVC.
- *        Ce nombre ne détermine pas la taille totale du gestionnaire.
+ * @brief Definition of the number of 32-bit words contained in an SVC handler.
+ *        This number does not determine the total size of the handler.
  */
 
 #define K_MK_SVC_OBJECT_SIZE 10
 
 /**
  * @def K_MK_SVC_OBJECT_FULL_SIZE
- * @brief Définition de la taille d'un gestionnaire SVC [en octets].
+ * @brief Definition of the size of an SVC handler [in bytes].
  */
 
 #define K_MK_SVC_OBJECT_FULL_SIZE ( ( 4 + K_MK_SVC_OBJECT_SIZE ) * 4 )
@@ -57,4 +57,3 @@
  */
 
 #endif
-
