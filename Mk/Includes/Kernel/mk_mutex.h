@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex.h
-* @brief Déclaration des fonctions publiques dédiées aux mutex.
-* @date 26 mars 2018
+* @brief Declaration of the public functions dedicated to mutexes.
+* @date March 26, 2018
 *
 */
 
@@ -38,18 +38,23 @@
 #define MK_MUTEX_H
 
 /**
- * @fn T_mkCode mk_mutex_create ( T_mkMutex* p_mkMutex );
- * @brief Cette fonction alloue puis initialise un mutex de type \ref T_mkMutex.
- * @param[out] p_mkMutex     Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
- * @param[in]  p_mkAreaType  Ce paramètre contient le type de la zone mémoire \ref T_mkMutex. Les constantes suivantes peuvent être utilisées :
- *                           \li \ref K_MK_AREA_PROTECTED   : le mutex est protégé des appels système de type non privilégié.
- *                           \li \ref K_MK_AREA_UNPROTECTED : le mutex n'est pas protégé des appels système de type non privilégié.
+ * @fn T_mkCode mk_mutex_create ( T_mkMutex** p_mkMutex, uint32_t p_mkAreaType );
+ * @brief This function creates a mutex. The mutex token is available at creation.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK           : le mutex a été initialisé.
- *         \li \ref K_MK_ERROR_PARAM  : le mutex n'a pas été initialisé car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR    : le mutex n'a pas été initialisé car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT  : le mutex n'a pas été initialisé car une tâche de type non privilégié ne peut pas créer un mutex protégé.
+ * @param[out] p_mkMutex    Address of a pointer of type \ref T_mkMutex.
+ * @param[in]  p_mkAreaType Type of the mutex. The possible values are the following:
+ *                          \li \ref K_MK_AREA_PROTECTED   : the mutex is protected, it cannot be manipulated by unprivileged tasks.
+ *                          \li \ref K_MK_AREA_UNPROTECTED : the mutex is not protected, it can be manipulated by privileged or unprivileged tasks.
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : the mutex has been created.
+ *         \li \ref K_MK_ERROR_PARAM  : the mutex has not been created because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_MALLOC : the mutex has not been created because the maximum number of mutexes that can be allocated has been reached.
+ *         \li \ref K_MK_ERROR_ISR    : the mutex has not been created because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT  : the mutex has not been created because an unprivileged task cannot create a protected mutex.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The constant \ref K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX defines the maximum number of mutexes that can be created.
  *
  */
 
@@ -57,22 +62,26 @@ T_mkCode mk_mutex_create ( T_mkMutex** p_mkMutex, uint32_t p_mkAreaType );
 
 /**
  * @fn T_mkCode mk_mutex_take ( T_mkMutex* p_mkMutex, uint32_t p_mkTick );
- * @brief Cette fonction prend le jeton d'un mutex de type \ref T_mkMutex.
+ * @brief This function takes the token of a mutex. If the token is not available, the task can be blocked until it is released.
+ *        When the task obtains the mutex, it becomes its owner.
  *
- * @param[in,out] p_mkMutex   Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
- * @param[in]     p_mkTick    Ce paramètre contient la valeur du timeout de blocage. Il peut prendre les valeurs suivantes:
- *                            \li 0x0              : la fonction retourne immédiatement.
- *                            \li 0x1 à 0xFFFFFFFE : la tâche est bloquée pendant la durée spécifiée tant que le jeton n'est pas disponible.
- *                            \li 0xFFFFFFFF       : la tâche est bloquée tant que le jeton n'est pas disponible (la constante \ref K_MK_TASK_WAIT_FOREVER peut être utilisée).
- *                            \note Si la valeur "p_mkTick" est nulle et que le jeton n'est pas disponible, la fonction retourne immédiatement.
+ * @param[in,out] p_mkMutex Address of a structure of type \ref T_mkMutex.
+ * @param[in]     p_mkTick  Maximum blocking duration of the task. The possible values are the following:
+ *                          \li 0x0               : the function returns immediately if the token is not available.
+ *                          \li 0x1 to 0xFFFFFFFE : the task is blocked for the specified duration (in multiples of ticks) as long as the token is not available.
+ *                          \li 0xFFFFFFFF (\ref K_MK_TASK_WAIT_FOREVER) : the task is blocked as long as the token is not available.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK            : le mutex a été pris par la tâche.
- *         \li \ref K_MK_ERROR_PARAM   : le mutex n'a pas été pris car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_TIMEOUT : le mutex n'a pas été pris car il ne s'est pas libéré dans le timeout imparti.
- *         \li \ref K_MK_ERROR_ISR     : le mutex n'a pas été pris car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_NESTED  : le mutex n'a pas été pris car la tâche appelante est propriétaire d'un autre objet de synchronisation de type \ref T_mkMutex.
- *         \li \ref K_MK_ERROR_RIGHT   : le jeton n'a pas été pris car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMutex protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK            : the mutex has been taken by the task.
+ *         \li \ref K_MK_ERROR_PARAM   : the mutex has not been taken because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_TIMEOUT : the mutex has not been taken because it was not released within the allotted time.
+ *         \li \ref K_MK_ERROR_ISR     : the mutex has not been taken because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_NESTED  : the mutex has not been taken because the calling task already owns a mutex.
+ *         \li \ref K_MK_ERROR_RIGHT   : the mutex has not been taken because an unprivileged task cannot manipulate a protected mutex.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note When several tasks are blocked on the same mutex, ownership of the mutex is transferred to the highest-priority task.
+ * @note When a task blocks, the owner of the mutex inherits its priority if it is higher than its own.
  *
  */
 
@@ -80,15 +89,20 @@ T_mkCode mk_mutex_take ( T_mkMutex* p_mkMutex, uint32_t p_mkTick );
 
 /**
  * @fn T_mkCode mk_mutex_release ( T_mkMutex* p_mkMutex );
- * @brief Cette fonction libère le jeton d'un mutex de type \ref T_mkMutex.
- * @param[in,out] p_mkMutex Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
+ * @brief This function releases the token of a mutex. If at least one task is waiting for the mutex, the highest-priority task is woken up
+ *        and becomes its owner. The previous owner recovers its original priority.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK            : le mutex a été libéré par la tâche.
- *         \li \ref K_MK_ERROR_PARAM   : le mutex n'a pas été libéré car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR     : le mutex n'a pas été libéré car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_TIMEOUT : le mutex n'a pas été libéré car la tâche appelante n'est pas propriétaire de l'objet \ref T_mkMutex.
- *         \li \ref K_MK_ERROR_RIGHT   : le mutex n'a pas été libéré car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMutex protégé.
+ * @param[in,out] p_mkMutex Address of a structure of type \ref T_mkMutex.
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK            : the mutex has been released.
+ *         \li \ref K_MK_ERROR_PARAM   : the mutex has not been released because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_TIMEOUT : the mutex has not been released because the calling task does not own the mutex.
+ *         \li \ref K_MK_ERROR_ISR     : the mutex has not been released because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT   : the mutex has not been released because an unprivileged task cannot manipulate a protected mutex.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note Only the owner task can release the mutex.
  *
  */
 
@@ -96,14 +110,18 @@ T_mkCode mk_mutex_release ( T_mkMutex* p_mkMutex );
 
 /**
  * @fn T_mkCode mk_mutex_delete ( T_mkMutex* p_mkMutex );
- * @brief Cette fonction supprime un mutex de type \ref T_mkMutex.
- * @param[in,out] p_mkMutex Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
+ * @brief This function destroys a mutex.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le mutex a été supprimé.
- *         \li \ref K_MK_ERROR_PARAM : le mutex n'a pas été supprimé car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR   : le mutex n'a pas été supprimé car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT : le mutex n'a pas été supprimé car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMutex protégé.
+ * @param[in,out] p_mkMutex Address of a structure of type \ref T_mkMutex*.
+ *
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the mutex has been destroyed.
+ *         \li \ref K_MK_ERROR_PARAM : the mutex has not been destroyed because the parameter is invalid or the mutex is locked.
+ *         \li \ref K_MK_ERROR_ISR   : the mutex has not been destroyed because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT : the mutex has not been destroyed because an unprivileged task cannot manipulate a protected mutex.
+ *
+ * @note A locked mutex cannot be destroyed. Therefore, no task can be blocked on a deleted mutex.
+ * @note This function cannot be executed in an interrupt vector.
  *
  */
 
@@ -114,5 +132,3 @@ T_mkCode mk_mutex_delete ( T_mkMutex* p_mkMutex );
  */
 
 #endif
-
-

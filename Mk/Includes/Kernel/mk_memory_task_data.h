@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_task_data.h
-* @brief Déclaration des données dédiées aux gestionnaires d'allocation dynamique.
-* @date 16 juin 2018
+* @brief Declaration of the data dedicated to dynamic allocation managers.
+* @date June 16, 2018
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn T_mkTaskPool g_mkTaskPool;
- * @brief Déclaration du gestionnaire mémoire contenant les tâches du noyau.
+ * @brief Declaration of the memory manager containing the kernel tasks.
  *
  */
 
@@ -47,7 +47,7 @@ extern T_mkTaskPool g_mkTaskPool ;
 
 /**
  * @fn T_mkAreaPool g_mkAreaPool;
- * @brief Déclaration du gestionnaire mémoire contenant les gestionnaires d'allocation dynamique du noyau.
+ * @brief Declaration of the memory manager containing the kernel dynamic allocation managers.
  *
  */
 
@@ -55,7 +55,7 @@ extern T_mkAreaPool g_mkAreaPool ;
 
 /**
  * @fn T_mkMailPool g_mkMailPool;
- * @brief Déclaration du gestionnaire mémoire contenant les boites de messages du noyau.
+ * @brief Declaration of the memory manager containing the kernel mailboxes.
  *
  */
 
@@ -63,7 +63,7 @@ extern T_mkMailPool g_mkMailPool ;
 
 /**
  * @fn T_mkMailItemPool g_mkMailItemPool;
- * @brief Déclaration du gestionnaire mémoire contenant les items d'une boites de messages.
+ * @brief Declaration of the memory manager containing the items of a mailbox.
  *
  */
 
@@ -71,7 +71,7 @@ extern T_mkMailItemPool g_mkMailItemPool ;
 
 /**
  * @fn T_mkEventPool g_mkEventPool;
- * @brief Déclaration du gestionnaire mémoire contenant les champs d'événements du noyau.
+ * @brief Declaration of the memory manager containing the kernel event fields.
  *
  */
 
@@ -79,7 +79,7 @@ extern T_mkEventPool g_mkEventPool ;
 
 /**
  * @fn T_mkMutexPool g_mkMutexPool;
- * @brief Déclaration du gestionnaire mémoire contenant les mutex du noyau.
+ * @brief Declaration of the memory manager containing the kernel mutexes.
  *
  */
 
@@ -87,7 +87,7 @@ extern T_mkMutexPool g_mkMutexPool ;
 
 /**
  * @fn T_mkSemaphorePool g_mkSemaphorePool;
- * @brief Déclaration du gestionnaire mémoire contenant les sémaphores du noyau.
+ * @brief Declaration of the memory manager containing the kernel semaphores.
  *
  */
 
@@ -95,7 +95,7 @@ extern T_mkSemaphorePool g_mkSemaphorePool ;
 
 /**
  * @fn T_mkCallbackFunctionPool g_mkCallbackFunctionPool;
- * @brief Déclaration du gestionnaire mémoire contenant les fonctions de rappel du noyau.
+ * @brief Declaration of the memory manager containing the kernel callback functions.
  *
  */
 
@@ -103,7 +103,7 @@ extern T_mkCallbackFunctionPool g_mkCallbackFunctionPool ;
 
 /**
  * @fn T_mkCallbackHandlerPool g_mkCallbackHandlerPool;
- * @brief Déclaration du gestionnaire mémoire contenant les gestionnaires de rappel du noyau.
+ * @brief Declaration of the memory manager containing the kernel callback handlers.
  *
  */
 

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_task_private.h
-* @brief Déclaration des fonctions privées dédiées aux gestionnaires d'allocation dynamique.
-* @date 16 juin 2018
+* @brief Declaration of the private functions dedicated to dynamic allocation managers.
+* @date June 16, 2018
 *
 */
 
@@ -39,16 +39,16 @@
 
 /**
  * @fn T_mkCode mk_memory_init ( void );
- * @brief Cette fonction initialise l'ensemble des gestionnaires mémoire du noyau.
+ * @brief This function initializes all the kernel memory managers.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_OK           : Ce code indique que l'intégralité des gestionnaires ont été initialisés.
- *         \li \ref K_MK_ERROR_PARAM  : ce code indique que les gestionnaires n'ont pas été initialisés à cause d'un paramètre invalide.
- *         \li \ref K_MK_ERROR_MALLOC : ce code indique que les gestionnaires n'ont pas été initialisés à cause d'une erreur d'allocation dynamique.
- *         \li \ref K_MK_ERROR_ISR    : ce code indique que les gestionnaires n'ont pas été initialisés car cette fonction est exécutée dans un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : this code indicates that all the managers have been initialized.
+ *         \li \ref K_MK_ERROR_PARAM  : this code indicates that the managers have not been initialized because of an invalid parameter.
+ *         \li \ref K_MK_ERROR_MALLOC : this code indicates that the managers have not been initialized because of a dynamic allocation error.
+ *         \li \ref K_MK_ERROR_ISR    : this code indicates that the managers have not been initialized because this function is executed in an interrupt vector.
  *
- * @note Les erreurs de type \ref K_MK_ERROR_PARAM, \ref K_MK_ERROR_MALLOC, \ref K_MK_ERROR_ISR peuvent être rencontrées uniquement si le noyau n'est pas correctement
- *       configuré à la compilation.
+ * @note The errors \ref K_MK_ERROR_PARAM, \ref K_MK_ERROR_MALLOC and \ref K_MK_ERROR_ISR can only be encountered if the kernel is not correctly
+ *       configured at compile time.
  *
  */
 

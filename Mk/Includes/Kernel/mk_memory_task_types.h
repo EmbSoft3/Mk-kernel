@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_task_types.h
-* @brief Déclaration des types dédiés aux gestionnaires d'allocation dynamique.
-* @date 16 juin 2018
+* @brief Declaration of the types dedicated to dynamic allocation managers.
+* @date June 16, 2018
 *
 */
 
@@ -39,119 +39,119 @@
 
 /**
  * @struct T_mkTaskPool
- * @brief Déclaration de la structure T_mkTaskPool.
+ * @brief Declaration of the structure T_mkTaskPool.
  */
 
 typedef struct T_mkTaskPool T_mkTaskPool;
 struct T_mkTaskPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des tâches. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les tâches. */
-   T_mkTask task [ K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS ];                                        /*!< Ce membre contient la mémoire dédiée aux tâches. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate tasks. */
+   T_mkTask task [ K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS ];                                        /*!< This member contains the memory dedicated to tasks. */
 };
 
 /**
  * @struct T_mkAreaPool
- * @brief Déclaration de la structure T_mkAreaPool.
+ * @brief Declaration of the structure T_mkAreaPool.
  */
 
 typedef struct T_mkAreaPool T_mkAreaPool;
 struct T_mkAreaPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des pool. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les pool. */
-   T_mkPool poolArea [ K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS ];                                    /*!< Ce membre contient la mémoire dédiée aux pool. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate pools. */
+   T_mkPool poolArea [ K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS ];                                    /*!< This member contains the memory dedicated to pools. */
 };
 
 /**
  * @struct T_mkMailPool
- * @brief Déclaration de la structure T_mkMailPool.
+ * @brief Declaration of the buffer  structure T_mkMailPool.
  */
 
 typedef struct T_mkMailPool T_mkMailPool;
 struct T_mkMailPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des boites de messages. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les boites de messages. */
-   T_mkMail mail [ K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS ];                                        /*!< Ce membre contient la mémoire dédiée aux boites de messages. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate mailboxes. */
+   T_mkMail mail [ K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS ];                                        /*!< This member contains the memory dedicated to mailboxes. */
 };
 
 /**
  * @struct T_mkMailItemPool
- * @brief Déclaration de la structure T_mkMailItemPool.
+ * @brief Declaration of the buffer  structure T_mkMailItemPool.
  */
 
 typedef struct T_mkMailItemPool T_mkMailItemPool;
 struct T_mkMailItemPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des items des boites de messages. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les items des boites de messages. */
-   T_mkMailItem item [ K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS ];                                    /*!< Ce membre contient la mémoire dédiée aux items des boites de messages. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate mailbox items. */
+   T_mkMailItem item [ K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS ];                                    /*!< This member contains the memory dedicated to mailbox items. */
 };
 
 /**
  * @struct T_mkEventPool
- * @brief Déclaration de la structure T_mkEventPool.
+ * @brief Declaration of the buffer  structure T_mkEventPool.
  */
 
 typedef struct T_mkEventPool T_mkEventPool;
 struct T_mkEventPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des champs d'événements. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les champs d'événements. */
-   T_mkEvent event [ K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS ];                                     /*!< Ce membre contient la mémoire dédiée aux champs d'événements. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate event fields. */
+   T_mkEvent event [ K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS ];                                     /*!< This member contains the memory dedicated to event fields. */
 };
 
 /**
  * @struct T_mkMutexPool
- * @brief Déclaration de la structure T_mkMutexPool.
+ * @brief Declaration of the buffer  structure T_mkMutexPool.
  */
 
 typedef struct T_mkMutexPool T_mkMutexPool;
 struct T_mkMutexPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des mutex. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les mutex. */
-   T_mkMutex mutex [ K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX ];                                      /*!< Ce membre contient la mémoire dédiée aux mutex. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate mutexes. */
+   T_mkMutex mutex [ K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX ];                                      /*!< This member contains the memory dedicated to mutexes. */
 };
 
 /**
  * @struct T_mkSemaphorePool
- * @brief Déclaration de la structure T_mkSemaphorePool.
+ * @brief Declaration of the buffer  structure T_mkSemaphorePool.
  */
 
 typedef struct T_mkSemaphorePool T_mkSemaphorePool;
 struct T_mkSemaphorePool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des sémaphores. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les sémpahores. */
-   T_mkSemaphore semaphore [ K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES ];                         /*!< Ce membre contient la mémoire dédiée aux sémaphores. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate semaphores. */
+   T_mkSemaphore semaphore [ K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES ];                         /*!< This member contains the memory dedicated to semaphores. */
 };
 
 /**
  * @struct T_mkCallbackFunctionPool
- * @brief Déclaration de la structure T_mkCallbackFunctionPool.
+ * @brief Declaration of the buffer  structure T_mkCallbackFunctionPool.
  */
 
 typedef struct T_mkCallbackFunctionPool T_mkCallbackFunctionPool;
 struct T_mkCallbackFunctionPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des fonctions de rappel. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les fonctions de rappel. */
-   T_mkCallback callback [ K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS ];                    /*!< Ce membre contient la mémoire dédiée aux fonctions de rappel. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate callback functions. */
+   T_mkCallback callback [ K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS ];                   /*!< This member contains the memory dedicated to callback functions. */
 };
 
 /**
  * @struct T_mkCallbackHandlerPool
- * @brief Déclaration de la structure T_mkCallbackHandlerPool.
+ * @brief Declaration of the buffer  structure T_mkCallbackHandlerPool.
  */
 
 typedef struct T_mkCallbackHandlerPool T_mkCallbackHandlerPool;
 struct T_mkCallbackHandlerPool
 {
-   T_mkPoolArea area;                                                                           /*!< Ce membre contient les caractéristiques mémoire du gestionnaire d'allocation dynamique des gestionnaires de rappel. */
-   T_mkPool pool;                                                                               /*!< Ce membre contient le gestionnaire mémoire utilisé pour allouer dynamiquement les gestionnaires de rappel. */
-   T_mkCallbackHandler handler [ K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS ];               /*!< Ce membre contient la mémoire dédiée aux gestionnaires de rappels. */
+   T_mkPoolArea area;                                                                           /*!< This member contains the memory attributes of the buffer  memory pool. */
+   T_mkPool pool;                                                                               /*!< This member contains the memory pool used to dynamically allocate callback handlers. */
+   T_mkCallbackHandler handler [ K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS ];              /*!< This member contains the memory dedicated to callback handlers. */
 };
 
 /**

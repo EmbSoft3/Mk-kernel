@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mail_private.h
-* @brief Déclaration des fonctions privées dédiées aux boites de messages.
-* @date 19 juin 2018
+* @brief Declaration of the private functions dedicated to mailboxes.
+* @date June 19, 2018
 *
 */
 
@@ -39,39 +39,39 @@
 
 /**
  * @fn uint32_t mk_mail_set ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPoster, T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkStatus );
- * @brief Cette fonction écrit un message dans une boite.
+ * @brief This function writes a message into a mailbox.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui souhaite écrire le message.
- *                            Il est égale à la valeur \ref K_MK_NULL si cette fonction est appelée depuis un vecteur d'interruption.
- * @param[in]     p_mkPoster  Ce paramètre contient l'adresse du gestionnaire d'écriture de la boite de messages.
- * @param[in,out] p_mkMail    Ce paramètre contient l'adresse de la boite de messages.
- * @param[in]     p_mkMessage Ce paramètre contient l'adresse du message à écrire.
- * @param[in]     p_mkStatus  Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                            depuis un vecteur d'interruption.
+ * @param[in,out] p_mkTask    Address of the task that wants to write the message.
+ *                            It is equal to the value \ref K_MK_NULL if this function is called from an interrupt vector.
+ * @param[in]     p_mkPoster  Address of the write handler of the mailbox.
+ * @param[in,out] p_mkMail    Address of the mailbox.
+ * @param[in]     p_mkMessage Address of the message to write.
+ * @param[in]     p_mkStatus  Flag used to determine whether the system call was made
+ *                            from an interrupt vector.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK    : le message a été posté dans la boite.
- *         \li \ref K_MK_SYNC_KO    : le message n'a pas été posté dans la boite.
- *         \li \ref K_MK_SYNC_RIGHT : le message n'a pas été posté en raison d'un problème de permissions.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK    : the message has been posted in the mailbox.
+ *         \li \ref K_MK_SYNC_KO    : the message has not been posted in the mailbox.
+ *         \li \ref K_MK_SYNC_RIGHT : the message has not been posted due to a permissions problem.
  */
 
 uint32_t mk_mail_set ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPoster, T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkStatus );
 
 /**
  * @fn uint32_t mk_mail_get ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPender, T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkStatus );
- * @brief Cette fonction lit un message dans une boite.
+ * @brief This function reads a message from a mailbox.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui souhaite lire le message.
- * @param[in]     p_mkPender  Ce paramètre contient l'adresse du gestionnaire de lecture de la boite de messages.
- * @param[in,out] p_mkMail    Ce paramètre contient l'adresse de la boite de messages.
- * @param[out]    p_mkMessage Ce paramètre contient l'adresse du message à lire.
- * @param[in]     p_mkStatus  Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                            depuis un vecteur d'interruption ou non.
+ * @param[in,out] p_mkTask    Address of the task that wants to read the message.
+ * @param[in]     p_mkPender  Address of the read handler of the mailbox.
+ * @param[in,out] p_mkMail    Address of the mailbox.
+ * @param[out]    p_mkMessage Address of the message to read.
+ * @param[in]     p_mkStatus  Flag used to determine whether the system call was made
+ *                            from an interrupt vector or not.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK    : le message a été lu.
- *         \li \ref K_MK_SYNC_KO    : le message n'a pas été lu.
- *         \li \ref K_MK_SYNC_RIGHT : le message n'a pas été lu en raison d'un problème de permissions.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK    : the message has been read.
+ *         \li \ref K_MK_SYNC_KO    : the message has not been read.
+ *         \li \ref K_MK_SYNC_RIGHT : the message has not been read due to a permissions problem.
  */
 
 uint32_t mk_mail_get ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPender, T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkStatus );
@@ -81,5 +81,3 @@ uint32_t mk_mail_get ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPender, T_mkMail
  */
 
 #endif
-
-

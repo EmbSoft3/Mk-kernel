@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_private.h
-* @brief Déclaration des fonctions privées dédiées à l'allocation dynamique de taille fixe.
-* @date 22 juil. 2018
+* @brief Declaration of the private functions dedicated to fixed-size dynamic allocation.
+* @date July 22, 2018
 *
 */
 
@@ -39,23 +39,22 @@
 
 /**
  * @fn T_mkCode mk_pool_init ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool, uint32_t p_mkAreaType, uint32_t p_mkSize, uint32_t p_mkCount );
- * @brief Cette fonction initialise un gestionnaire d'allocation dynamique de taille fixe.
+ * @brief This function initializes a pool.
 
- * @param[in]  p_mkArea     Ce paramètre contient l'adresse d'une structure de type \ref T_mkPoolArea.
- * @param[out] p_mkPool     Ce paramètre contient l'adresse d'une structure de type \ref T_mkPool.
- * @param[in]  p_mkAreaType Ce paramètre contient le type de la zone mémoire \ref T_mkPool. Les constantes suivantes peuvent être utilisées :
- *                          \li \ref K_MK_AREA_PROTECTED   : la pool est protégée des appels système de type non privilégié.
- *                          \li \ref K_MK_AREA_UNPROTECTED : la pool n'est pas protégée des appels système de type non privilégié.
- * @param[in]  p_mkSize     Ce paramètre contient la taille des blocs mémoire. La taille est exprimée en multiple de mots 32bits.
- * @param[in]  p_mkCount    Ce paramètre contient le nombre de blocs mémoire.
+ * @param[in]  p_mkArea     Address of a structure of type \ref T_mkPoolArea.
+ * @param[out] p_mkPool     Address of a structure of type \ref T_mkPool.
+ * @param[in]  p_mkAreaType Type of the memory area \ref T_mkPool. The following constants can be used:
+ *                          \li \ref K_MK_AREA_PROTECTED   : the pool is protected from unprivileged system calls.
+ *                          \li \ref K_MK_AREA_UNPROTECTED : the pool is not protected from unprivileged system calls.
+ * @param[in]  p_mkSize     Size of the memory blocks. The size is expressed in multiples of 32-bit words.
+ * @param[in]  p_mkCount    Number of memory blocks.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_OK           : le gestionnaire d'allocation dynamique a été initialisé.
- *         \li \ref K_MK_ERROR_PARAM  : le gestionnaire d'allocation dynamique n'a pas été initialisé car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_MALLOC : le gestionnaire d'allocation dynamique n'a pas été initialisé car la taille de la zone mémoire définie par la structure \ref T_mkPoolArea est insuffisante.
- *         \li \ref K_MK_ERROR_ISR    : le gestionnaire d'allocation dynamique n'a pas été initialisé car la fonction a été exécutée depuis un vecteur d'interruption.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : the pool has been initialized.
+ *         \li \ref K_MK_ERROR_PARAM  : the pool has not been initialized because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_MALLOC : the pool has not been initialized because the size of the memory area defined by the \ref T_mkPoolArea structure is insufficient.
  *
- * @note La mémoire reservée par cette fonction à partir de la structure \ref T_mkPoolArea ne peut pas être désallouée.
+ * @note The memory reserved by this function from the \ref T_mkPoolArea structure cannot be deallocated.
  *
  */
 
@@ -63,35 +62,35 @@ T_mkCode mk_pool_init ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool, uint32_t p_m
 
 /**
  * @fn uint32_t mk_pool_take ( T_mkTask* p_mkTask, T_mkPool* p_mkPool, T_mkAddr p_mkUnused1, T_mkAddr* p_mkResult, uint32_t p_mkUnused2 );
- * @brief Cette fonction alloue un bloc de taille fixe dans un gestionnaire d'allocation dynamique.
+ * @brief This function allocates a fixed-size block in a pool.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche souhaitant allouer un bloc de taille fixe.
- * @param[in,out] p_mkPool    Ce paramètre contient l'adresse d'une structure de type \ref T_mkPool.
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in,out] p_mkResult  Ce paramètre contient l'adresse du bloc de taille fixe alloué.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in,out] p_mkTask    Address of the task that wants to allocate a fixed-size block.
+ * @param[in,out] p_mkPool    Address of a structure of type \ref T_mkPool.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in,out] p_mkResult  Address of the allocated fixed-size block.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK    : le bloc mémoire a été alloué.
- *         \li \ref K_MK_SYNC_KO    : le bloc mémoire n'a pas été alloué car le gestionnaire de taille fixe est vide.
- *         \li \ref K_MK_SYNC_PARAM : le bloc mémoire n'a pas été alloué car le gestionnaire de taille fixe est corrompu.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK    : the memory block has been allocated.
+ *         \li \ref K_MK_SYNC_KO    : the memory block has not been allocated because the pool is empty.
+ *         \li \ref K_MK_SYNC_PARAM : the memory block has not been allocated because the pool is corrupted.
  */
 
 uint32_t mk_pool_take ( T_mkTask* p_mkTask, T_mkPool* p_mkPool, T_mkAddr p_mkUnused1, T_mkAddr* p_mkResult, uint32_t p_mkUnused2 );
 
 /**
  * @fn uint32_t mk_pool_release ( T_mkTask* p_mkUnused1, T_mkPool* p_mkPool, T_mkAddr p_mkUnused2, T_mkAddr p_mkAddr, uint32_t p_mkUnused3 );
- * @brief Cette fonction désalloue un bloc de taille fixe.
+ * @brief This function deallocates a fixed-size block.
  *
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in,out] p_mkPool    Ce paramètre contient l'adresse d'une structure de type \ref T_mkPool.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in,out] p_mkAddr    Ce paramètre contient l'adresse du bloc de taille fixe à désallouer.
- * @param[in]     p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in,out] p_mkPool    Address of a structure of type \ref T_mkPool.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in,out] p_mkAddr    Address of the fixed-size block to deallocate.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK    : le bloc mémoire a été désalloué.
- *         \li \ref K_MK_SYNC_PARAM : le bloc mémoire n'a pas été désalloué son adresse est invalide.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK    : the memory block has been deallocated.
+ *         \li \ref K_MK_SYNC_PARAM : the memory block has not been deallocated because its address is invalid.
  *
  */
 

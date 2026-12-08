@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mail_types.h
-* @brief Déclaration des types dédiés aux boites de messages.
-* @date 12 mai 2018
+* @brief Declaration of the types dedicated to mailboxes.
+* @date May 12, 2018
 *
 */
 
@@ -39,63 +39,63 @@
 
 /**
  * @struct T_mkMailItem
- * @brief Déclaration de la structure T_mkMailItem.
+ * @brief Declaration of the structure T_mkMailItem.
  */
 
 typedef struct T_mkMailItem T_mkMailItem;
 struct T_mkMailItem
 {
-   T_mkAddr pnt;                       /*!< Ce membre contient l'adresse du message pointé par l'item. */
-   T_mkMailItem* next;                 /*!< Ce membre contient l'adresse du prochain item de la boite de messages. */
-   T_mkTask* task;                     /*!< Ce membre contient l'adresse de la tâche qui a posté le message. */
+   T_mkAddr pnt;                       /*!< This member contains the address of the message pointed by the item. */
+   T_mkMailItem* next;                 /*!< This member contains the address of the next item of the mailbox. */
+   T_mkTask* task;                     /*!< This member contains the address of the task that posted the message. */
 };
 
 /**
  * @struct T_mkMailList
- * @brief Déclaration de la structure T_mkMailList.
+ * @brief Declaration of the structure T_mkMailList.
  */
 
 typedef struct T_mkMailList T_mkMailList;
 struct T_mkMailList
 {
-   T_mkMailItem* item;                 /*!< Ce membre contient l'adresse du premier item d'une liste. */
+   T_mkMailItem* item;                 /*!< This member contains the address of the first item in a list. */
 };
 
 /**
  * @struct T_mkMailSynchro
- * @brief Déclaration de la structure T_mkMailSynchro.
- * @warning La position des 4 premiers champs ne peut pas être modifiée.
+ * @brief Declaration of the structure T_mkMailSynchro.
+ * @warning The position of the first 4 fields cannot be modified.
  */
 
 typedef struct T_mkMailSynchro T_mkMailSynchro;
 struct T_mkMailSynchro
 {
-   uint32_t type;                      /*!< Ce membre contient le type de l'objet de synchronisation (\ref K_MK_ID_MAIL). */
-   T_mkMailItem* item;                 /*!< Ce membre contient l'adresse du dernier item écrit (poster) ou l'adresse du prochain item à lire (pender). */
-   uint32_t  reserved;                 /*!< Ce membre n'est pas utilisé. Il est présent pour conserver l'uniformité des objets de synchronisation. */
-   T_mkList  pendingList;              /*!< Ce membre contient l'adresse des tâches bloquées en attentes d'un message de la boite. */
+   uint32_t type;                      /*!< This member contains the type of the synchronization object (\ref K_MK_ID_MAIL). */
+   T_mkMailItem* item;                 /*!< This member contains the address of the last item written (poster) or the address of the next item to read (pender). */
+   uint32_t  reserved;                 /*!< This member is not used. It is present to preserve the uniformity of the synchronization objects. */
+   T_mkList  pendingList;              /*!< This member contains the address of the tasks blocked waiting for a message from the mailbox. */
 };
 
 /**
  * @struct T_mkMail
- * @brief Déclaration de la structure T_mkMail.
+ * @brief Declaration of the structure T_mkMail.
  */
 
 typedef volatile struct T_mkMail T_mkMail;
 struct T_mkMail
 {
-   T_mkMailSynchro poster;             /*!< Ce membre contient l'objet de synchronisation gérant les écritures dans la boite de messages. */
-   T_mkMailSynchro pender;             /*!< Ce membre contient l'objet de synchronisation gérant les lectures dans la boite de messages. */
-   T_mkMailList unused;                /*!< Ce membre contient les éléments de la boite de messages qui sont disponibles pour écriture. */
-   T_mkAddr createByAddr;              /*!< Ce membre contient l'adresse du créateur de la boite de messages. */
-   T_mkAddr msgAddr;                   /*!< Ce membre contient l'adresse de base de la zone contenant les messages. */
-   uint32_t msgNumber;                 /*!< Ce membre contient le nombre total de messages dans la boite. */
-   uint32_t msgSize;                   /*!< Ce membre contient la taille des messages de la boite. */
+   T_mkMailSynchro poster;             /*!< This member contains the synchronization object managing the writes to the mailbox. */
+   T_mkMailSynchro pender;             /*!< This member contains the synchronization object managing the reads from the mailbox. */
+   T_mkMailList unused;                /*!< This member contains the items of the mailbox that are available for writing. */
+   T_mkAddr createByAddr;              /*!< This member contains the address of the creator of the mailbox. */
+   T_mkAddr msgAddr;                   /*!< This member contains the base address of the area containing the messages. */
+   uint32_t msgNumber;                 /*!< This member contains the total number of messages in the mailbox. */
+   uint32_t msgSize;                   /*!< This member contains the size of the messages of the mailbox. */
 };
 
 /**
  * @typedef T_mkMailSyncFunction
- * @brief Déclaration du type T_mkMailSyncFunction.
+ * @brief Declaration of the type T_mkMailSyncFunction.
  */
 
 typedef uint32_t ( *T_mkMailSyncFunction ) ( T_mkTask*, T_mkMailSynchro*, T_mkMail*, T_mkAddr, uint32_t );
@@ -105,4 +105,3 @@ typedef uint32_t ( *T_mkMailSyncFunction ) ( T_mkTask*, T_mkMailSynchro*, T_mkMa
  */
 
 #endif
-

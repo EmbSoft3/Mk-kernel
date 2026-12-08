@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mail.h
-* @brief Déclaration des fonctions publiques dédiées aux boites de messages.
-* @date 12 mai 2018
+* @brief Declaration of the public functions dedicated to mailboxes.
+* @date May 12, 2018
 *
 */
 
@@ -38,79 +38,92 @@
 #define MK_MAIL_H
 
 /**
- * @fn T_mkCode mk_mail_create ( T_mkMail* p_mkMail, T_mkPoolArea* p_mkMsgArea, uint32_t p_mkMsgSize, uint32_t p_mkMsgNumber );
- * @brief Cette fonction alloue puis initialise une boite de messages de type \ref T_mkMail. Elle alloue "p_mkMsgNumber" messages de taille "p_mkMsgSize".\n
+ * @fn T_mkCode mk_mail_create ( T_mkMail** p_mkMail, uint32_t p_mkAreaType, T_mkPoolArea* p_mkMsgArea, uint32_t p_mkMsgSize, uint32_t p_mkMsgNumber );
+ * @brief This function creates a mailbox.
  *
- * @param[out] p_mkMail      Ce paramètre contient l'adresse d'une boite de messages de type \ref T_mkMail.
- * @param[in]  p_mkAreaType  Ce paramètre contient le type de la zone mémoire \ref T_mkMail. Les constantes suivantes peuvent être utilisées :
- *                           \li \ref K_MK_AREA_PROTECTED   : la boite de messages est protégée des appels système de type non privilégié.
- *                           \li \ref K_MK_AREA_UNPROTECTED : la boite de messages n'est pas protégée des appels système de type non privilégié.
- * @param[in]  p_mkMsgArea   Ce paramètre contient l'adresse d'un gestionnaire mémoire de type \ref T_mkPoolArea.
- * @param[in]  p_mkMsgSize   Ce paramètre contient la taille des messages de la boite.
- * @param[in]  p_mkMsgNumber Ce paramètre contient le nombre de messages de la boite.
+ * @param[out] p_mkMail      Address of a pointer of type \ref T_mkMail*.
+ * @param[in]  p_mkAreaType  Type of the mailbox. The possible values are the following:
+ *                           \li \ref K_MK_AREA_PROTECTED   : the mailbox is protected, it cannot be manipulated by unprivileged tasks.
+ *                           \li \ref K_MK_AREA_UNPROTECTED : the mailbox is not protected, it can be manipulated by privileged or unprivileged tasks.
+ * @param[in]  p_mkMsgArea   Address of a structure of type \ref T_mkPoolArea.
+ * @param[in]  p_mkMsgSize   Size of a message (in multiples of 32-bit words).
+ * @param[in]  p_mkMsgNumber Number of messages of the mailbox.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK           : la boite de messages a été initialisée.
- *         \li \ref K_MK_ERROR_MALLOC : la boite de messages n'a pas été initialisée car la taille de la zone mémoire p_mkMsgArea est insuffisante.
- *         \li \ref K_MK_ERROR_PARAM  : la boite de messages n'a pas été initialisée car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR    : la boite de messages n'a pas été initialisée car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT  : la boite de messages n'a pas été initialiséecar une tâche de type non privilégié ne peut pas créer une boite protégée.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : the mailbox has been created.
+ *         \li \ref K_MK_ERROR_PARAM  : the mailbox has not been created because at least one parameter is invalid or because the size of the memory area p_mkMsgArea is insufficient.
+ *         \li \ref K_MK_ERROR_MALLOC : the mailbox has not been created because the maximum number of mailboxes or the maximum number of messages (items) that can be allocated has been reached.
+ *         \li \ref K_MK_ERROR_ISR    : the mailbox has not been created because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT  : the mailbox has not been created because an unprivileged task cannot create a mailbox located in a privileged buffer or create a protected mailbox.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The size of the mailbox buffer is configured with the function \ref mk_pool_initArea. It must be at least equal to p_mkMsgNumber x p_mkMsgSize 32-bit words.
+ * @note The memory reserved in the \ref T_mkPoolArea structure is never returned, even after the mailbox is deleted. It cannot be reused to create new mailboxes.
+ * @note The constants \ref K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS and \ref K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS define the maximum number of mailboxes and the maximum number of messages that can be created.
  *
  */
 
 T_mkCode mk_mail_create ( T_mkMail** p_mkMail, uint32_t p_mkAreaType, T_mkPoolArea* p_mkMsgArea, uint32_t p_mkMsgSize, uint32_t p_mkMsgNumber );
 
 /**
- * @fn T_mkCode mk_mail_post ( T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_state, uint32_t p_mkTick );
- * @brief Cette fonction poste un message dans une boite de messages type \ref T_mkMail. Le contenu du message est copié dans l'espace mémoire de la boite.
+ * @fn T_mkCode mk_mail_post ( T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkState, uint32_t p_mkTick );
+ * @brief This function posts a message in a mailbox. The content of the message is copied into the memory space of the mailbox.
  *
- * @param[in,out] p_mkMail    Ce paramètre contient l'adresse d'une boite de messages de type \ref T_mkMail.
- * @param[in]     p_mkMessage Ce paramètre contient l'adresse du message à poster.
- * @param[in]     p_mkState   Ce paramètre contient l'état que doit prendre la tâche suite à l'écriture du message dans la boite. L'état n'est modifié que si l'écriture du message réussie.
- *                            Il peut prendre les valeurs suivantes :
- *                            \li K_MK_STATE_READY     : la tâche conserve l'état prêt à être exécuté.
- *                            \li K_MK_STATE_SUSPENDED : la tâche bascule dans l'état suspendu.
- * @param[in]     p_mkTick    Ce paramètre contient la valeur du timeout de blocage. Il peut prendre les valeurs suivantes:
- *                            \li 0x0              : la fonction retourne immédiatement si aucun message n'est disponible.
- *                            \li 0x1 à 0xFFFFFFFE : la tâche est bloquée pendant la durée spécifiée tant que le message n'a pas été écrit.
- *                            \li 0xFFFFFFFF       : la tâche est bloquée tant que le message n'a pas été écrit. (la constante \ref K_MK_TASK_WAIT_FOREVER peut être utilisée).
+ * @param[in,out] p_mkMail    Address of a structure of type \ref T_mkMail.
+ * @param[in]     p_mkMessage Address of the message to post.
+ * @param[in]     p_mkState   State of the task following the writing of the message (modified only if the write succeeds):
+ *                            \li \ref K_MK_STATE_READY     : the task remains ready to run.
+ *                            \li \ref K_MK_STATE_SUSPENDED : the task is suspended.
+ * @param[in]     p_mkTick    Maximum blocking duration of the task. The possible values are the following:
+ *                            \li 0x0               : the function returns immediately if no slot is available.
+ *                            \li 0x1 to 0xFFFFFFFE : the task is blocked for the specified duration (in multiples of ticks) as long as the message has not been written.
+ *                            \li 0xFFFFFFFF (\ref K_MK_TASK_WAIT_FOREVER) : the task is blocked as long as the message has not been written.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK            : le message a été posté.
- *         \li \ref K_MK_ERROR_PARAM   : le message n'a pas été posté car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_TIMEOUT : le message n'a pas été posté car aucun emplaçement mémoire ne s'est libéré dans le timeout imparti.
- *         \li \ref K_MK_ERROR_ISR     : le message n'a pas été posté car la fonction a été exécutée depuis un vecteur d'interruption avec le paramètre p_mkTick différent de zéro.
- *         \li \ref K_MK_ERROR_RIGHT   : le message n'a pas été posté car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMail protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK               : the message has been posted.
+ *         \li \ref K_MK_ERROR_PARAM      : the message has not been posted because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_TIMEOUT    : the message has not been posted because no slot was released within the allotted time.
+ *         \li \ref K_MK_ERROR_ISR        : the message has not been posted because the function was executed in an interrupt vector with a non-zero timeout or an invalid state.
+ *         \li \ref K_MK_ERROR_RIGHT      : the message has not been posted because an unprivileged task cannot manipulate a protected mailbox.
+ *         \li \ref K_MK_ERROR_UNEXPECTED : the message has not been posted because the mailbox was destroyed while the task was blocked.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.\n
- *       Etant donné que les vecteurs d'interruption traitent les appels système de manière différés. Il résulte que le message à poster doit se situer dans un contexte persistant (variable globale, statique
- *       ou allouée dynamiquement).
+ * @note This function can be executed in an interrupt vector.
+ * @note The tasks blocked waiting for a free slot in the mailbox are sorted by priority. If several tasks are waiting for a slot, the highest-priority task is woken up first.
+ * @note When this function is executed in an interrupt vector, the parameter p_mkState must take the value \ref K_MK_STATE_READY and the parameter p_mkTick the value 0.
  *
- * @note Lorsque l'état \ref K_MK_STATE_SUSPENDED est demandé avec une temporisation non nulle (p_mkTick != 0) alors la tâche n'est suspendue que si le message a réussi a être posté avant le timeout imparti.
- * @note L'état \ref K_MK_STATE_SUSPENDED ne peut pas être utilisé lorsque la fonction est exécutée dans un vecteur d'interruption.
+ * @warning The size of the source buffer containing the message to post must be at least equal to the size of a message of the mailbox.
+ * @warning This function enters a critical section when it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority
+ *          is greater than or equal to \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically released before exiting.
  *
  */
 
 T_mkCode mk_mail_post ( T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkState, uint32_t p_mkTick );
 
 /**
- * @fn T_mkCode mk_mail_pend ( T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkTick );
- * @brief Cette fonction lit un message dans une boite de messages de type \ref T_mkMail. Le contenu du message est copié intégralement dans l'espace mémoire utilisateur "p_mkMessage".
+ * @fn T_mkCode mk_mail_pend ( T_mkTask** p_mkTask, T_mkMail* p_mkMail, T_mkAddr p_mkMessage, uint32_t p_mkTick );
+ * @brief This function reads a message from a mailbox. The content of the message is fully copied into the user memory space.
  *
- * @param[out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui a posté le message. Il peut prendre la valeur \ref K_MK_NULL (optionnel).
- * @param[in,out] p_mkMail Ce paramètre contient l'adresse de la boite de messages de type \ref T_mkMail.
- * @param[in] p_mkMessage  Ce paramètre contient l'adresse où le message lu doit être copié.
- * @param[in] p_mkTick     Ce paramètre contient la valeur du timeout de blocage. Il peut prendre les valeurs suivantes:
- *                         \li 0x0 - la fonction retourne immédiatement
- *                         \li 0x1 à 0xFFFFFFFE - la tâche est bloquée pendant la durée spécifiée tant qu'aucun message n'est disponible.
- *                         \li 0xFFFFFFFF (\ref K_MK_TASK_WAIT_FOREVER) - la fonction est bloquée tant qu'aucun message n'est disponible.
+ * @param[out]    p_mkTask    Address of the task that posted the message. This parameter is optional and can take the value \ref K_MK_NULL.
+ * @param[in,out] p_mkMail    Address of a structure of type \ref T_mkMail.
+ * @param[in]     p_mkMessage Address of the destination buffer where the message read must be copied.
+ * @param[in]     p_mkTick    Maximum blocking duration of the task. The possible values are the following:
+ *                            \li 0x0               : the function returns immediately if no message is available.
+ *                            \li 0x1 to 0xFFFFFFFE : the task is blocked for the specified duration (in multiples of ticks) as long as no message is available.
+ *                            \li 0xFFFFFFFF (\ref K_MK_TASK_WAIT_FOREVER) : the task is blocked as long as no message is available.
  *
- * @return Cette fonction retourne un des codes suivants:\n
- *         \li \ref K_MK_OK            : le message lu a été copié à l'adresse pointée par "p_mkMessage".
- *         \li \ref K_MK_ERROR_PARAM   : aucun message n'a été lu car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_TIMEOUT : aucun message n'a été lu car aucun message n'a été posté dans le timeout imparti.
- *         \li \ref K_MK_ERROR_ISR     : aucun message n'a été lu car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT   : aucun message n'a été lu car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMail protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK               : the message has been copied to the address p_mkMessage.
+ *         \li \ref K_MK_ERROR_PARAM      : no message has been read because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_TIMEOUT    : no message has been read because no message was posted within the allotted time.
+ *         \li \ref K_MK_ERROR_ISR        : no message has been read because the function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT      : no message has been read because an unprivileged task cannot manipulate a protected mailbox.
+ *         \li \ref K_MK_ERROR_UNEXPECTED : no message has been read because the mailbox was destroyed while the task was blocked.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The tasks blocked waiting for a message are sorted by priority. If several tasks are waiting for a message, the highest-priority task is woken up first.
+ * @note The parameter p_mkTask takes the value \ref K_MK_NULL when the message read was posted from an interrupt vector.
+ *
+ * @warning The destination buffer must have a size at least equal to that of the messages of the mailbox.
  *
  */
 
@@ -118,17 +131,22 @@ T_mkCode mk_mail_pend ( T_mkTask** p_mkTask, T_mkMail* p_mkMail, T_mkAddr p_mkMe
 
 /**
  * @fn T_mkCode mk_mail_delete ( T_mkMail* p_mkMail );
- * @brief Cette fonction supprime une boite de messages.
+ * @brief This function destroys a mailbox.
  *
- * @param[in,out] p_mkMail Ce paramètre contient l'adresse d'une boite de messages de type \ref T_mkMail.
+ * @param[in,out] p_mkMail Address of a structure of type \ref T_mkMail.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : la boite de messages a été supprimée.
- *         \li \ref K_MK_ERROR_PARAM : la boite de messages n'a pas été supprimée car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR   : la boite de messages n'a pas été supprimée car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT : la boite de messages n'a pas été supprimée car une tâche de type non privilégié ne peut pas utiliser un objet de type \ref T_mkMail protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the mailbox has been destroyed.
+ *         \li \ref K_MK_ERROR_PARAM : the mailbox has not been destroyed because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_ISR   : the mailbox has not been destroyed because this function was executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT : the mailbox has not been destroyed because an unprivileged task cannot manipulate a protected mailbox.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The memory reserved in the \ref T_mkPoolArea structure when the mailbox was created is not returned.
+ *
+ * @warning When the mailbox is destroyed, the tasks blocked by the functions \ref mk_mail_post and \ref mk_mail_pend are woken up. They then return the error \ref K_MK_ERROR_UNEXPECTED.
+ *          The tasks that had requested their suspension after sending the message are restarted.
+ * @warning After the mailbox is destroyed, the unread messages are lost.
  *
  */
 
@@ -139,5 +157,3 @@ T_mkCode mk_mail_delete ( T_mkMail* p_mkMail );
  */
 
 #endif
-
-

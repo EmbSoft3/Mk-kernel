@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_constants.h
-* @brief Déclaration des constantes dédiées à l'allocation dynamique de taille fixe.
-* @date 22 juil. 2023
+* @brief Declaration of the constants dedicated to fixed-size dynamic allocation.
+* @date July 22, 2023
 *
 */
 
@@ -39,16 +39,16 @@
 
 /**
  * @def K_MK_POOL_CLEAR
- * @brief Cette constante indique que la pool allouée par les fonctions \ref mk_pool_allocSafe ou
- *        \ref mk_pool_alloc doit être initialisée à 0.
+ * @brief This constant indicates that the memory block allocated by the functions \ref mk_pool_allocSafe or
+ *        \ref mk_pool_alloc must be initialized to 0.
  */
 
 #define K_MK_POOL_CLEAR 0
 
 /**
  * @def K_MK_POOL_NO_CLEAR
- * @brief Cette constante indique que la pool allouée par les fonctions \ref mk_pool_allocSafe ou
- *        \ref mk_pool_alloc ne doit pas être initialisée.
+ * @brief This constant indicates that the memory block allocated by the functions \ref mk_pool_allocSafe or
+ *        \ref mk_pool_alloc must not be initialized.
  */
 
 #define K_MK_POOL_NO_CLEAR 1
@@ -59,4 +59,3 @@
  */
 
 #endif
-

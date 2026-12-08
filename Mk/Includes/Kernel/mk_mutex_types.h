@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex_types.h
-* @brief Déclaration des types dédiés aux mutex.
-* @date 26 mars 2018
+* @brief Declaration of the types dedicated to mutexes.
+* @date March 26, 2018
 *
 */
 
@@ -39,23 +39,23 @@
 
 /**
  * @struct T_mkMutex
- * @brief Déclaration de la structure T_mkMutex.
- * @warning La position des 4 premiers champs ne peut pas être modifiée.
+ * @brief Declaration of the structure T_mkMutex.
+ * @warning The position of the first 4 fields cannot be modified.
  */
 
 typedef volatile struct T_mkMutex T_mkMutex;
 struct T_mkMutex
 {
-   uint32_t  type;         /*!< Ce membre contient le type de l'objet de synchronisation (\ref K_MK_ID_MUTEX). */
-   uint32_t  lock;         /*!< Ce membre contient le jeton du mutex. */
-   T_mkTask* owner;        /*!< Ce membre contient l'adresse de la tâche propriétaire du mutex. */
-   T_mkList  pendingList;  /*!< Ce membre contient l'adresse des tâches en attente du mutex. */
-   T_mkAddr  createByAddr; /*!< Ce membre contient l'adresse du créateur du mutex. */
+   uint32_t  type;         /*!< This member contains the type of the synchronization object (\ref K_MK_ID_MUTEX). */
+   uint32_t  lock;         /*!< This member contains the token of the mutex. */
+   T_mkTask* owner;        /*!< This member contains the address of the task that owns the mutex. */
+   T_mkList  pendingList;  /*!< This member contains the address of the tasks waiting for the mutex. */
+   T_mkAddr  createByAddr; /*!< This member contains the address of the creator of the mutex. */
 };
 
 /**
  * @typedef T_mkMutexSyncFunction
- * @brief Déclaration du type T_mkMutexSyncFunction.
+ * @brief Declaration of the type T_mkMutexSyncFunction.
  */
 
 typedef uint32_t ( *T_mkMutexSyncFunction ) ( T_mkTask*, T_mkMutex*, T_mkAddr, T_mkAddr, uint32_t );
@@ -65,5 +65,3 @@ typedef uint32_t ( *T_mkMutexSyncFunction ) ( T_mkTask*, T_mkMutex*, T_mkAddr, T
  */
 
 #endif
-
-

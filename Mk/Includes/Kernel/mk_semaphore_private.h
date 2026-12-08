@@ -43,9 +43,9 @@
  *
  * @param[out]    p_mkTask      Address of the task that wants to lock a semaphore.
  * @param[in,out] p_mkSemaphore Address of a semaphore of type \ref T_mkSemaphore.
- * @param[in]     p_mkUnused1   This parameter is not used but exists for the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused2   This parameter is not used but exists for the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused3   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused1   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK : one of the tokens of the semaphore has been locked.
@@ -60,9 +60,9 @@ uint32_t mk_semaphore_lock ( T_mkTask* p_mkTask, T_mkSemaphore* p_mkSemaphore, T
  *
  * @param[in]     p_mkUnused1   This parameter is not used but exists for the sake of uniformity of the synchronization objects.
  * @param[in,out] p_mkSemaphore Address of a semaphore of type \ref T_mkSemaphore.
- * @param[in]     p_mkUnused2   This parameter is not used but exists for the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused3   This parameter is not used but exists for the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused4   This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused4   This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK : the previously locked token has been released.

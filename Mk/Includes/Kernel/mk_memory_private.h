@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_private.h
-* @brief Déclaration des fonctions privées de gestion de la mémoire.
-* @date 15 févr. 2024
+* @brief Declaration of the private memory management functions.
+* @date February 15, 2024
 *
 */
 
@@ -39,12 +39,12 @@
 
 /**
  * @fn uint32_t _mk_memory_isPrivilegedArea ( T_mkAddr p_mkHandle );
- * @brief Cette fonction vérifie si une adresse mémoire est dans un espace privilégié ou non.
- * @param[in] p_mkHandle Ce paramètre contient une adresse 32bits.
+ * @brief This function checks whether a memory address is in a privileged space or not.
+ * @param[in] p_mkHandle A 32-bit address.
  *
- * @return Cette fonction retourne une des valeurs suivantes :
- *         \li La valeur \ref K_MK_AREA_UNPROTECTED si l'instance est située dans l'espace non privilégié.
- *         \li La valeur \ref K_MK_AREA_PROTECTED si l'instance est située dans l'espace privilégié.
+ * @return This function returns one of the following values:
+ *         \li The value \ref K_MK_AREA_UNPROTECTED if the instance is located in the unprivileged space.
+ *         \li The value \ref K_MK_AREA_PROTECTED if the instance is located in the privileged space.
  *
  */
 
@@ -55,4 +55,3 @@ uint32_t _mk_memory_isPrivilegedArea ( T_mkAddr p_mkHandle );
  */
 
 #endif
-

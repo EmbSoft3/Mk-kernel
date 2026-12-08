@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_types.h
-* @brief Déclaration des types dédiés à l'allocation dynamique de taille fixe.
-* @date 17 mars 2018
+* @brief Declaration of the types dedicated to fixed-size dynamic allocation.
+* @date March 17, 2018
 *
 */
 
@@ -39,34 +39,34 @@
 
 /**
  * @struct T_mkPoolArea
- * @brief Déclaration de la structure T_mkPoolArea.
+ * @brief Declaration of the structure T_mkPoolArea.
  */
 
 typedef struct T_mkPoolArea T_mkPoolArea;
 struct T_mkPoolArea
 {
-   T_mkAddr  buf;          /*!< Ce membre contient l'adresse de début de la zone mémoire. */
-   T_mkAddr  currentAddr;  /*!< Ce membre contient l'adresse courante de la zone mémoire. */
-   T_mkAddr  lastAddr;     /*!< Ce membre contient l'adresse de fin de la zone mémoire. */
+   T_mkAddr  buf;          /*!< This member contains the start address of the memory area. */
+   T_mkAddr  currentAddr;  /*!< This member contains the current address of the memory area. */
+   T_mkAddr  lastAddr;     /*!< This member contains the end address of the memory area. */
 };
 
 /**
  * @struct T_mkPool
- * @brief Déclaration de la structure T_mkPool.
- * @warning La position des 4 premiers champs ne peut pas être modifiée.
+ * @brief Declaration of the structure T_mkPool.
+ * @warning The position of the first 4 fields cannot be modified.
  */
 
 typedef volatile struct T_mkPool T_mkPool;
 struct T_mkPool
 {
-   uint32_t  type;         /*!< Ce membre contient le type de l'objet de synchronisation (\ref K_MK_ID_POOL). */
-   T_mkAddr  current;      /*!< Ce membre contient l'adresse du prochain bloc de taille fixe disponible. */
-   uint32_t  size;         /*!< Ce membre contient la taille des blocs de taille fixe. */
-   T_mkAddr  pendingList;  /*!< Ce membre contient l'adresse des tâches en attente d'un bloc de taille fixe. */
-   T_mkAddr createByAddr;  /*!< Ce membre contient l'adresse du créateur de la pool. */
-   T_mkAddr  baseAddr;     /*!< Ce membre stocke l'adresse de base du buffer contenant les bloc de taille fixe. */
-   uint32_t  number;       /*!< Ce membre stocke le nombre total de blocs de taille fixe dans la pool. */
-   uint32_t  count;        /*!< Ce membre stocke le nombre de blocs de taille fixe disponibles dans la pool. */
+   uint32_t  type;         /*!< This member contains the type of the synchronization object (\ref K_MK_ID_POOL). */
+   T_mkAddr  current;      /*!< This member contains the address of the next available fixed-size block. */
+   uint32_t  size;         /*!< This member contains the size of the fixed-size blocks. */
+   T_mkAddr  pendingList;  /*!< This member contains the address of the tasks waiting for a fixed-size block. */
+   T_mkAddr  createByAddr; /*!< This member contains the address of the creator of the pool. */
+   T_mkAddr  baseAddr;     /*!< This member stores the base address of the buffer containing the fixed-size blocks. */
+   uint32_t  number;       /*!< This member stores the total number of fixed-size blocks in the pool. */
+   uint32_t  count;        /*!< This member stores the number of available fixed-size blocks in the pool. */
 };
 
 /**

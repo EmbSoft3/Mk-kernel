@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex_private.h
-* @brief Déclaration des fonctions privées dédiées aux mutex.
-* @date 20 juin 2018
+* @brief Declaration of the private functions dedicated to mutexes.
+* @date June 20, 2018
 *
 */
 
@@ -39,35 +39,35 @@
 
 /**
  * @fn uint32_t mk_mutex_lock ( T_mkTask* p_mkTask, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction reserve le jeton d'un mutex.
+ * @brief This function locks the token of a mutex.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui souhaite verrouiller un mutex.
- *                            Cette tâche devient propriétaire du mutex si celui-ci est disponible.
- * @param[in,out] p_mkMutex   Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in,out] p_mkTask    Address of the task that wants to lock a mutex.
+ *                            This task becomes the owner of the mutex if it is available.
+ * @param[in,out] p_mkMutex   Address of a mutex of type \ref T_mkMutex.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : le mutex a été verrouillé par la tâche.
- *         \li \ref K_MK_SYNC_KO : le mutex n'a pas été verrouillé par la tâche.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : the mutex has been locked by the task.
+ *         \li \ref K_MK_SYNC_KO : the mutex has not been locked by the task.
  */
 
 uint32_t mk_mutex_lock ( T_mkTask* p_mkTask, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
 
 /**
  * @fn uint32_t mk_mutex_unlock ( T_mkTask* p_mkUnused1, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 );
- * @brief Cette fonction libère le jeton d'un mutex.
+ * @brief This function unlocks the token of a mutex.
  *
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in,out] p_mkMutex   Ce paramètre contient l'adresse d'un mutex de type \ref T_mkMutex.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused4 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in,out] p_mkMutex   Address of a mutex of type \ref T_mkMutex.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused4 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : le mutex a été déverrouillé.
- *         \li \ref K_MK_SYNC_KO : le mutex n'a pas été déverrouillé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : the mutex has been unlocked.
+ *         \li \ref K_MK_SYNC_KO : the mutex has not been unlocked.
  */
 
 uint32_t mk_mutex_unlock ( T_mkTask* p_mkUnused1, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 );
