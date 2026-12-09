@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_types.h
-* @brief Déclaration des types dédiés aux champs d'événements.
-* @date 24 juin 2018
+* @brief Declaration of the types dedicated to the event fields.
+* @date June 24, 2018
 *
 */
 
@@ -39,23 +39,23 @@
 
 /**
  * @struct T_mkEvent
- * @brief Déclaration de la structure T_mkEvent.
- * @warning La position des 4 premiers champs ne peut pas être modifiée.
+ * @brief Declaration of the T_mkEvent structure.
+ * @warning The position of the first 4 fields cannot be modified.
  */
 
 typedef volatile struct T_mkEvent T_mkEvent;
 struct T_mkEvent
 {
-   uint32_t type;          /*!< Ce membre stocke le type de l'objet de synchronisation (\ref K_MK_ID_EVENT_SINGLE et \ref K_MK_ID_EVENT_MULTI). */
-   uint32_t bypass;        /*!< Ce membre n'est pas utilisé. Il doit avoir une valeur supérieur à 0 pour la compatibilité des objets de synchronisation. */
-   uint32_t flag;          /*!< Ce membre stocke la valeur du champ d'événements. */
-   T_mkList pendingList;   /*!< Ce membre stocke l'adresse de la tâche en attente d'un événement. */
-   T_mkAddr createByAddr;  /*!< Ce membre contient l'adresse du créateur du champ d'événements. */
+   uint32_t type;          /*!< This member stores the type of the synchronization object (\ref K_MK_ID_EVENT_SINGLE and \ref K_MK_ID_EVENT_MULTI). */
+   uint32_t bypass;        /*!< This member is not used. It must have a value greater than 0 for the compatibility of the synchronization objects. */
+   uint32_t flag;          /*!< This member stores the value of the event field. */
+   T_mkList pendingList;   /*!< This member stores the address of the task waiting for an event. */
+   T_mkAddr createByAddr;  /*!< This member contains the address of the creator of the event field. */
 };
 
 /**
  * @typedef T_mkEventSyncFunction
- * @brief Déclaration du type T_mkEventSyncFunction.
+ * @brief Declaration of the T_mkEventSyncFunction type.
  */
 
 typedef uint32_t ( *T_mkEventSyncFunction ) ( T_mkTask*, T_mkEvent*, uint32_t, uint32_t, uint32_t );

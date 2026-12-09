@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_kernel_api.h
-* @brief Ce fichier contient les directives 'include' utilisées.
-* @date 23 mars 2024
+* @brief This file contains the 'include' directives used.
+* @date March 23, 2024
 *
 */
 
@@ -108,5 +108,3 @@
  */
 
 #endif
-
-

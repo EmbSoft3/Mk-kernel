@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_types.h
-* @brief Déclaration des types dédiés aux gestionnaires d'erreurs critiques.
-* @date 2 avr. 2023
+* @brief Declaration of the types dedicated to the critical error handlers.
+* @date April 2, 2023
 *
 */
 
@@ -39,45 +39,45 @@
 
 /**
  * @enum T_mkKernelError
- * @brief Déclaration de l'énumération T_mkKernelError.
+ * @brief Declaration of the T_mkKernelError enumeration.
  */
 
 typedef enum T_mkKernelError
 {
-   K_MK_ERROR_SYNC1 = 1,                                    /*!< Ce code indique qu'une erreur grave s'est produite. L'objet de synchronisation ne peut pas attribuer de jetons. */
-   K_MK_ERROR_SYNC2 = 2,                                    /*!< Ce code indique qu'une erreur grave s'est produite. L'objet de synchronisation ne peut pas libérer de jetons. */
-   K_MK_ERROR_SYNC3 = 4,                                    /*!< Ce code indique qu'une erreur grave s'est produite. L'objet de synchronisation ne peut pas attribuer de jetons suite à la libération précédente d'un jeton. */
-   K_MK_ERROR_SYNC4 = 8,                                    /*!< Ce code indique qu'une erreur grave s'est produite. La tâche courante ne peut pas être suspendue depuis un vecteur d'interruption. */
-   K_MK_ERROR_TERMINATE = 16,                               /*!< Ce code indique qu'une erreur grave s'est produite. La destruction de la tâche a échoué. */
-   K_MK_ERROR_ALLOC_TASK = 32,                              /*!< Ce code indique qu'une erreur grave s'est produite. La tâche à créer n'a pas réussie à être allouée dynamiquement. */
-   K_MK_ERROR_ALLOC_STACK = 64,                             /*!< Ce code indique qu'une erreur grave s'est produite. La stack de la tâche en cours de création n'a pas réussie à être allouée dynamiquement. */
-   K_MK_ERROR_PRIORITY = 128,                               /*!< Ce code indique qu'une erreur grave s'est produite. Les listes de tâches et le registre de priorité ne sont plus en adéquation. */
+   K_MK_ERROR_SYNC1 = 1,                                    /*!< This code indicates that a serious error has occurred. The synchronization object cannot allocate tokens. */
+   K_MK_ERROR_SYNC2 = 2,                                    /*!< This code indicates that a serious error has occurred. The synchronization object cannot release tokens. */
+   K_MK_ERROR_SYNC3 = 4,                                    /*!< This code indicates that a serious error has occurred. The synchronization object cannot allocate tokens following the previous release of a token. */
+   K_MK_ERROR_SYNC4 = 8,                                    /*!< This code indicates that a serious error has occurred. The current task cannot be suspended from an interrupt vector. */
+   K_MK_ERROR_TERMINATE = 16,                               /*!< This code indicates that a serious error has occurred. The task destruction has failed. */
+   K_MK_ERROR_ALLOC_TASK = 32,                              /*!< This code indicates that a serious error has occurred. The task to be created could not be dynamically allocated. */
+   K_MK_ERROR_ALLOC_STACK = 64,                             /*!< This code indicates that a serious error has occurred. The stack of the task being created could not be dynamically allocated. */
+   K_MK_ERROR_PRIORITY = 128,                               /*!< This code indicates that a serious error has occurred. The task lists and the priority register are no longer consistent. */
 } T_mkKernelError;
 
 /**
  * @typedef T_mkDefaultFaultFunction
- * @brief Création du type T_mkDefaultFaultFunction.
+ * @brief Creation of the T_mkDefaultFaultFunction type.
  */
 
 typedef void ( *T_mkDefaultFaultFunction ) ( void );
 
 /**
- * @typedef T_mkKernelFaultCallback
- * @brief Création du type T_mkKernelFaultCallback.
+ * @typedef T_mkKernelFaultFunction
+ * @brief Creation of the T_mkKernelFaultFunction type.
  */
 
 typedef void ( *T_mkKernelFaultFunction ) ( T_mkKernelError p_mkCode, T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @typedef T_mkCallbackFaultFunction
- * @brief Création du type T_mkCallbackFaultFunction.
+ * @brief Creation of the T_mkCallbackFaultFunction type.
  */
 
 typedef void ( *T_mkCallbackFaultFunction ) ( T_mkCode p_mkCode );
 
 /**
  * @typedef T_mkHandleFaultFunction
- * @brief Création du type T_mkHandleFaultFunction.
+ * @brief Creation of the T_mkHandleFaultFunction type.
  */
 
 typedef void ( *T_mkHandleFaultFunction ) ( T_mkAddr p_mkHandle );
@@ -85,23 +85,23 @@ typedef void ( *T_mkHandleFaultFunction ) ( T_mkAddr p_mkHandle );
 
 /**
  * @struct T_mkKernelCallback
- * @brief Déclaration de la structure T_mkKernelCallback.
+ * @brief Declaration of the T_mkKernelCallback structure.
  */
 
 typedef struct T_mkKernelCallback T_mkKernelCallback;
 struct T_mkKernelCallback
 {
-   T_mkDefaultFaultFunction nmiFault;                                 /*!< Cet attribut contient la fonction de rappel "nmiFault".  */
-   T_mkDefaultFaultFunction hardFault;                                /*!< Cet attribut contient la fonction de rappel "hardFault". */
-   T_mkDefaultFaultFunction busFault;                                 /*!< Cet attribut contient la fonction de rappel "busFault". */
-   T_mkDefaultFaultFunction memFault;                                 /*!< Cet attribut contient la fonction de rappel "memFault". */
-   T_mkDefaultFaultFunction usageFault;                               /*!< Cet attribut contient la fonction de rappel "usageFault". */
-   T_mkDefaultFaultFunction fpuFault;                                 /*!< Cet attribut contient la fonction de rappel "fpuFault". */
-   T_mkDefaultFaultFunction stackFault;                               /*!< Cet attribut contient la fonction de rappel "stackFault". */
-   T_mkDefaultFaultFunction rightFault;                               /*!< Cet attribut contient la fonction de rappel "rightFault". */
-   T_mkHandleFaultFunction handleFault;                               /*!< Cet attribut contient la fonction de rappel "handleFault". */
-   T_mkKernelFaultFunction kernelFault;                               /*!< Cet attribut contient la fonction de rappel "kernelFault". */
-   T_mkCallbackFaultFunction callbackFault;                           /*!< Cet attribut contient la fonction de rappel "callbackFault". */
+   T_mkDefaultFaultFunction nmiFault;                                 /*!< This attribute contains the "nmiFault" callback function.  */
+   T_mkDefaultFaultFunction hardFault;                                /*!< This attribute contains the "hardFault" callback function. */
+   T_mkDefaultFaultFunction busFault;                                 /*!< This attribute contains the "busFault" callback function. */
+   T_mkDefaultFaultFunction memFault;                                 /*!< This attribute contains the "memFault" callback function. */
+   T_mkDefaultFaultFunction usageFault;                               /*!< This attribute contains the "usageFault" callback function. */
+   T_mkDefaultFaultFunction fpuFault;                                 /*!< This attribute contains the "fpuFault" callback function. */
+   T_mkDefaultFaultFunction stackFault;                               /*!< This attribute contains the "stackFault" callback function. */
+   T_mkDefaultFaultFunction rightFault;                               /*!< This attribute contains the "rightFault" callback function. */
+   T_mkHandleFaultFunction handleFault;                               /*!< This attribute contains the "handleFault" callback function. */
+   T_mkKernelFaultFunction kernelFault;                               /*!< This attribute contains the "kernelFault" callback function. */
+   T_mkCallbackFaultFunction callbackFault;                           /*!< This attribute contains the "callbackFault" callback function. */
 };
 
 /**
@@ -109,5 +109,3 @@ struct T_mkKernelCallback
  */
 
 #endif
-
-

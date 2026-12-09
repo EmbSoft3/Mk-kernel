@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_types.h
-* @brief Déclaration des types dédiés aux gestionnaires de rappel.
-* @date 9 août 2020
+* @brief Declaration of the types dedicated to the callback handlers.
+* @date August 9, 2020
 *
 */
 
@@ -39,84 +39,84 @@
 
 /**
  * @struct T_mkCallbackFunction
- * @brief Création du type T_mkCallbackFunction.
+ * @brief Creation of the T_mkCallbackFunction type.
  */
 
-typedef void ( *T_mkCallbackFunction ) ( T_mkAddr p_param1, T_mkAddr p_param2, T_mkAddr p_param3, T_mkAddr p_param4, T_mkAddr p_param5, T_mkAddr p_param6 );             /*!< Ce type définit le prototype d'une fonction de rappel. */
+typedef void ( *T_mkCallbackFunction ) ( T_mkAddr p_param1, T_mkAddr p_param2, T_mkAddr p_param3, T_mkAddr p_param4, T_mkAddr p_param5, T_mkAddr p_param6 );             /*!< This type defines the prototype of a callback function. */
 
 /**
  * @struct T_mkCallbackHandler
- * @brief Déclaration de la structure T_mkCallbackHandler.
+ * @brief Declaration of the T_mkCallbackHandler structure.
  */
 
 typedef volatile struct T_mkCallbackHandler T_mkCallbackHandler;
 struct T_mkCallbackHandler
 {
-   uint32_t type;                                                          /*!< Ce membre contient le type de l'objet de synchronisation (\ref K_MK_ID_CALLBACK_HANDLER). */
-   uint32_t identifier;                                                    /*!< Ce membre contient l'identifiant du gestionnaire de rappel. */
-   T_mkEvent* event;                                                       /*!< Ce membre contient le champ d'événements du gestionnaire de rappel. */
-   T_mkMail* mail;                                                         /*!< Ce membre contient la boite de messages du gestionnaire de rappel. */
-   T_mkAddr createByAddr;                                                  /*!< Ce membre contient l'adresse du créateur du gestionnaire de rappels. */
+   uint32_t type;                                                          /*!< This member contains the type of the synchronization object (\ref K_MK_ID_CALLBACK_HANDLER). */
+   uint32_t identifier;                                                    /*!< This member contains the identifier of the callback handler. */
+   T_mkEvent* event;                                                       /*!< This member contains the event field of the callback handler. */
+   T_mkMail* mail;                                                         /*!< This member contains the message box of the callback handler. */
+   T_mkAddr createByAddr;                                                  /*!< This member contains the address of the creator of the callback handler. */
 };
 
 /**
  * @struct T_mkCallback
- * @brief Déclaration de la structure T_mkCallback.
+ * @brief Declaration of the T_mkCallback structure.
  */
 
 typedef volatile struct T_mkCallback T_mkCallback;
 struct T_mkCallback
 {
-   uint32_t type;                                                          /*!< Ce membre contient le type de l'objet de synchronisation (\ref K_MK_ID_CALLBACK_FUNCTION). */
-   uint32_t identifier;                                                    /*!< Ce membre contient l'identifiant de la fonction de rappel. */
-   T_mkAddr addr;                                                          /*!< Ce membre contient l'adresse de la fonction de rappel à exécuter. */
-   T_mkCallbackHandler* handler;                                           /*!< Ce membre contient l'adresse du gestionnaire de rappel de la fonction. */
-   T_mkAddr createByAddr;                                                  /*!< Ce membre contient l'adresse du créateur de la fonction de rappels. */
+   uint32_t type;                                                          /*!< This member contains the type of the synchronization object (\ref K_MK_ID_CALLBACK_FUNCTION). */
+   uint32_t identifier;                                                    /*!< This member contains the identifier of the callback function. */
+   T_mkAddr addr;                                                          /*!< This member contains the address of the callback function to execute. */
+   T_mkCallbackHandler* handler;                                           /*!< This member contains the address of the callback handler of the function. */
+   T_mkAddr createByAddr;                                                  /*!< This member contains the address of the creator of the callback function. */
 };
 
 /**
  * @struct T_mkCallbackParam
- * @brief Déclaration de la structure T_mkCallbackParam.
+ * @brief Declaration of the T_mkCallbackParam structure.
  */
 
 typedef struct T_mkCallbackParam T_mkCallbackParam;
 struct T_mkCallbackParam
 {
-   T_mkAddr param1;                                                        /*!< Ce membre contient la valeur du 1er paramètre d'une fonction de rappel. */
-   T_mkAddr param2;                                                        /*!< Ce membre contient la valeur du 2eme paramètre d'une fonction de rappel. */
-   T_mkAddr param3;                                                        /*!< Ce membre contient la valeur du 3eme paramètre d'une fonction de rappel. */
-   T_mkAddr param4;                                                        /*!< Ce membre contient la valeur du 4eme paramètre d'une fonction de rappel. */
-   T_mkAddr param5;                                                        /*!< Ce membre contient la valeur du 5eme paramètre d'une fonction de rappel. */
-   T_mkAddr param6;                                                        /*!< Ce membre contient la valeur du 6eme paramètre d'une fonction de rappel. */
+   T_mkAddr param1;                                                        /*!< This member contains the value of the 1st parameter of a callback function. */
+   T_mkAddr param2;                                                        /*!< This member contains the value of the 2nd parameter of a callback function. */
+   T_mkAddr param3;                                                        /*!< This member contains the value of the 3rd parameter of a callback function. */
+   T_mkAddr param4;                                                        /*!< This member contains the value of the 4th parameter of a callback function. */
+   T_mkAddr param5;                                                        /*!< This member contains the value of the 5th parameter of a callback function. */
+   T_mkAddr param6;                                                        /*!< This member contains the value of the 6th parameter of a callback function. */
 };
 
 /**
  * @struct T_mkCallbackMessage
- * @brief Déclaration de la structure T_mkCallbackMessage.
+ * @brief Declaration of the T_mkCallbackMessage structure.
  */
 
 typedef struct T_mkCallbackMessage T_mkCallbackMessage;
 struct T_mkCallbackMessage
 {
-   T_mkCallback* callback;                                                 /*!< Ce membre contient l'adresse d'une fonction de rappel. */
-   T_mkCallbackParam arguments;                                            /*!< Ce membre contient les paramètres de la fonction de rappel. */
+   T_mkCallback* callback;                                                 /*!< This member contains the address of a callback function. */
+   T_mkCallbackParam arguments;                                            /*!< This member contains the parameters of the callback function. */
 };
 
 /**
  * @struct T_mkCallbackManager
- * @brief Déclaration de la structure T_mkCallbackManager.
+ * @brief Declaration of the T_mkCallbackManager structure.
  */
 
 typedef struct T_mkCallbackManager T_mkCallbackManager;
 struct T_mkCallbackManager
 {
-   T_mkTask* task;                                                         /*!< Ce membre contient la tâche d'exécution des fonctions de rappel. */
-   T_mkStack stack;                                                        /*!< Ce membre contient les caractéristiques de la stack. */
-   uint32_t  stackBuf [ K_MK_CALLBACK_STACK_SIZE ];                        /*!< Ce membre contient la stack de la tâche. */
+   T_mkTask* task;                                                         /*!< This member contains the task executing the callback functions. */
+   T_mkStack stack;                                                        /*!< This member contains the characteristics of the stack. */
+   uint32_t  stackBuf [ K_MK_CALLBACK_STACK_SIZE ];                        /*!< This member contains the stack of the task. */
 
-   T_mkMail* mail;                                                         /*!< Ce membre contient la boite de messages permettant l'exécution des fonctions de rappel. */
-   T_mkPoolArea mailArea;                                                  /*!< Ce membre contient les caractéristiques mémoire de la boite de messages. */
-   uint32_t  mailBuf  [ K_MK_CALLBACK_MESSAGE_AREA_SIZE ];                 /*!< Ce membre contient la mémoire de la boite de messages. */
+   T_mkMail* mail;                                                         /*!< This member contains the message box used to execute the callback functions. */
+   T_mkPoolArea mailArea;                                                  /*!< This member contains the memory characteristics of the message box. */
+   uint32_t  mailBuf  [ K_MK_CALLBACK_MESSAGE_AREA_SIZE ];                 /*!< This member contains the memory of the message box. */
 };
 
 /**

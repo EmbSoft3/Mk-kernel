@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_private.h
-* @brief Déclaration des fonctions privées dédiées aux champs d'événements.
-* @date 24 juin 2018
+* @brief Declaration of the private functions dedicated to the event fields.
+* @date June 24, 2018
 *
 */
 
@@ -39,15 +39,15 @@
 
 /**
  * @fn void mk_event_raz ( T_mkTask* p_mkUnused1, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction réinitialise la valeur d'un champ d'événements.
+ * @brief This function resets the value of an event field.
  *
- * @param[in]  p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]  p_mkFlag    Ce paramètre contient le masque des événements devant être réinitialisé.
- * @param[in]  p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]  p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in]  p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[out] p_mkEvent   This parameter contains the address of a synchronization object of type \ref T_mkEvent.
+ * @param[in]  p_mkFlag    This parameter contains the mask of the events to be reset.
+ * @param[in]  p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]  p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne le code \ref K_MK_SYNC_OK sans condition.
+ * @return This function unconditionally returns the code \ref K_MK_SYNC_OK.
  *
  */
 
@@ -55,75 +55,75 @@ uint32_t mk_event_raz ( T_mkTask* p_mkUnused1, T_mkEvent* p_mkEvent, uint32_t p_
 
 /**
  * @fn uint32_t mk_event_write ( T_mkTask* p_mkUnused1, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction actualise la valeur d'un champ d'événements.
+ * @brief This function updates the value of an event field.
  *
- * @param[in]  p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]  p_mkFlag    Ce paramètre contient la valeur des événements devant être positionnés au niveau logique "1".
- * @param[in]  p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]  p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in]  p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[out] p_mkEvent   This parameter contains the address of a synchronization object of type \ref T_mkEvent.
+ * @param[in]  p_mkFlag    This parameter contains the value of the events to be set to logic level "1".
+ * @param[in]  p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]  p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne le code \ref K_MK_SYNC_OK sans condition.
+ * @return This function unconditionally returns the code \ref K_MK_SYNC_OK.
  *
  */
 
 uint32_t mk_event_write ( T_mkTask* p_mkUnused1, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, uint32_t p_mkUnused2, uint32_t p_mkUnused3 );
 
 /**
- * @fn uint32_t mk_event_read ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction compare la valeur du champ d'événements avec le registre d'événements d'une tâche.
+ * @fn uint32_t mk_event_read ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 );
+ * @brief This function compares the value of the event field with the event register of a task.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui attend le positionnement d'un ou plusieurs événements.
- * @param[in,out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in,out] p_mkTask    This parameter contains the address of the task waiting for one or more events to be set.
+ * @param[in,out] p_mkEvent   This parameter contains the address of a synchronization object of type \ref T_mkEvent.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                 des événements attendus par la tâche sont positionnés.
- *         \li \ref K_MK_SYNC_KO : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                 des événements attendus par la tâche ne sont pas positionnés.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : the comparison of the event field with the event register indicates that all
+ *                                 the events expected by the task are set.
+ *         \li \ref K_MK_SYNC_KO : the comparison of the event field with the event register indicates that not all
+ *                                 the events expected by the task are set.
  */
 
 uint32_t mk_event_read ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 );
 
 /**
- * @fn uint32_t mk_event_check ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 );
- * @brief Cette fonction compare la valeur du champ d'événements avec le registre d'événements d'une tâche.
- *        A la différence de la fonction \ref mk_event_read, cette fonction ne retourne pas de résultat KO si la comparaison
- *        indique que tous les événements attendus par la tâche ne sont pas positionnés.
+ * @fn uint32_t mk_event_check ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 );
+ * @brief This function compares the value of the event field with the event register of a task.
+ *        Unlike the \ref mk_event_read function, this function does not return a KO result if the comparison
+ *        indicates that not all the events expected by the task are set.
  *
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui attend le positionnement d'un ou plusieurs événements.
- * @param[in,out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused3 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @param[in,out] p_mkTask    This parameter contains the address of the task waiting for one or more events to be set.
+ * @param[in,out] p_mkEvent   This parameter contains the address of a synchronization object of type \ref T_mkEvent.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK    : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                    des événements attendus par la tâche sont positionnés.
- *         \li \ref K_MK_SYNC_INHIB : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                    des événements attendus par la tâche ne sont pas positionnés.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK    : the comparison of the event field with the event register indicates that all
+ *                                    the events expected by the task are set.
+ *         \li \ref K_MK_SYNC_INHIB : the comparison of the event field with the event register indicates that not all
+ *                                    the events expected by the task are set.
  */
 
 uint32_t mk_event_check ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 );
 
 /**
- * @fn uint32_t mk_event_modify ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, T_mkAddr p_mkUnused1, uint32_t p_mkUnused2 );
- * @brief Cette fonction modifie le registre d'événements de la tâche puis compare la valeur du champ d'événements avec la
- *        nouvelle valeur de ce registre.
- * @param[in,out] p_mkTask    Ce paramètre contient l'adresse de la tâche qui attend le positionnement d'un ou plusieurs événements.
- * @param[in,out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkFlag    Ce paramètre contient la nouvelle valeur à appliquer au registre d'événement de la tâche.
- * @param[in]     p_mkUnused1 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
- * @param[in]     p_mkUnused2 Ce paramètre n'est pas utilisé mais existe en raison de l'uniformité des objets de synchronisation.
+ * @fn uint32_t mk_event_modify ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, uint32_t p_mkUnused1, uint32_t p_mkUnused2 );
+ * @brief This function modifies the event register of the task and then compares the value of the event field with the
+ *        new value of this register.
+ * @param[in,out] p_mkTask    This parameter contains the address of the task waiting for one or more events to be set.
+ * @param[in,out] p_mkEvent   This parameter contains the address of a synchronization object of type \ref T_mkEvent.
+ * @param[in]     p_mkFlag    This parameter contains the new value to apply to the event register of the task.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
- * @return Cette fonction retourne un des codes suivants :
- *         \li \ref K_MK_SYNC_OK : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                 des événements attendus par la tâche sont positionnés.
- *         \li \ref K_MK_SYNC_KO : la comparaison du champ d'événements avec le registre d'événements indique que la totalité
- *                                 des événements attendus par la tâche ne sont pas positionnés.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_SYNC_OK : the comparison of the event field with the event register indicates that all
+ *                                 the events expected by the task are set.
+ *         \li \ref K_MK_SYNC_KO : the comparison of the event field with the event register indicates that not all
+ *                                 the events expected by the task are set.
  */
 
 uint32_t mk_event_modify ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, uint32_t p_mkUnused1, uint32_t p_mkUnused2 );
@@ -133,5 +133,3 @@ uint32_t mk_event_modify ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_
  */
 
 #endif
-
-

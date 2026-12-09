@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_private.h
-* @brief Déclaration des fonction privées dédiées aux gestionnaires d'erreurs critiques.
-* @date 16 juin 2018
+* @brief Declaration of the private functions dedicated to the critical error handlers.
+* @date June 16, 2018
 *
 */
 
@@ -39,10 +39,11 @@
 
 /**
  * @fn void mk_handler_nmiFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type NMIFAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the NMI exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
  *
  */
 
@@ -50,10 +51,11 @@ void mk_handler_nmiFault ( void );
 
 /**
  * @fn void mk_handler_busFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type BUSFAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the BusFault exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
  *
  */
 
@@ -61,10 +63,11 @@ void mk_handler_busFault ( void );
 
 /**
  * @fn void mk_handler_hardFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type HARDFAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the HardFault exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
  *
  */
 
@@ -72,10 +75,12 @@ void mk_handler_hardFault ( void );
 
 /**
  * @fn void mk_handler_memFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type MEMFAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the MemManageFault exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
+ * @note This exception can be triggered following an access violation detected by the MPU or explicitly by another handler.
  *
  */
 
@@ -83,10 +88,11 @@ void mk_handler_memFault ( void );
 
 /**
  * @fn void mk_handler_usageFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type USAGEFAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the UsageFault exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
  *
  */
 
@@ -94,10 +100,11 @@ void mk_handler_usageFault  ( void );
 
 /**
  * @fn void mk_handler_fpuFault ( void );
- * @brief Cette fonction est déclenchée lorsque une erreur de type FPU-FAULT se produit. L'adresse de cette fonction doit être référencée dans la table
- *        des vecteurs d'interruption.
+ * @brief This function is the error handler of the floating-point unit (FPU) exception. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note The address of this function must be referenced in the interrupt vector table.
  *
  */
 
@@ -105,9 +112,9 @@ void mk_handler_fpuFault ( void );
 
 /**
  * @fn void mk_handler_stackFault ( void );
- * @brief Cette fonction est déclenchée lorsqu'un dépassement de stack se produit.
+ * @brief This function is executed by the kernel when a stack overflow is detected. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -115,9 +122,12 @@ void mk_handler_stackFault ( void );
 
 /**
  * @fn void mk_handler_rightFault ( void );
- * @brief Cette fonction est déclenchée lorsqu'un appel système a été réalisé avec un niveau de droits insuffisant.
+ * @brief This function is executed by the kernel when a system call has been made with an insufficient rights level. If a callback function has been referenced, it executes it.
+ *        Otherwise, it performs no action.
  *
- * @return Sans objet.
+ * @return Not applicable.
+ *
+ * @note System calls must not be executed in the \c rightFault callback function.
  *
  */
 
@@ -125,9 +135,13 @@ void mk_handler_rightFault ( void );
 
 /**
  * @fn void mk_handler_handleFault ( T_mkAddr p_mkHandle );
- * @brief Cette fonction est déclenchée lorsqu'un appel système a été réalisé avec une instance invalide.
- * @param[in] p_mkHandle Ce paramètre contient l'adresse de l'instance invalide.
- * @return Sans objet.
+ * @brief This function is executed by the kernel when a system call has been made with an invalid instance. If a callback function has been referenced, it executes it.
+ *        Otherwise, it performs no action.
+ * @param[in] p_mkHandle This parameter contains the address of the invalid instance.
+ *
+ * @return Not applicable.
+ *
+ * @note System calls must not be executed in the \c handleFault callback function.
  *
  */
 
@@ -135,10 +149,11 @@ void mk_handler_handleFault ( T_mkAddr p_mkHandle );
 
 /**
  * @fn void mk_handler_callbackFault ( T_mkCode p_mkResult );
- * @brief Cette fonction est déclenchée lorsqu'une erreur interne s'est produite dans le manager de rappel.
- * @param[in] p_mkResult Ce paramètre contient la valeur du code retour ayant provoqué l'erreur.
+ * @brief This function is executed by the kernel when an internal error occurs in a callback manager. If a callback function has been referenced, it executes it.
+ *        Otherwise, it performs no action.
+ * @param[in] p_mkResult This parameter contains the return code that caused the error.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -146,15 +161,13 @@ void mk_handler_callbackFault ( T_mkCode p_mkResult );
 
 /**
  * @fn void mk_handler_kernelFault ( T_mkKernelError p_mkCode, T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction est déclenchée lorsqu'une erreur interne au noyau se produit.
+ * @brief This function is executed by the kernel when an internal error occurs. If a callback function has been referenced, it executes it. Otherwise, it blocks in an infinite loop.
  *
- * @param[in] p_mkCode   Ce paramètre contient le code de l'erreur rencontrée. La structure \ref T_mkKernelError liste les codes d'erreur
- *                       pouvant être rencontrés.
- * @param[in] p_mkObject Ce paramètre contient les paramètres de l'appel système lorsque l'erreur a été rencontrée. L'analyse de cette
- *                       données peut aider à la compréhension de l'erreur.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau indiquant si l'appel système a été effectué depuis un vecteur d'interruption.
+ * @param[in] p_mkCode   This parameter contains the code of the error encountered. The possible values are listed in the \ref T_mkKernelError type.
+ * @param[in] p_mkObject This parameter contains the address of the \ref T_mkSVCObject object holding the system call parameters when the error was encountered.
+ * @param[in] p_mkStatus This parameter contains a flag indicating whether the system call was made from an interrupt vector (value 1) or not (value 0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 

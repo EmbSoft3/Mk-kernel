@@ -44,9 +44,9 @@
  * @param[in,out] p_mkTask    Address of the task that wants to lock a mutex.
  *                            This task becomes the owner of the mutex if it is available.
  * @param[in,out] p_mkMutex   Address of a mutex of type \ref T_mkMutex.
- * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK : the mutex has been locked by the task.
@@ -59,11 +59,11 @@ uint32_t mk_mutex_lock ( T_mkTask* p_mkTask, T_mkMutex* p_mkMutex, T_mkAddr p_mk
  * @fn uint32_t mk_mutex_unlock ( T_mkTask* p_mkUnused1, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 );
  * @brief This function unlocks the token of a mutex.
  *
- * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
  * @param[in,out] p_mkMutex   Address of a mutex of type \ref T_mkMutex.
- * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
- * @param[in]     p_mkUnused4 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused4 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK : the mutex has been unlocked.

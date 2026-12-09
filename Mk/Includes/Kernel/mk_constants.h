@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_constants.h
-* @brief Déclaration des constantes générales du noyau.
-* @date 1 juil. 2018
+* @brief Declaration of the general constants of the kernel.
+* @date July 1, 2018
 *
 */
 
@@ -39,21 +39,21 @@
 
 /**
  * @def K_MK_NULL
- * @brief Cette constante définit la valeur NULL.
+ * @brief This constant defines the NULL value.
  */
 
 #define K_MK_NULL ( T_mkAddr ) 0
 
 /**
  * @def K_MK_NOT_NULL
- * @brief Cette constante définit la valeur NOT_NULL.
+ * @brief This constant defines the NOT_NULL value.
  */
 
 #define K_MK_NOT_NULL ( T_mkAddr ) 1
 
 /**
  * @def K_MK_INVALID_HANDLE
- * @brief Cette constante définit la valeur d'une instance non valide.
+ * @brief This constant defines the value of an invalid instance.
  */
 
 #define K_MK_INVALID_HANDLE ( T_mkAddr ) 0xFFFFFFFF

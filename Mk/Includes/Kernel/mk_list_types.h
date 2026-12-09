@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_list_types.h
-* @brief Déclaration des types dédiés aux listes chainées du noyau.
-* @date 6 mars 2018
+* @brief Declaration of the types dedicated to the kernel linked lists.
+* @date March 6, 2018
 *
 */
 
@@ -39,13 +39,13 @@
 
 /**
  * @struct T_mkList
- * @brief Déclaration de la structure T_mkList.
+ * @brief Declaration of the T_mkList structure.
  */
 
 typedef volatile struct T_mkList T_mkList;
 struct T_mkList
 {
-   T_mkTask* current;  /*!< Ce membre stocke l'adresse de la tâche courante. */
+   T_mkTask* current;  /*!< This member stores the address of the current task of the list. */
 };
 
 /**

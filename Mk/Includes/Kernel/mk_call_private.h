@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_private.h
-* @brief Déclaration des fonctions privées dédiées aux appels système.
-* @date 30 juin 2018
+* @brief Declaration of the private functions dedicated to the system calls.
+* @date June 30, 2018
 *
 */
 
@@ -39,13 +39,13 @@
 
 /**
  * @fn void mk_call_createTask ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction créée une nouvelle tâche puis si nécessaire effectue un changement de contexte.
+ * @brief This function creates a new task and then, if necessary, performs a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -53,10 +53,10 @@ void mk_call_createTask ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_createPool ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue un nouveau gestionnaire d'allocation dynamique dans l'espace mémoire privilégié du noyau.
+ * @brief This function allocates a new dynamic allocation manager in the privileged memory space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -64,10 +64,10 @@ void mk_call_createPool ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createMail ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue une nouvelle boite de messages dans l'espace mémoire privilégié du noyau.
+ * @brief This function allocates a new message box in the privileged memory space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -75,10 +75,10 @@ void mk_call_createMail ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createEvent ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue un nouveau champ d'événements dans l'espace mémoire privilégié du noyau.
+ * @brief This function allocates a new event field in the privileged memory space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -86,10 +86,10 @@ void mk_call_createEvent ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createMutex ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue un nouveau mutex  dans l'espace mémoire privilégié du noyau.
+ * @brief This function allocates a new mutex in the privileged memory space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -97,10 +97,10 @@ void mk_call_createMutex ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createSemaphore ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue un nouveau sémaphore dans l'espace mémoire privilégié du noyau.
+ * @brief This function allocates a new semaphore in the privileged memory space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -108,11 +108,11 @@ void mk_call_createSemaphore ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createCallbackHandler ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue un nouveau gestionnaire de fonctions de rappel dans l'espace mémoire
- *        privilégié du noyau.
+ * @brief This function allocates a new callback function handler in the privileged memory space
+ *        of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -120,11 +120,11 @@ void mk_call_createCallbackHandler ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_createCallbackFunction ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction alloue une nouvelle fonction de rappel dans l'espace mémoire
- *        privilégié du noyau.
+ * @brief This function allocates a new callback function in the privileged memory
+ *        space of the kernel.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -132,12 +132,12 @@ void mk_call_createCallbackFunction ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_delete ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction désalloue un objet alloué dynamiquement.
+ * @brief This function deallocates a dynamically allocated object.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
+ * @return Not applicable.
  *
  */
 
@@ -145,12 +145,12 @@ void mk_call_delete ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_create ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction exécute un appel système de création d'objets.
+ * @brief This function executes an object creation system call.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
+ * @return Not applicable.
  *
  */
 
@@ -158,12 +158,12 @@ void mk_call_create ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_create ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction exécute un appel système de manipulation de tâches.
+ * @brief This function executes a task manipulation system call.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
+ * @return Not applicable.
  *
  */
 
@@ -171,13 +171,13 @@ void mk_call_handleTask ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_terminate ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction détruit une tâche puis effectue un changement de contexte.
+ * @brief This function destroys a task and then performs a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -185,14 +185,14 @@ void mk_call_terminate ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_yield ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne la tâche en cours d'exécution dans l'état en attente d'exécution puis effectue
- *        un changement de contexte.
+ * @brief This function sets the running task to the ready state and then performs
+ *        a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -200,14 +200,14 @@ void mk_call_yield ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_sleep ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne la tâche en cours d'exécution dans l'état temporisé puis effectue
- *        un changement de contexte.
+ * @brief This function sets the running task to the delayed state and then performs
+ *        a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -215,14 +215,14 @@ void mk_call_sleep ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_delay ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne la tâche en cours d'exécution dans l'état temporisé puis effectue
- *        un changement de contexte. Le delai est fonction d'un temps de référence.
+ * @brief This function sets the running task to the delayed state and then performs
+ *        a context switch. The delay is a function of a reference time.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -230,14 +230,14 @@ void mk_call_delay ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_suspend ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne la tâche en cours d'exécution dans l'état suspendu puis effectue
- *        un changement de contexte.
+ * @brief This function sets the running task to the suspended state and then performs
+ *        a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -245,14 +245,14 @@ void mk_call_suspend ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_resume ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne une tâche dans l'état en attente d'exécution puis si nécessaire effectue
- *        un changement de contexte.
+ * @brief This function sets a task to the ready state and then, if necessary, performs
+ *        a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -260,13 +260,13 @@ void mk_call_resume ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_priority ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction modifie la priorité d'une tâche puis si nécessaire effectue un changement de contexte.
+ * @brief This function modifies the priority of a task and then, if necessary, performs a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -274,13 +274,13 @@ void mk_call_priority ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_synchronise ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction synchronise un objet avec une tâche puis si nécessaire effectue un changement de contexte.
+ * @brief This function synchronizes an object with a task and then, if necessary, performs a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -288,14 +288,14 @@ void mk_call_synchronise ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_block ( T_mkSVCObject* p_mkObject, uint32_t p_mkType, uint32_t p_mkStatus );
- * @brief Cette fonction positionne une tâche dans l'état bloqué et effectue un changement de contexte.
+ * @brief This function sets a task to the blocked state and performs a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkType   Ce paramètre contient le type de l'objet de synchronisation.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkType   This parameter contains the type of the synchronization object.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -303,14 +303,14 @@ void mk_call_block ( T_mkSVCObject* p_mkObject, uint32_t p_mkType, uint32_t p_mk
 
 /**
  * @fn void mk_call_unblock ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
- * @brief Cette fonction positionne une tâche bloquée dans l'état en attente d'exécution puis si nécessaire effectue
- *        un changement de contexte.
+ * @brief This function sets a blocked task to the ready state and then, if necessary, performs
+ *        a context switch.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -318,14 +318,14 @@ void mk_call_unblock ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus );
 
 /**
  * @fn void mk_call_wakeTask ( T_mkList* p_mkList, T_mkTask* p_mkTask, uint32_t p_mkStatus );
- * @brief Cette fonction débloque une tâche et l'ajoute dans la liste des tâches prêtes à être exécutées.
+ * @brief This function unblocks a task and adds it to the list of tasks ready to be executed.
  *
- * @param[in, out] p_mkList   Ce paramètre contient l'adresse de la liste des tâches bloquées d'un objet de synchronisation.
- * @param[in, out] p_mkTask   Ce paramètre contient l'adresse de la tâche à débloquer.
- * @param[in]      p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                            depuis un vecteur d'interruption ou non.
+ * @param[in, out] p_mkList   This parameter contains the address of the blocked task list of a synchronization object.
+ * @param[in, out] p_mkTask   This parameter contains the address of the task to unblock.
+ * @param[in]      p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                            from an interrupt vector (1) or not (0).
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -333,10 +333,10 @@ void mk_call_wakeTask ( T_mkList* p_mkList, T_mkTask* p_mkTask, uint32_t p_mkSta
 
 /**
  * @fn void mk_call_getTaskHandle ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction retourne l'instance d'une tâche en fonction de son identifiant.
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
+ * @brief This function returns the instance of a task according to its identifier.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -344,10 +344,10 @@ void mk_call_getTaskHandle ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_getTaskAttribute ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction retourne un attribut d'une tâche.
+ * @brief This function returns an attribute of a task.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -355,10 +355,10 @@ void mk_call_getTaskAttribute ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_getTaskLoad ( T_mkSVCObject* p_mkObject );
- * @brief Cette fonction retourne le taux de charge CPU d'une tâche.
+ * @brief This function returns the CPU load rate of a task.
  *
- * @param[in] p_mkObject Ce paramètre contient les attributs de l'appel système.
- * @return Sans objet.
+ * @param[in] p_mkObject This parameter contains the attributes of the system call.
+ * @return Not applicable.
  *
  */
 
@@ -366,13 +366,13 @@ void mk_call_getTaskLoad ( T_mkSVCObject* p_mkObject );
 
 /**
  * @fn void mk_call_swapList ( T_mkTask* p_mkOwner, uint32_t p_mkNewPriority );
- * @brief Cette fonction positionne un tâche dans une liste de type READY ou BLOCKED.
+ * @brief This function sets a task in a list of type READY or BLOCKED.
  *
- * @param[in,out] p_mkOwner       Ce paramètre contient l'adresse de la tâche propriétaire d'un objet de synchronisation
- *                                de type \ref T_mkMutex.
- * @param[in]     p_mkNewPriority Ce paramètre contient la nouvelle priorité à assigner à la tâche propriétaire.
+ * @param[in,out] p_mkOwner       This parameter contains the address of the task owning a synchronization object
+ *                                of type \ref T_mkMutex.
+ * @param[in]     p_mkNewPriority This parameter contains the new priority to assign to the owner task.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -380,13 +380,13 @@ void mk_call_swapList ( T_mkTask* p_mkOwner, uint32_t p_mkNewPriority );
 
 /**
  * @fn mk_call_swapToReadyList ( T_mkTask* p_mkTask, uint32_t p_mkOldPriority, uint32_t p_mkNewPriority );
- * @brief Cette fonction positionne un tâche dans une liste de type READY.
+ * @brief This function sets a task in a list of type READY.
  *
- * @param[in] p_mkTask        Ce paramètre contient l'adresse de la tâche qui doit être positionné dans une nouvelle liste.
- * @param[in] p_mkOldPriority Ce paramètre contient la priorité courante de la tâche.
- * @param[in] p_mkNewPriority Ce paramètre contient la nouvelle priorité à assigner à la tâche.
+ * @param[in] p_mkTask        This parameter contains the address of the task that must be set in a new list.
+ * @param[in] p_mkOldPriority This parameter contains the current priority of the task.
+ * @param[in] p_mkNewPriority This parameter contains the new priority to assign to the task.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -394,12 +394,12 @@ void mk_call_swapToReadyList ( T_mkTask* p_mkTask, uint32_t p_mkOldPriority, uin
 
 /**
  * @fn void mk_call_swapToBlockedList ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction positionne une tâche dans une liste de type bloqué.
+ * @brief This function sets a task in a list of type blocked.
  *
- * @param[in] p_mkList Ce paramètre contient l'adresse de la liste bloquée.
- * @param[in] p_mkTask Ce paramètre contient l'adresse de la tâche bloquée.
+ * @param[in] p_mkList This parameter contains the address of the blocked list.
+ * @param[in] p_mkTask This parameter contains the address of the blocked task.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -407,11 +407,11 @@ void mk_call_swapToBlockedList ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_call_increasePriority ( uint32_t p_mkPriority );
- * @brief Cette fonction actualise la valeur du registre de priorité de l'ordonnanceur. Elle positionne le bit correspondant
- *        à la priorité "p_mkPriority" au niveau logique "1".
+ * @brief This function updates the value of the scheduler priority register. It sets the bit corresponding
+ *        to the priority "p_mkPriority" to logic level "1".
  *
- * @param[in] p_mkPriority Ce paramètre contient une valeur de priorité.
- * @return Sans objet.
+ * @param[in] p_mkPriority This parameter contains a priority value.
+ * @return Not applicable.
  *
  */
 
@@ -419,13 +419,13 @@ void mk_call_increasePriority ( uint32_t p_mkPriority );
 
 /**
  * @fn void mk_call_decreasePriority ( T_mkList* p_mkList, uint32_t p_mkPriority );
- * @brief Cette fonction actualise la valeur du registre de priorité de l'ordonnanceur. Elle positionne le bit correspondant
- *        à la priorité "p_mkPriority" au niveau logique "0" uniquement si la liste "p_mkList" est vide.
+ * @brief This function updates the value of the scheduler priority register. It sets the bit corresponding
+ *        to the priority "p_mkPriority" to logic level "0" only if the list "p_mkList" is empty.
  *
- * @param[in] p_mkList     Ce paramètre contient l'adresse de la liste contenant les tâches de priorité "p_mkPriority".
- * @param[in] p_mkPriority Ce paramètre contient une valeur de priorité.
+ * @param[in] p_mkList     This parameter contains the address of the list containing the tasks of priority "p_mkPriority".
+ * @param[in] p_mkPriority This parameter contains a priority value.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -433,11 +433,11 @@ void mk_call_decreasePriority ( T_mkList* p_mkList, uint32_t p_mkPriority );
 
 /**
  * @fn void mk_call_inherit ( T_mkTask* p_mkTask );
- * @brief Cette fonction effectue un héritage de priorité entre une tâche détentrice d'un objet de synchronisation de type
- *        \ref T_mkMutex est une tâche en attente de cet objet de synchronisation.
+ * @brief This function performs a priority inheritance between a task holding a synchronization object of type
+ *        \ref T_mkMutex and a task waiting for this synchronization object.
  *
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse de la tâche en attente de l'objet de synchronisation.
- * @return Sans objet.
+ * @param[in,out] p_mkTask This parameter contains the address of the task waiting for the synchronization object.
+ * @return Not applicable.
  *
  */
 
@@ -445,16 +445,16 @@ void mk_call_inherit ( T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_call_disinherit ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction effecute un déshéritage de priorité entre une tâche détentrice d'un objet de synchronisation de type
- *        mutex est une tâche en attente de cet objet de synchronisation.\n
- *        Le déshéritage de priorité est déclenché sur échéance de la temporisation de la tâche en attente de l'objet de
- *        synchronisation.
- * @note  Le déshéritage de priorité sur libération de l'objet de synchronisation est effectué par la fonction mk_call_disinheritTask.
+ * @brief This function performs a priority disinheritance between a task holding a synchronization object of type
+ *        mutex and a task waiting for this synchronization object.\n
+ *        The priority disinheritance is triggered on expiry of the timeout of the task waiting for the synchronization
+ *        object.
+ * @note  The priority disinheritance on release of the synchronization object is performed by the mk_call_disinheritTask function.
  *
- * @param[in] p_mkList Ce paramètre contient l'adresse de la liste associée à l'objet de synchronisation.
- * @param[in] p_mkTask Ce paramètre contient l'adresse de la tâche en attente de l'objet de synchronisation.
+ * @param[in] p_mkList This parameter contains the address of the list associated with the synchronization object.
+ * @param[in] p_mkTask This parameter contains the address of the task waiting for the synchronization object.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -462,44 +462,30 @@ void mk_call_disinherit ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn uint32_t mk_call_type ( T_mkAddr p_mkObject );
- * @brief Cette fonction retourne le type d'un objet de synchronisation.
- * @param[in] p_mkObject Ce paramètre contient l'adresse d'un objet de synchronisation.
+ * @brief This function returns the type of a synchronization object.
+ * @param[in] p_mkObject This parameter contains the address of a synchronization object.
  *
- * @return Cette fonction retourne un des types contenu dans la structure \ref T_mkTaskSync.
+ * @return This function returns one of the types contained in the structure \ref T_mkTaskSync.
  *
  */
 
 uint32_t mk_call_type ( T_mkAddr p_mkObject );
 
 /**
- * @fn uint32_t mk_call_available ( T_mkAddr p_mkObject );
- * @brief Cette fonction retourne le nombre de jetons disponibles dans un objet de synchronisation.
- * @param[in] p_mkObject Ce paramètre contient l'adresse d'un objet de synchronisation.
- *
- * @return Cette fonction retourne :
- *         \li le nombre de jetons disponibles dans les objets de synchronisation de types mutex ou semaphore,
- *         \li l'adresse du prochain messages disponibles dans l'objet de synchronisation de type mail,
- *         \li la valeur non nulle pour l'objet de synchronisation de type event.
- *
- */
-
-uint32_t mk_call_available ( T_mkAddr p_mkObject );
-
-/**
  * @fn T_mkCode mk_call_isProtectedArea ( uint32_t p_mkType, uint32_t p_mkStatus );
- * @brief Cette fonction vérifie que la tâche ayant effectée l'appel système possède un niveau de droits suffisant
- *        pour agir sur une zone mémoire.
+ * @brief This function checks that the task that made the system call has a sufficient rights level
+ *        to manipulate a protected object.
  *
- * @param[in] p_mkType   Ce paramètre contient le type de l'espace mémoire. Une tâche non privilégié ne peut pas
- *                       effectuée d'action sur un espace mémoire protégé (\ref K_MK_AREA_PROTECTED).
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkType   This parameter contains the type of the memory space. A non-privileged task cannot
+ *                       perform an action on a protected memory space (\ref K_MK_AREA_PROTECTED).
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Cette fonction retourne une des valeurs suivantes :
- *         \li La valeur \ref K_MK_AREA_UNPROTECTED si la tâche qui a réalisé l'appel système possède un niveau de droits suffisant.
- *         \li La valeur \ref K_MK_AREA_PROTECTED si la tâche qui a réalisé l'appel système ne possède pas un niveau de droits suffisant.
+ * @return This function returns one of the following values:
+ *         \li The value \ref K_MK_AREA_UNPROTECTED if the task that made the system call has a sufficient rights level.
+ *         \li The value \ref K_MK_AREA_PROTECTED if the task that made the system call does not have a sufficient rights level.
  *
- * @warning Ne pas utiliser. Réservée au noyau.
+ * @warning Do not use. Reserved for the kernel.
  *
  */
 
@@ -507,18 +493,19 @@ uint32_t mk_call_isProtectedArea ( uint32_t p_mkType, uint32_t p_mkStatus );
 
 /**
  * @fn uint32_t mk_call_isProtectedTask ( T_mkTask* p_mkTask, uint32_t p_mkStatus );
- * @brief Cette fonction vérifie que la tâche ayant effectée l'appel système possède le niveau de droit suffisant pour l'exécuter.
+ * @brief This function checks that the task that made the system call has a sufficient rights level 
+ *        to manipulate a privileged task.
  *
- * @param[in] p_mkTask   Ce paramètre contient l'adresse de la tâche à analyser. Une tâche non privilégié ne peut pas
- *                       effectuée d'action sur une tâche privilégiée.
- * @param[in] p_mkStatus Ce paramètre contient un drapeau permettant de déterminer si l'appel système a été effectué
- *                       depuis un vecteur d'interruption ou non.
+ * @param[in] p_mkTask   This parameter contains the address of the task to analyze. A non-privileged task cannot
+ *                       perform an action on a privileged task.
+ * @param[in] p_mkStatus This parameter contains a flag used to determine whether the system call was made
+ *                       from an interrupt vector (1) or not (0).
  *
- * @return Cette fonction retourne une des valeurs suivantes :
- *         \li La valeur \ref K_MK_AREA_UNPROTECTED si la tâche qui a réalisé l'appel système possède un niveau de droits suffisant.
- *         \li La valeur \ref K_MK_AREA_PROTECTED si la tâche qui a réalisé l'appel système ne possède pas un niveau de droits suffisant.
+ * @return This function returns one of the following values:
+ *         \li The value \ref K_MK_AREA_UNPROTECTED if the task that made the system call has a sufficient rights level.
+ *         \li The value \ref K_MK_AREA_PROTECTED if the task that made the system call does not have a sufficient rights level.
  *
- * @warning Ne pas utiliser. Réservée au noyau.
+ * @warning Do not use. Reserved for the kernel.
  *
  */
 
@@ -526,19 +513,19 @@ uint32_t mk_call_isProtectedTask ( T_mkTask* p_mkTask, uint32_t p_mkStatus );
 
 /**
  * @fn T_mkCode mk_call_isValidHandle ( T_mkAddr p_mkAreaAddr, uint32_t p_mkHandleNumber, uint32_t p_mkHandleSize, T_mkAddr p_mkHandle );
- * @brief Cette fonction détermine si l'instance présente en paramètre est une instance valide en analysant son adresse mémoire et
- *        son type.
+ * @brief This function determines whether the instance passed as a parameter is a valid instance by analyzing its memory address, alignment and
+ *        its type.
  *
- * @param [in] p_mkAreaAddr     Ce paramètre contient l'adresse de base où les instances sont stockées.
- * @param [in] p_mkHandleNumber Ce paramètre contient le nombre maximal d'instances pouvant être allouées.
- * @param [in] p_mkHandleSize   Ce paramètre contient la taille de l'instance.
- * @param [in] p_mkHandle       Ce paramètre contient l'adresse de l'instance à analyser.
+ * @param [in] p_mkAreaAddr     This parameter contains the base address where the instances are stored.
+ * @param [in] p_mkHandleNumber This parameter contains the maximum number of instances that can be allocated.
+ * @param [in] p_mkHandleSize   This parameter contains the size of the instance.
+ * @param [in] p_mkHandle       This parameter contains the address of the instance to analyze.
  *
- * @return Cette fonction retourne une des valeurs suivantes :
- *         \li La valeur \ref K_MK_ERROR_PARAM si l'instance n'est pas valide
- *         \li La valeur \ref K_MK_OK si l'instance est valide.
+ * @return This function returns one of the following values:
+ *         \li The value \ref K_MK_ERROR_PARAM if the instance is not valid.
+ *         \li The value \ref K_MK_OK if the instance is valid.
  *
- * @warning Ne pas utiliser. Réservée au noyau.
+ * @warning Do not use. Reserved for the kernel.
  *
  */
 
@@ -550,9 +537,9 @@ T_mkCode mk_call_isValidHandle ( T_mkAddr p_mkAreaAddr, uint32_t p_mkHandleNumbe
 
 /**
  * @fn T_mkCallbackFunction _mk_call_addrToCallback ( T_mkAddr p_addr );
- * @brief Cette fonction convertit un pointeur de type \ref T_mkAddr en pointeur de fonction de type \ref T_mkCallbackFunction.
- * @param [in] p_addr Ce paramètre contient l'adresse d'une fonction de type \ref T_mkAddr.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a pointer of type \ref T_mkAddr into a function pointer of type \ref T_mkCallbackFunction.
+ * @param [in] p_addr This parameter contains the address of a function of type \ref T_mkAddr.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -560,9 +547,9 @@ T_mkCallbackFunction _mk_call_addrToCallback ( T_mkAddr p_addr );
 
 /**
  * @fn T_mkAddress _mk_call_addrToFunc ( T_mkAddr p_addr );
- * @brief Cette fonction convertit un pointeur de type \ref T_mkAddr en pointeur de fonction de type \ref T_mkAddress.
- * @param [in] p_addr Ce paramètre contient l'adresse d'une fonction de type \ref T_mkAddr.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a pointer of type \ref T_mkAddr into a function pointer of type \ref T_mkAddress.
+ * @param [in] p_addr This parameter contains the address of a function of type \ref T_mkAddr.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -570,9 +557,9 @@ T_mkAddress _mk_call_addrToFunc ( T_mkAddr p_addr );
 
 /**
  * @fn T_mkCallbackFunction _mk_call_addrToSync ( T_mkAddr p_addr );
- * @brief Cette fonction convertit un pointeur de type \ref T_mkAddr en pointeur de fonction de type \ref T_mkSyncFunction.
- * @param [in] p_addr Ce paramètre contient l'adresse d'une fonction de type \ref T_mkAddr.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a pointer of type \ref T_mkAddr into a function pointer of type \ref T_mkSyncFunction.
+ * @param [in] p_addr This parameter contains the address of a function of type \ref T_mkAddr.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -584,9 +571,9 @@ T_mkSyncFunction _mk_call_addrToSync ( T_mkAddr p_addr );
 
 /**
  * @fn T_mkAddr _mk_call_callbackToAddr ( T_mkCallbackFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkCallbackFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkCallbackFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkCallbackFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkCallbackFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -594,9 +581,9 @@ T_mkAddr _mk_call_callbackToAddr ( T_mkCallbackFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_funcToAddr ( T_mkAddress p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkAddress en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkAddress.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkAddress into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkAddress.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -604,9 +591,9 @@ T_mkAddr _mk_call_funcToAddr ( T_mkAddress p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_syncToAddr ( T_mkCallbackFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -614,9 +601,9 @@ T_mkAddr _mk_call_syncToAddr ( T_mkSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_eventToAddr ( T_mkEventSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkEventSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkEventSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkEventSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkEventSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -624,9 +611,9 @@ T_mkAddr _mk_call_eventToAddr ( T_mkEventSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_mailToAddr ( T_mkEventSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkMailSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkMailSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkMailSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkMailSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -634,9 +621,9 @@ T_mkAddr _mk_call_mailToAddr ( T_mkMailSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_mutexToAddr ( T_mkMutexSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkMutexSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkMutexSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkMutexSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkMutexSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -644,9 +631,9 @@ T_mkAddr _mk_call_mutexToAddr ( T_mkMutexSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_semaphoreToAddr ( T_mkSemaphoreSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkSemaphoreSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkSemaphoreSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkSemaphoreSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkSemaphoreSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -654,9 +641,9 @@ T_mkAddr _mk_call_semaphoreToAddr ( T_mkSemaphoreSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_poolTakeToAddr ( T_mkPoolTakeSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkPoolTakeSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkPoolTakeSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkPoolTakeSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkPoolTakeSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -664,9 +651,9 @@ T_mkAddr _mk_call_poolTakeToAddr ( T_mkPoolTakeSyncFunction p_mkFunction );
 
 /**
  * @fn T_mkAddr _mk_call_poolReleaseToAddr ( T_mkPoolReleaseSyncFunction p_mkFunction );
- * @brief Cette fonction convertit un pointeur de fonction de type \ref T_mkPoolReleaseSyncFunction en type \ref T_mkAddr.
- * @param [in] p_mkFunction Ce paramètre contient l'adresse d'une fonction de type \ref T_mkPoolReleaseSyncFunction.
- * @return Cette fonction retourne l'adresse de la fonction.
+ * @brief This function converts a function pointer of type \ref T_mkPoolReleaseSyncFunction into type \ref T_mkAddr.
+ * @param [in] p_mkFunction This parameter contains the address of a function of type \ref T_mkPoolReleaseSyncFunction.
+ * @return This function returns the address of the function.
  *
  */
 
@@ -677,4 +664,3 @@ T_mkAddr _mk_call_poolReleaseToAddr ( T_mkPoolReleaseSyncFunction p_mkFunction )
  */
 
 #endif
-

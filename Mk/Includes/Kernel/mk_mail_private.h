@@ -66,7 +66,7 @@ uint32_t mk_mail_set ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPoster, T_mkMail
  * @param[in,out] p_mkMail    Address of the mailbox.
  * @param[out]    p_mkMessage Address of the message to read.
  * @param[in]     p_mkStatus  Flag used to determine whether the system call was made
- *                            from an interrupt vector or not.
+ *                            from an interrupt vector (1) or not (0).
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK    : the message has been read.

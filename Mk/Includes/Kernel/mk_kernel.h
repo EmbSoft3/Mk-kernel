@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_kernel.h
-* @brief Déclaration des fonctions publiques dédiées à la configuration du noyau.
-* @date 10 mars 2018
+* @brief Declaration of the public functions dedicated to the kernel configuration.
+* @date March 10, 2018
 *
 */
 
@@ -39,20 +39,22 @@
 
 /**
  * @fn T_mkCode mk_init ( uint32_t p_mkType, uint32_t* p_mkStack, uint32_t p_mkStackSize );
- * @brief Cette fonction initialise le noyau en configurant le gestionnaire SVC, le gestionnaire de tâches, l'ordonnanceur, les attributs de la tâche principale et les attributs de la tâche de repos.
+ * @brief This function initializes the kernel.
  *
- * @param[in] p_mkType      Ce paramètre contient le mode d'initialisation du noyau. Les constantes suivantes peuvent être utilisées :
- *                          \li \ref K_MK_MODE_DEFAULT  : le noyau est initialisé en mode non flottant, l'unité à virgule flottante n'est pas initialisée. Aucun espace supplémentaire n'est réservé dans la stack
- *                                                        pour sauvegarder les registres flottants.
- *                          \li \ref K_MK_MODE_FLOATING : le noyau est initialisé en mode flottant, l'unité à virgule flottante est initialisée. Un espace supplémentaire est réservé dans la stack pour sauvegarder
- *                                                        les registres flottants.
+ * @param[in] p_mkType      This parameter contains the kernel initialization mode. The following constants can be used:
+ *                          \li \ref K_MK_MODE_DEFAULT  : the kernel is initialized in classic mode (without floating-point computation). The FPU is not initialized and no dedicated space is allocated
+ *                                                        in the task stacks to save its registers.
+ *                          \li \ref K_MK_MODE_FLOATING : the kernel is initialized in floating mode. The FPU is initialized and a dedicated space is reserved in the task stacks to save
+ *                                                        its registers.
  *
- * @param[in] p_mkStack     Ce paramètre contient l'adresse de la stack du programme principale.
- * @param[in] p_mkStackSize Ce paramètre contient la taille de la stack du programme principale.
+ * @param[in] p_mkStack     This parameter contains the address of the main program stack (32-bit aligned).
+ * @param[in] p_mkStackSize This parameter contains the size of the main program stack (in multiples of 32-bit words).
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le noyau a été initialisé.
- *         \li \ref K_MK_ERROR_PARAM : le noyau n'a pas été initialisé car au moins un paramètre est invalide.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the kernel has been initialized.
+ *         \li \ref K_MK_ERROR_PARAM : the kernel has not been initialized because at least one parameter is invalid.
+ *
+ * @note This function cannot be executed in an interrupt vector.
  *
  */
 
@@ -60,19 +62,20 @@ T_mkCode mk_init ( uint32_t p_mkType, uint32_t* p_mkStack, uint32_t p_mkStackSiz
 
 /**
  * @fn T_mkCode mk_createIdle ( uint32_t* p_mkStack, uint32_t p_mkStackSize, T_mkAddress p_mkFunction, T_mkAddr p_mkArg );
- * @brief Cette fonction initialise les attributs de la tâche de repos.
+ * @brief This function initializes the idle task attributes. This task is privileged and non-floating.
  *
- * @param[in] p_mkStack     Ce paramètre contient l'adresse de la stack du programme de repos.
- * @param[in] p_mkStackSize Ce paramètre contient la taille de la stack du programme de repos.
- * @param[in] p_mkFunction  Ce paramètre contient le point d'entrée du programme de repos.
- * @param[in] p_mkArg       Ce paramètre contient l'argument du programme de repos.
+ * @param[in] p_mkStack     This parameter contains the address of the idle program stack (32-bit aligned).
+ * @param[in] p_mkStackSize This parameter contains the size of the idle program stack (in multiples of 32-bit words).
+ * @param[in] p_mkFunction  This parameter contains the entry point of the idle program.
+ * @param[in] p_mkArg       This parameter contains the argument of the idle program.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : les attributs de la tâche de repos ont été initialisé.
- *         \li \ref K_MK_ERROR_PARAM : les attributs de la tâche de repos n'ont pas été initialsié car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_INIT  : les attributs de la tâche de repos n'ont pas été initialisé car le noyau n'est pas initialisé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the idle task attributes have been initialized.
+ *         \li \ref K_MK_ERROR_PARAM : the idle task attributes have not been initialized because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_INIT  : the idle task attributes have not been initialized because the kernel is not initialized.
  *
- * @note La tâche de repos peut être configurée que si le noyau n'est pas en fonctionnement.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The idle task can only be configured if the kernel is not running.
  *
  */
 
@@ -80,15 +83,19 @@ T_mkCode mk_createIdle ( uint32_t* p_mkStack, uint32_t p_mkStackSize, T_mkAddres
 
 /**
  * @fn T_mkCode mk_start ( uint32_t p_mkTick );
- * @brief Cette fonction démarre le noyau.
- * @param[in] p_mkTick Ce paramètre contient la période en "Tick" du timer système. Si ce paramètre est nul, le timer système est inhibé.
+ * @brief This function starts the kernel.
+ * @param[in] p_mkTick This parameter contains the period of a kernel "Tick". If this parameter is zero, the system timer is disabled.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le noyau a été démarrée.
- *         \li \ref K_MK_ERROR_INIT  : le noyau n'a pas démarrée car il n'est pas initialisé ou la tâche de repos n'a pas été configurée ou le noyau est déjà lancé.
- *         \li \ref K_MK_ERROR_RIGHT : le noyau n'a pas démarrée car le niveau d'exécution du processeur n'est pas suffisant.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the kernel has been started.
+ *         \li \ref K_MK_ERROR_INIT  : the kernel has not started because it is not initialized, the idle task has not been configured or the kernel is already running.
+ *         \li \ref K_MK_ERROR_RIGHT : the kernel has not started because the processor execution level is not sufficient.
  *
- * @note Si cette fonction réussie, le résultat ne sera connu qu'après un appel de la fonction \ref mk_stop.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If this function succeeds, the result will only be known after a call to the \ref mk_stop function.
+ *
+ * @warning This function enters a critical section during its execution. It temporarily masks the interrupts whose numerical priority is greater than or equal to
+ *          \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically lifted before exiting.
  *
  */
 
@@ -96,15 +103,19 @@ T_mkCode mk_start ( uint32_t p_mkTick );
 
 /**
  * @fn T_mkCode mk_restart ( uint32_t p_mkTick );
- * @brief Cette fonction est identique à la fonction \ref mk_start à la différence qu'elle permet de redémarrer l'activité du noyau après un appel de la fonction \ref mk_stop.
- * @param[in] p_mkTick Ce paramètre contient la période en "Tick" du timer système. Si ce paramètre est nul, le timer système est inhibé.
+ * @brief This function is identical to the \ref mk_start function, except that it allows the kernel activity to be restarted after a call to the \ref mk_stop function.
+ * @param[in] p_mkTick This parameter contains the period of a kernel "Tick". If this parameter is zero, the system timer is disabled.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le noyau a été redémarrée.
- *         \li \ref K_MK_ERROR_INIT  : le noyau n'a pas été redémarrée car il n'est pas initialisé ou la tâche de repos n'a pas été configurée ou le noyau est déjà lancé.
- *         \li \ref K_MK_ERROR_RIGHT : le noyau n'a pas été redémarrée car le niveau d'exécution du processeur n'est pas suffisant.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the kernel has been restarted.
+ *         \li \ref K_MK_ERROR_INIT  : the kernel has not been restarted because it is not initialized, the idle task has not been configured or the kernel is already running.
+ *         \li \ref K_MK_ERROR_RIGHT : the kernel has not been restarted because the processor execution level is not sufficient.
  *
- * @note Si cette fonction réussie, le résultat ne sera connu qu'après un appel de la fonction \ref mk_stop.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If this function succeeds, the result will only be known after a call to the \ref mk_stop function.
+ *
+ * @warning This function enters a critical section during its execution. It temporarily masks the interrupts whose numerical priority is greater than or equal to
+ *          \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically lifted before exiting.
  *
  */
 
@@ -112,14 +123,18 @@ T_mkCode mk_restart ( uint32_t p_mkTick );
 
 /**
  * @fn T_mkCode mk_stop ( void );
- * @brief Cette fonction permet d'arrêter le noyau. Suite à l'arrêt, le contexte de la tâche principale est chargé en mémoire.
+ * @brief This function stops the kernel. Following the stop, the main task context is loaded into memory.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le noyau a été arrêté.
- *         \li \ref K_MK_ERROR_INIT  : le noyau n'a pas été arrêté car il n'est pas en fonctionnement.
- *         \li \ref K_MK_ERROR_RIGHT : le noyau n'a pas été arrêté car le niveau d'exécution du processeur n'est pas suffisant.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the kernel has been stopped.
+ *         \li \ref K_MK_ERROR_INIT  : the kernel has not been stopped because it is not running.
+ *         \li \ref K_MK_ERROR_RIGHT : the kernel has not been stopped because the processor execution level is not sufficient.
  *
- * @note Si cette fonction réussie, le résultat ne sera connu qu'après un appel de la fonction \ref mk_restart.
+ * @note This function cannot be executed in an interrupt vector.
+ * @note If this function succeeds, the result will only be known after a call to the \ref mk_restart function.
+ *
+ * @warning This function enters a critical section during its execution. It temporarily masks the interrupts whose numerical priority is greater than or equal to
+ *          \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically lifted before exiting.
  *
  */
 
@@ -127,10 +142,10 @@ T_mkCode mk_stop ( void );
 
 /**
  * @fn uint32_t mk_getTick ( void );
- * @brief Cette fonction retourne la valeur du tick du noyau.
+ * @brief This function returns the value of the system tick.
  *
- * @return Cette fonction retourne la valeur du tick du noyau. En raison des mécanismes de préemption, la valeur renvoyée par cette fonction n'est pas forçément égale à la valeur
- *         stockée dans l'ordonnanceur.
+ * @return This function returns the value of the system tick. Due to the preemption mechanisms, the value returned by this function is not necessarily equal to the value
+ *         stored in the scheduler.
  *
  */
 

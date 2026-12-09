@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_constants.h
-* @brief Déclaration des constantes dédiées aux champs d'événements.
-* @date 24 juin 2018
+* @brief Declaration of the constants dedicated to the event fields.
+* @date June 24, 2018
 *
 */
 
@@ -39,49 +39,49 @@
 
 /**
  * @def K_MK_EVENT_OR
- * @brief Cette constante indique que le champ d'événements et le registre de
- *        statut doivent être comparés en utilisant une opération OR.
+ * @brief This constant indicates that the event field and the status register
+ *        must be compared using an OR operation.
  */
 
 #define K_MK_EVENT_OR 0x00000000
 
 /**
  * @def K_MK_EVENT_AND
- * @brief Cette constante indique que le champ d'événements et le registre de
- *        statut doivent être comparés en utilisant une opération AND.
+ * @brief This constant indicates that the event field and the status register
+ *        must be compared using an AND operation.
  */
 
 #define K_MK_EVENT_AND 0x80000000
 
 /**
  * @def K_MK_EVENT_CLEAR
- * @brief Cette constante indique que le champ d'événements doit être réinitialisé
- *        lorsque le ou les événements attendus par la tâche sont positionnés.
+ * @brief This constant indicates that the event field must be reset
+ *        when the event(s) expected by the task are set.
  */
 
 #define K_MK_EVENT_CLEAR 0x40000000
 
 /**
  * @def K_MK_EVENT_NO_CLEAR
- * @brief Cette constante indique que le champ d'événements ne doit pas être
- *        réinitialisé lorsque le ou les événements attendus par la tâche sont
- *        positionnés.
+ * @brief This constant indicates that the event field must not be
+ *        reset when the event(s) expected by the task are
+ *        set.
  */
 
 #define K_MK_EVENT_NO_CLEAR 0x00000000
 
 /**
  * @def K_MK_EVENT_MASK
- * @brief Cette constante est un masque définissant la position des bits de
- *        contrôle dans le champ d'événements.
+ * @brief This constant is a mask defining the position of the control bits
+ *        in the event field.
  */
 
 #define K_MK_EVENT_MASK 0xC0000000
 
 /**
  * @def K_MK_EVENT_BYPASS
- * @brief Cette constante permet de respecter la compatibilité des objets de
- *        synchronisation.
+ * @brief This constant ensures the compatibility of the
+ *        synchronization objects.
  */
 
 #define K_MK_EVENT_BYPASS 0x00000001

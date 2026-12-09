@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_data.h
-* @brief Déclaration des données relatives aux gestionnaires d'erreurs critiques.
-* @date 2 avr. 2023
+* @brief Declaration of the data related to critical error handlers.
+* @date April 2, 2023
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn T_mkKernelCallback g_mkKernelCallback;
- * @brief Déclaration de la zone mémoire contenant l'adresse des fonctions de rappel du noyau.
+ * @brief Declaration of the data containing the kernel critical error handlers.
  *
  */
 
@@ -50,4 +50,3 @@ extern T_mkKernelCallback g_mkKernelCallback ;
  */
 
 #endif
-

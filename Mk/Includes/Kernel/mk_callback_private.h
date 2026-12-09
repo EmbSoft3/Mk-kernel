@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_private.h
-* @brief Déclaration des fonctions privées dédiées aux gestionnaires de rappel.
-* @date 13 août 2020
+* @brief Declaration of the private functions dedicated to the callback handlers.
+* @date August 13, 2020
 *
 */
 
@@ -39,35 +39,17 @@
 
 /**
  * @fn void mk_callback ( T_mkAddr p_mkParam );
- * @brief Cette fonction permet l'exécution des fonctions de rappel d'un gestionnaire.
- * @param[in] p_mkParam Ce paramètre contient l'adresse d'un manager de rappel de type \ref T_mkCallbackManager.
+ * @brief This function implements the code of the tasks executing the callback functions.
+ * @param[in] p_mkParam This parameter contains the address of a callback manager of type \ref T_mkCallbackManager.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
 void mk_callback ( T_mkAddr p_mkParam );
 
 /**
- * @fn T_mkCode mk_callback_report ( T_mkCode p_code );
- * @brief Cette fonction transmet un code erreur au superviseur.
- * @param[in] p_code Ce paramètre contient un code erreur de type \ref T_mkCode.
- *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK            : le code erreur a été posté.
- *         \li \ref K_MK_ERROR_PARAM   : le code erreur n'a pas été posté car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_TIMEOUT : le code erreur n'a pas été posté car aucun emplaçement mémoire ne s'est libéré dans le timeout imparti.
- *         \li \ref K_MK_ERROR_ISR     : le code erreur n'a pas été posté car la fonction a été exécutée depuis un vecteur d'interruption avec le paramètre p_mkTick différent de zéro.
- *         \li \ref K_MK_ERROR_RIGHT   : le code erreur n'a pas été posté car une tâche de type non privilégié ne peut pas utiliser une messagerie protégée.
- *
- */
-
-T_mkCode mk_callback_report ( T_mkCode p_code );
-
-/**
  *
  */
 
 #endif
-
-

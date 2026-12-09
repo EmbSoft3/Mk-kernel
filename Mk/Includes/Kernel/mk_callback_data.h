@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_data.h
-* @brief Déclaration des données dédiées aux gestionnaires de rappel.
-* @date 13 août 2020
+* @brief Declaration of the data dedicated to the callback handlers.
+* @date August 13, 2020
 *
 */
 
@@ -39,7 +39,7 @@
 
 /**
  * @fn T_mkCallbackManager g_mkPrivilegedCallbackManager
- * @brief Déclaration du manager de rappel privilégié.
+ * @brief Declaration of the privileged callback manager.
  *
  */
 
@@ -47,7 +47,7 @@ extern T_mkCallbackManager g_mkPrivilegedCallbackManager;
 
 /**
  * @fn T_mkCallbackManager g_mkUnPrivilegedCallbackManager
- * @brief Déclaration du manager de rappel non privilégié.
+ * @brief Declaration of the unprivileged callback manager.
  *
  */
 
@@ -58,4 +58,3 @@ extern T_mkCallbackManager g_mkUnPrivilegedCallbackManager;
  */
 
 #endif
-

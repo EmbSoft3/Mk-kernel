@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_list_private.h
-* @brief Déclaration des fonctions privées dédiées aux listes chainées du noyau.
-* @date 6 mars 2018
+* @brief Declaration of the private functions dedicated to the kernel linked lists.
+* @date March 6, 2018
 *
 */
 
@@ -39,12 +39,12 @@
 
 /**
  * @fn void mk_list_init ( T_mkList* p_mkList );
- * @brief Cette fonction initialise une liste de type \ref T_mkList.\n
- *        Le type \ref T_mkList contient une liste doublement chainée rebouclée sur elle même.
+ * @brief This function initializes a list of type \ref T_mkList.\n
+ *        The type \ref T_mkList contains a doubly linked list looped back on itself.
  *
- * @param[in,out] p_mkList Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
+ * @param[in,out] p_mkList Address of a list of type \ref T_mkList.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -52,13 +52,13 @@ void mk_list_init ( T_mkList* p_mkList );
 
 /**
  * @fn void mk_list_switch ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction actualise le pointeur courant d'une liste de type \ref T_mkList.\n
- *        Le pointeur courant prend la valeur p_mkTask->next [ K_MK_LIST_TASK ].
+ * @brief This function updates the current pointer of a list of type \ref T_mkList.\n
+ *        The current pointer takes the value p_mkTask->next [ K_MK_LIST_TASK ].
  *
- * @param[in,out] p_mkList Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
- * @param[in]     p_mkTask Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask.
+ * @param[in,out] p_mkList Address of a list of type \ref T_mkList.
+ * @param[in]     p_mkTask Address of a task of type \ref T_mkTask.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -66,14 +66,14 @@ void mk_list_switch ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_list_add ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction ajoute une tâche de type \ref T_mkTask dans une liste de type \ref T_mkList.
- *        La position de la tâche est fonction de la position du pointeur courant. La tâche est
- *        systèmatiquement ajoutée en amont de celui-ci.
+ * @brief This function adds a task of type \ref T_mkTask to a list of type \ref T_mkList.
+ *        The position of the task depends on the position of the current pointer. The task is
+ *        always added upstream of it.
  *
- * @param[in,out] p_mkList Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask.
+ * @param[in,out] p_mkList Address of a list of type \ref T_mkList.
+ * @param[in,out] p_mkTask Address of a task of type \ref T_mkTask.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -81,14 +81,14 @@ void mk_list_add ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_list_addTimeout ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction ajoute une tâche de type \ref T_mkTask dans une liste de type \ref T_mkList.
- *        La position de la tâche est fonction de la valeur du timeout. Les tâches avec le plus faible
- *        timeout est systèmatiquement en début de liste.
+ * @brief This function adds a task of type \ref T_mkTask to a list of type \ref T_mkList.
+ *        The position of the task depends on the value of the timeout. The tasks with the lowest
+ *        timeout are always at the beginning of the list.
  *
- * @param[in,out] p_mkList Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask.
+ * @param[in,out] p_mkList Address of a list of type \ref T_mkList.
+ * @param[in,out] p_mkTask Address of a task of type \ref T_mkTask.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -96,14 +96,14 @@ void mk_list_addTimeout ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_list_addPriority ( T_mkList* p_mkList, T_mkTask* p_mkTask );
- * @brief Cette fonction ajoute une tâche de type \ref T_mkTask dans une liste de type \ref T_mkList.
- *        La position de la tâche est fonction de la valeur de la priorité courante. La tâche avec la
- *        plus forte priorité est systèmatiquement en début de liste.
+ * @brief This function adds a task of type \ref T_mkTask to a list of type \ref T_mkList.
+ *        The position of the task depends on the value of the current priority. The task with the
+ *        highest priority is always at the beginning of the list.
  *
- * @param[in,out] p_mkList Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
- * @param[in,out] p_mkTask Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask.
+ * @param[in,out] p_mkList Address of a list of type \ref T_mkList.
+ * @param[in,out] p_mkTask Address of a task of type \ref T_mkTask.
  *
- * @return Sans objet.
+ * @return Not applicable.
  *
  */
 
@@ -111,14 +111,14 @@ void mk_list_addPriority ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 
 /**
  * @fn void mk_list_remove ( T_mkList* p_mkList, T_mkTask* p_mkTask, uint32_t p_mkOffset );
- * @brief Cette fonction supprime une tâche de type \ref T_mkTask dans une liste de type \ref T_mkList.
+ * @brief This function removes a task of type \ref T_mkTask from a list of type \ref T_mkList.
  *
- * @param[in,out] p_mkList   Ce paramètre contient l'adresse d'une liste de type \ref T_mkList.
- * @param[in,out] p_mkTask   Ce paramètre contient l'adresse d'une tâche de type \ref T_mkTask.
- * @param[in]     p_mkOffset Ce paramètre contient l'index de la liste où l'opération doit être effectuée.\n
- *                           Les constantes \ref K_MK_LIST_TASK et \ref K_MK_LIST_SYNC peuvent être
- *                           utilisées.
- * @return Sans objet.
+ * @param[in,out] p_mkList   Address of a list of type \ref T_mkList.
+ * @param[in,out] p_mkTask   Address of a task of type \ref T_mkTask.
+ * @param[in]     p_mkOffset Index of the list on which the operation must be performed.\n
+ *                           The constants \ref K_MK_LIST_TASK and \ref K_MK_LIST_SYNC can be
+ *                           used.
+ * @return Not applicable.
  *
  */
 

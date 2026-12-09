@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event.h
-* @brief Déclaration des fonctions publiques dédiées aux champs événements.
-* @date 24 juin 2018
+* @brief Declaration of the public functions dedicated to the event fields.
+* @date June 24, 2018
 *
 */
 
@@ -38,23 +38,27 @@
 #define MK_EVENT_H
 
 /**
- * @fn T_mkCode mk_event_create ( T_mkEvent* p_mkEvent, uint32_t p_mkFlag );
- * @brief Cette fonction alloue puis initialise un objet de synchronisation de type \ref T_mkEvent.
+ * @fn T_mkCode mk_event_create ( T_mkEvent** p_mkEvent, uint32_t p_mkType, uint32_t p_mkAreaType, uint32_t p_mkFlag );
+ * @brief This function creates an event field.
  *
- * @param[out] p_mkEvent    Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]  p_mkType     Ce paramètre contient le type de l'objet de synchronisation. Les constantes suivantes peuvent être utilisées :
- *                          \li \ref K_MK_ID_EVENT_SINGLE : l'objet de synchronisation est un champ d'événements de type SINGLE (un seul tâche peut être en attente de l'événement).
- *                          \li \ref K_MK_ID_EVENT_MULTI  : l'objet de synchronisation est un champ d'événements de type MULTI (un nombre illimité de tâches peuvent être en attentes de l'événement).
- * @param[in]  p_mkAreaType Ce paramètre contient le type de la zone mémoire \ref T_mkEvent. Les constantes suivantes peuvent être utilisées :
- *                          \li \ref K_MK_AREA_PROTECTED   : l'objet de synchronisation est protégé des appels système de type non privilégié.
- *                          \li \ref K_MK_AREA_UNPROTECTED : l'objet de synchronisation n'est pas protégé des appels système de type non privilégié.
- * @param[in]  p_mkFlag     Ce paramètre contient la valeur initiale du champ d'événements.
+ * @param[out] p_mkEvent    This parameter contains the address of a pointer of type \ref T_mkEvent*.
+ * @param[in]  p_mkType     This parameter contains the type of the event field. The following constants can be used:
+ *                          \li \ref K_MK_ID_EVENT_SINGLE : only one task can be waiting for the event field.
+ *                          \li \ref K_MK_ID_EVENT_MULTI  : an unlimited number of tasks can be waiting for the event field.
+ * @param[in]  p_mkAreaType This parameter contains the protection level of the event field. The following constants can be used:
+ *                          \li \ref K_MK_AREA_PROTECTED   : the event field is protected, it cannot be manipulated by non-privileged tasks.
+ *                          \li \ref K_MK_AREA_UNPROTECTED : the event field is not protected, it can be manipulated by privileged or non-privileged tasks.
+ * @param[in]  p_mkFlag     This parameter contains the initial value of the event field. Bits 30 and 31 are ignored.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK           : l'objet de synchronisation de type \ref T_mkEvent a été initialisé.
- *         \li \ref K_MK_ERROR_PARAM  : l'objet de synchronisation de type \ref T_mkEvent n'a pas été initialisé car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR    : l'objet de synchronisation de type \ref T_mkEvent n'a pas été initialisé car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT  : l'objet de synchronisation de type \ref T_mkEvent n'a pas été initialisé car une tâche de type non privilégié ne peut pas créer un champ d'événements protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK           : the event field has been created.
+ *         \li \ref K_MK_ERROR_PARAM  : the event field has not been created because at least one parameter is invalid.
+ *         \li \ref K_MK_ERROR_MALLOC : the event field has not been created because the maximum number of fields that can be allocated has been reached.
+ *         \li \ref K_MK_ERROR_ISR    : the event field has not been created because this function has been executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT  : the event field has not been created because a non-privileged task cannot create a protected field.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note The \ref K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS constant defines the maximum number of event fields that can be created.
  *
  */
 
@@ -62,36 +66,45 @@ T_mkCode mk_event_create ( T_mkEvent** p_mkEvent, uint32_t p_mkType, uint32_t p_
 
 /**
  * @fn T_mkCode mk_event_set ( T_mkEvent* p_mkEvent, uint32_t p_mkFlag );
- * @brief Cette fonction positionne un événement dans un champ de type \ref T_mkEvent. Les événements déjà positionnés ne sont pas écrasés.
- *        Chaque champ d'événements possède un maximum de 30 événements pouvant être positionnés (bits 0 à 29).
+ * @brief This function sets events in a field without modifying the events that are already set. The task(s) waiting for one or more events whose condition is satisfied are then woken up.
  *
- * @param[in,out] p_mkEvent Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkFlag  Ce paramètre contient les événements à positionner (masque).
+ * @param[in,out] p_mkEvent This parameter contains the address of a structure of type \ref T_mkEvent.
+ * @param[in]     p_mkFlag  This parameter contains the mask of the events to set (bits 0 to 29).
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le ou les événements ont été positionnés.
- *         \li \ref K_MK_ERROR_PARAM : le ou les événements n'ont pas été positionnés car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_RIGHT : le ou les événements n'ont pas été positionnés car une tâche de type non privilégié ne peut pas utiliser un champ d'événements protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the events have been set.
+ *         \li \ref K_MK_ERROR_PARAM : the events have not been set because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_RIGHT : the events have not been set because a non-privileged task cannot manipulate a protected field.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @note This function can be executed in an interrupt vector.
+ * @note If the p_mkFlag parameter is zero, the field is not modified and the function returns \ref K_MK_OK.
+ * @note The values of bits 30 and 31 of the p_mkFlag parameter are ignored.
+ *
+ * @warning This function enters a critical section if it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority is greater than or equal to
+ *          \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically lifted before exiting.
  *
  */
 
 T_mkCode mk_event_set ( T_mkEvent* p_mkEvent, uint32_t p_mkFlag );
 
 /**
- * @fn T_mkCode mk_event_clear ( T_mkEvent* p_mkEvent );
- * @brief Cette fonction réinitialise la valeur d'un champ d'événements.
+ * @fn T_mkCode mk_event_clear ( T_mkEvent* p_mkEvent, uint32_t p_mkFlag );
+ * @brief This function resets events of a field without waking up any task.
  *
- * @param[in,out] p_mkEvent Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkFlag  Ce paramètre contient les événements à réinitialiser (masque).
+ * @param[in,out] p_mkEvent This parameter contains the address of a structure of type \ref T_mkEvent.
+ * @param[in]     p_mkFlag  This parameter contains the mask of the events to reset (bits 0 to 29).
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le champ d'événements a correctement été réinitialisé.
- *         \li \ref K_MK_ERROR_PARAM : le champ d'événements n'a pas été réinitialisé car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_RIGHT : le champ d'événements n'a pas été réinitialisé car une tâche de type non privilégié ne peut pas utiliser un champ d'événements protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the events have been reset.
+ *         \li \ref K_MK_ERROR_PARAM : the events have not been reset because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_RIGHT : the events have not been reset because a non-privileged task cannot manipulate a protected field.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @note This function can be executed in an interrupt vector.
+ * @note If the p_mkFlag parameter is zero, the field is not modified and the function returns \ref K_MK_OK.
+ * @note The values of bits 30 and 31 of the p_mkFlag parameter are ignored.
+ *
+ * @warning This function enters a critical section if it is executed from an interrupt vector. It temporarily masks the interrupts whose numerical priority is greater than or equal to
+ *          \ref K_MK_SCHEDULER_MASK_PRIORITY. The mask is automatically lifted before exiting.
  *
  */
 
@@ -99,31 +112,33 @@ T_mkCode mk_event_clear ( T_mkEvent* p_mkEvent, uint32_t p_mkFlag );
 
 /**
  * @fn T_mkCode mk_event_wait ( T_mkEvent* p_mkEvent, uint32_t p_mkInFlag, uint32_t* p_mkOutFlag, uint32_t p_mkTick );
- * @brief Cette fonction attend le positionnement d'un ou plusieurs événements parmis les 30 disponibles.
+ * @brief This function waits for one or more events to be set. If the condition is not satisfied, the task can be blocked until the events are set.
  *
- * @param[in,out] p_mkEvent   Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
- * @param[in]     p_mkInFlag  Ce paramètre contient les événements en attente de positionnement. Il précise aussi le type d'opération à effectuer sur le champ d'événements durant la
- *                            comparaison.\n Les constantes suivantes peuvent être utilisées :
- *                            \li \ref K_MK_EVENT_OR        : une opération de types OR est effectuée entre la valeur du champ d'événements et la valeur du registre d'événements de la tâche.
- *                            \li \ref K_MK_EVENT_AND       : une opération de types AND est effectuée entre la valeur du champ d'événements et la valeur du registre d'événements de la tâche.
- *                            \li \ref K_MK_EVENT_CLEAR     : les événements attendus par la tâche sont réinitialisés suite à la comparaison.
- *                            \li \ref K_MK_EVENT_NO_CLEAR  : les événements attendus par la tâche ne sont pas réinitialisés suite à la comparaison.
+ * @param[in,out] p_mkEvent   This parameter contains the address of a structure of type \ref T_mkEvent.
+ * @param[in]     p_mkInFlag  This parameter contains the mask of the expected events (bits 0 to 29) combined with the control options. This mask must contain at least one event,
+ *                            the options alone are not sufficient. The following constants can be used:
+ *                            \li \ref K_MK_EVENT_OR        : the condition is satisfied when at least one expected event is set.
+ *                            \li \ref K_MK_EVENT_AND       : the condition is satisfied when all the expected events are set.
+ *                            \li \ref K_MK_EVENT_CLEAR     : the expected events are reset when the condition is satisfied.
+ *                            \li \ref K_MK_EVENT_NO_CLEAR  : the expected events are not reset when the condition is satisfied.
  *
- * @param[out]    p_mkOutFlag Ce paramètre contient les événements positionnés.
- * @param[in]     p_mkTick    Ce paramètre contient la valeur du timeout de blocage. Il peut prendre les valeurs suivantes:
- *                            \li 0x0              : la fonction retourne immédiatement.
- *                            \li 0x1 à 0xFFFFFFFE : la tâche est bloquée pendant la durée spécifiée tant que le ou les événements ne sont pas positionnés.
- *                            \li 0xFFFFFFFF       : la tâche est bloquée tant que le ou les événements ne sont pas positionnés (la constante \ref K_MK_TASK_WAIT_FOREVER peut être utilisée).
- *                            \note Si la valeur "p_mkTick" est nulle et qu'aucun événements n'est positionnés, la fonction retourne immédiatement.
+ * @param[out]    p_mkOutFlag This parameter contains the address of a variable storing the value of the event field at the moment the condition was satisfied (before any reset).
+ * @param[in]     p_mkTick    This parameter contains the maximum blocking duration of the task. It can take the following values:
+ *                            \li 0x0              : the function returns immediately if the condition is not satisfied (\ref K_MK_ERROR_TIMEOUT is returned).
+ *                            \li 0x1 to 0xFFFFFFFE : the task is blocked for the specified duration (in multiples of ticks) as long as the condition is not satisfied.
+ *                            \li 0xFFFFFFFF       : the task is blocked as long as the condition is not satisfied (the \ref K_MK_TASK_WAIT_FOREVER constant can be used).
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK                  : le ou les événements ont été positionnés.
- *         \li \ref K_MK_ERROR_TIMEOUT       : le ou les événements n'ont pas été positionnés dans le timeout imparti.
- *         \li \ref K_MK_ERROR_PARAM         : le positionnement des événements n'a pas été vérifié car au moins un paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR           : le positionnement des événements n'a pas été vérifié car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_NOT_AVAILABLE : le positionnement des événements n'a pas été vérifié car une tâche est déjà en attente du champ d'événements.
- *         \li \ref K_MK_ERROR_RIGHT         : le positionnement des événements n'a pas été vérifié car une tâche de type non privilégié ne peut pas utiliser 
- *                                             un champ d'événements protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK                  : the condition has been satisfied.
+ *         \li \ref K_MK_ERROR_TIMEOUT       : the condition has not been satisfied within the allotted time.
+ *         \li \ref K_MK_ERROR_PARAM         : the setting of the events has not been checked because at least one parameter is invalid or because no event is expected.
+ *         \li \ref K_MK_ERROR_ISR           : the setting of the events has not been checked because the function has been executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_NOT_AVAILABLE : the setting of the events has not been checked because a task is already waiting for the field (SINGLE type field only).
+ *         \li \ref K_MK_ERROR_RIGHT         : the setting of the events has not been checked because a non-privileged task cannot manipulate a protected field.
+ *         \li \ref K_MK_ERROR_UNEXPECTED    : the setting of the events has not been checked because the event field has been destroyed while the task was blocked.
+ *
+ * @note This function cannot be executed in an interrupt vector.
+ * @note When several tasks are blocked on the same field (MULTI type), they are examined in decreasing order of priority.
  *
  */
 
@@ -131,16 +146,18 @@ T_mkCode mk_event_wait ( T_mkEvent* p_mkEvent, uint32_t p_mkInFlag, uint32_t* p_
 
 /**
  * @fn T_mkCode mk_event_delete ( T_mkEvent* p_mkEvent );
- * @brief Cette fonction supprime un champ d'événements.
- * @param[in,out] p_mkEvent Ce paramètre contient l'adresse d'un objet de synchronisation de type \ref T_mkEvent.
+ * @brief This function destroys an event field.
+ * @param[in,out] p_mkEvent This parameter contains the address of a structure of type \ref T_mkEvent.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : le champ d'événements a été supprimé.
- *         \li \ref K_MK_ERROR_PARAM : le champ d'événements n'a pas été supprimé car le paramètre est invalide.
- *         \li \ref K_MK_ERROR_ISR   : le champ d'événements n'a pas été supprimé car la fonction a été exécutée depuis un vecteur d'interruption.
- *         \li \ref K_MK_ERROR_RIGHT : le champ d'événements n'a pas été supprimé car une tâche de type non privilégié ne peut pas utiliser un champ d'événements protégé.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the event field has been destroyed.
+ *         \li \ref K_MK_ERROR_PARAM : the event field has not been destroyed because the parameter is invalid.
+ *         \li \ref K_MK_ERROR_ISR   : the event field has not been destroyed because the function has been executed in an interrupt vector.
+ *         \li \ref K_MK_ERROR_RIGHT : the event field has not been destroyed because a non-privileged task cannot manipulate a protected field.
  *
- * @note Cette fonction peut être exécutée dans un vecteur d'interruption.
+ * @note This function cannot be executed in an interrupt vector.
+ *
+ * @warning When the event field is destroyed, the tasks blocked by the \ref mk_event_wait function are woken up. They then return the \ref K_MK_ERROR_UNEXPECTED error.
  *
  */
 

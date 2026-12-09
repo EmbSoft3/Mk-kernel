@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_constants.h
-* @brief Déclaration des constantes dédiées aux gestionnaires de rappel.
-* @date 13 août 2020
+* @brief Declaration of the constants dedicated to callback handlers.
+* @date August 13, 2020
 *
 */
 
@@ -39,24 +39,24 @@
 
 /**
  * @def K_MK_CALLBACK_STACK_SIZE
- * @brief Cette constante contient la taille de la stack de la tâche
- *        d'exécution des fonctions de rappel.
+ * @brief This constant contains the size of the stack of each 
+ *        callback manager.
  */
 
 #define K_MK_CALLBACK_STACK_SIZE 1024
 
 /**
  * @def K_MK_CALLBACK_PRIVILEGED_PRIORITY
- * @brief Cette constante contient la priorité du gestionnaire de
- *        rappel privilégié.
+ * @brief This constant contains the priority of the privileged
+ *        callback handler.
  */
 
 #define K_MK_CALLBACK_PRIVILEGED_PRIORITY 6
 
 /**
  * @def K_MK_CALLBACK_UNPRIVILEGED_PRIORITY
- * @brief Cette constante contient la priorité du gestionnaire de
- *        rappel non privilégié.
+ * @brief This constant contains the priority of the unprivileged
+ *        callback handler.
  */
 
 #define K_MK_CALLBACK_UNPRIVILEGED_PRIORITY 6
@@ -67,25 +67,25 @@
 
 /**
  * @def K_MK_CALLBACK_MESSAGES_NUMBER
- * @brief Cette constante contient le nombre de fonctions de rappel pouvant être
- *        en attente d'exécution dans la boite de messages.
- * @note Cette constante peut être modifiée par l'utilisateur.
+ * @brief This constant contains the number of callback functions that can be
+ *        pending execution in the message box.
+ * @note This constant can be modified by the user.
  */
 
 #define K_MK_CALLBACK_MESSAGES_NUMBER 8
 
 /**
- * @def K_MK_CALLBACK_MESSAGE_AREA_SIZE
- * @brief Cette constante contient la taille en mot 32 bits d'une fonction de rappel.
- *        Il comprend à minima les 4 octets d'adresse de la fonction et 4 octets par paramètre.
+ * @def K_MK_CALLBACK_MESSAGE_SIZE
+ * @brief This constant contains the size in 32-bit words of a callback function.
+ *        It includes at least the 4 bytes of the function address and 4 bytes per parameter.
  */
 
 #define K_MK_CALLBACK_MESSAGE_SIZE 7
 
 /**
  * @def K_MK_CALLBACK_MESSAGE_AREA_SIZE
- * @brief Cette constante contient la taille de la zone mémoire attribuée au boites
- *        de messages gérant l'exécution des fonctions de rappel.
+ * @brief This constant contains the size of the buffers dedicated to the
+ *        message boxes of each callback manager.
  */
 
 #define K_MK_CALLBACK_MESSAGE_AREA_SIZE ( K_MK_CALLBACK_MESSAGE_SIZE * K_MK_CALLBACK_MESSAGES_NUMBER )
@@ -95,4 +95,3 @@
  */
 
 #endif
-

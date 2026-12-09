@@ -114,7 +114,7 @@ void mk_scheduler_disableSysTick ( void );
  * @fn void mk_scheduler_pend ( uint32_t p_mkStatus );
  * @brief This function triggers a context switch.
  * @param[in] p_mkStatus Flag used to determine whether the system call was made
- *                       from an interrupt vector or not.
+ *                       from an interrupt vector (1) or not (0).
  *
  * @return Not applicable.
  *

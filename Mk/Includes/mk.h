@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk.h
-* @brief Ce fichier contient les directives 'include' de l'API.
-* @date 11 févr. 2024
+* @brief This file contains the 'include' directives of the API.
+* @date February 11, 2024
 *
 */
 

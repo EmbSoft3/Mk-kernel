@@ -66,9 +66,9 @@ T_mkCode mk_pool_init ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool, uint32_t p_m
  *
  * @param[in,out] p_mkTask    Address of the task that wants to allocate a fixed-size block.
  * @param[in,out] p_mkPool    Address of a structure of type \ref T_mkPool.
- * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
  * @param[in,out] p_mkResult  Address of the allocated fixed-size block.
- * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK    : the memory block has been allocated.
@@ -82,11 +82,11 @@ uint32_t mk_pool_take ( T_mkTask* p_mkTask, T_mkPool* p_mkPool, T_mkAddr p_mkUnu
  * @fn uint32_t mk_pool_release ( T_mkTask* p_mkUnused1, T_mkPool* p_mkPool, T_mkAddr p_mkUnused2, T_mkAddr p_mkAddr, uint32_t p_mkUnused3 );
  * @brief This function deallocates a fixed-size block.
  *
- * @param[in]     p_mkUnused1 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused1 This parameter is not used but exists for the uniformity of the synchronization objects.
  * @param[in,out] p_mkPool    Address of a structure of type \ref T_mkPool.
- * @param[in]     p_mkUnused2 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused2 This parameter is not used but exists for the uniformity of the synchronization objects.
  * @param[in,out] p_mkAddr    Address of the fixed-size block to deallocate.
- * @param[in]     p_mkUnused3 This parameter is not used but exists to preserve the uniformity of the synchronization objects.
+ * @param[in]     p_mkUnused3 This parameter is not used but exists for the uniformity of the synchronization objects.
  *
  * @return This function returns one of the following codes:
  *         \li \ref K_MK_SYNC_OK    : the memory block has been deallocated.

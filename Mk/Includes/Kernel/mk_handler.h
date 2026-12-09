@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler.h
-* @brief Déclaration des fonctions publiques dédiées aux gestionnaires d'erreurs critiques.
-* @date 16 nov. 2026
+* @brief Declaration of the public functions dedicated to the critical error handlers.
+* @date November 16, 2026
 *
 */
 
@@ -39,14 +39,17 @@
 
 /**
  * @fn T_mkCode mk_handler_set ( T_mkKernelCallback* p_kernelCallback );
- * @brief Cette fonction configure le gestionnaire de rappel du noyau. Elle copie la structure \ref T_mkKernelCallback fournie par l'utilisateur
- *        dans la structure de données \ref g_mkKernelCallback.
+ * @brief This function references the application callback functions in the kernel. It copies the \ref T_mkKernelCallback structure provided by the application
+ *        into the \ref g_mkKernelCallback structure.
  *
- * @param[in] p_kernelCallback Ce paramètre contient l'adresse d'une structure de type \ref T_mkKernelCallback.
+ * @param[in] p_kernelCallback This parameter contains the address of a structure of type \ref T_mkKernelCallback.
  *
- * @return Cette fonction retourne un des codes suivants:
- *         \li \ref K_MK_OK          : les gestionnaires de rappels ont été configurés.
- *         \li \ref K_MK_ERROR_PARAM : les gestionnaires de rappels n'ont pas été configurés car le paramètre est invalide.
+ * @return This function returns one of the following codes:
+ *         \li \ref K_MK_OK          : the application callback functions have been referenced.
+ *         \li \ref K_MK_ERROR_PARAM : the application callback functions have not been referenced because the parameter is invalid.
+ *
+ * @note This function must be executed by a privileged task or by the main program.
+ * @note This function copies the entire structure. The callback functions referenced during a previous call are therefore overwritten.
  *
  */
 
@@ -57,4 +60,3 @@ T_mkCode mk_handler_set ( T_mkKernelCallback* p_kernelCallback );
  */
 
 #endif
-

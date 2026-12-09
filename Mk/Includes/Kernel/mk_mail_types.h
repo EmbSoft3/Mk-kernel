@@ -72,7 +72,7 @@ struct T_mkMailSynchro
 {
    uint32_t type;                      /*!< This member contains the type of the synchronization object (\ref K_MK_ID_MAIL). */
    T_mkMailItem* item;                 /*!< This member contains the address of the last item written (poster) or the address of the next item to read (pender). */
-   uint32_t  reserved;                 /*!< This member is not used. It is present to preserve the uniformity of the synchronization objects. */
+   uint32_t  reserved;                 /*!< This member is not used. It is present for the uniformity of the synchronization objects. */
    T_mkList  pendingList;              /*!< This member contains the address of the tasks blocked waiting for a message from the mailbox. */
 };
 
