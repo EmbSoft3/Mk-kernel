@@ -94,7 +94,7 @@ static T_mkCode mk_call_deleteObject ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, ui
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkHandle + 1 ) ) != K_MK_INVALID_HANDLE )
       {
          /* Analyse des droits de la tâche qui a exécutée l'appel système */
-         l_type = mk_call_isProtectedArea ( l_type, p_mkStatus );
+         l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
          /* Si l'appel système peut être exécutée */
          if ( l_type == K_MK_AREA_UNPROTECTED )
@@ -177,7 +177,7 @@ static T_mkCode mk_call_deleteMail ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint
          l_type = mk_call_type ( ( T_mkAddr ) p_mkMail );
          
          /* Analyse des droits de la tâche qui a exécutée l'appel système */
-         l_type = mk_call_isProtectedArea ( l_type, p_mkStatus );
+         l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
          /* Si l'appel système peut être exécutée */
          if ( l_type == K_MK_AREA_UNPROTECTED )
@@ -278,7 +278,7 @@ static T_mkCode mk_call_deleteCallbackHandler ( T_mkPool* p_mkPool, T_mkAddr p_m
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkHandler + 1 ) ) != K_MK_INVALID_HANDLE )
       {
          /* Analyse des droits de la tâche qui a exécutée l'appel système */
-         l_type = mk_call_isProtectedArea ( l_type, p_mkStatus );
+         l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
          /* Si l'appel système peut être exécutée */
          if ( l_type == K_MK_AREA_UNPROTECTED )
@@ -387,7 +387,7 @@ static T_mkCode mk_call_deleteCallbackFunction ( T_mkPool* p_mkPool, T_mkAddr p_
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkFunction + 1 ) ) != K_MK_INVALID_HANDLE )
       {
          /* Analyse des droits de la tâche qui a exécutée l'appel système */
-         l_type = mk_call_isProtectedArea ( l_type, p_mkStatus );
+         l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
          /* Si l'appel système peut être exécutée */
          if ( l_type == K_MK_AREA_UNPROTECTED )
@@ -474,7 +474,7 @@ static T_mkCode mk_call_deleteMutex ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uin
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkMutex + 1 ) ) != K_MK_INVALID_HANDLE )
       {
          /* Analyse des droits de la tâche qui a exécutée l'appel système */
-         l_type = mk_call_isProtectedArea ( l_type, p_mkStatus );
+         l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
          /* Si l'appel système peut être exécutée */
          if ( l_type == K_MK_AREA_UNPROTECTED )

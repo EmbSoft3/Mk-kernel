@@ -28,8 +28,8 @@
 * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
-* @file mk_call_isProtectedArea.c
-* @brief Définition de la fonction mk_call_isProtectedArea.
+* @file mk_call_isProtectedObject.c
+* @brief Définition de la fonction mk_call_isProtectedObject.
 * @date 5 août 2020
 *
 */
@@ -42,7 +42,7 @@
  * @endinternal
  */
 
-uint32_t mk_call_isProtectedArea ( uint32_t p_mkType, uint32_t p_mkStatus )
+uint32_t mk_call_isProtectedObject ( uint32_t p_mkType, uint32_t p_mkStatus )
 {
    /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_AREA_UNPROTECTED;

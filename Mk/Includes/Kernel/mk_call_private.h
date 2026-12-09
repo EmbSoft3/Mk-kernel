@@ -472,7 +472,7 @@ void mk_call_disinherit ( T_mkList* p_mkList, T_mkTask* p_mkTask );
 uint32_t mk_call_type ( T_mkAddr p_mkObject );
 
 /**
- * @fn T_mkCode mk_call_isProtectedArea ( uint32_t p_mkType, uint32_t p_mkStatus );
+ * @fn T_mkCode mk_call_isProtectedObject ( uint32_t p_mkType, uint32_t p_mkStatus );
  * @brief This function checks that the task that made the system call has a sufficient rights level
  *        to manipulate a protected object.
  *
@@ -489,7 +489,7 @@ uint32_t mk_call_type ( T_mkAddr p_mkObject );
  *
  */
 
-uint32_t mk_call_isProtectedArea ( uint32_t p_mkType, uint32_t p_mkStatus );
+uint32_t mk_call_isProtectedObject ( uint32_t p_mkType, uint32_t p_mkStatus );
 
 /**
  * @fn uint32_t mk_call_isProtectedTask ( T_mkTask* p_mkTask, uint32_t p_mkStatus );

@@ -93,7 +93,7 @@ static T_mkCode mk_call_executeSynchronise ( T_mkSVCObject* p_mkObject, uint32_t
    l_type = mk_call_type ( p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ] );
 
    /* Analyse des droits de la tâche qui a exécutée l'appel système */
-   l_localResult = mk_call_isProtectedArea ( l_type, p_mkStatus );
+   l_localResult = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
    /* Si l'appel système peut être exécutée */
    if ( l_localResult == K_MK_AREA_UNPROTECTED )
