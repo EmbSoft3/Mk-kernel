@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_priority.c
-* @brief Déclaration de la tâche mk_task_priority.
-* @date 6 juil. 2018
+* @brief Definition of the mk_task_priority function.
+* @date July 6, 2018
 *
 */
 
@@ -44,28 +44,20 @@
 
 static T_mkSVCObject* mk_task_call ( T_mkTask* p_mkTask, uint32_t p_mkPriority )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_PRIORITY_FUNCTION;
-
-   /* Ecriture de l'adresse de la tâche dont la priorité doit être modifiée */
+   /* Write the address of the task whose priority must be modified */
    l_svc.data [ K_MK_OFFSET_TASK_HANDLE ] = ( T_mkAddr ) ( p_mkTask );
-
-   /* Ecriture de la nouvelle priorité */
+   /* Write the new priority */
    l_svc.data [ K_MK_OFFSET_PRIORITY ] = ( T_mkAddr ) ( p_mkPriority );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -77,78 +69,61 @@ static T_mkSVCObject* mk_task_call ( T_mkTask* p_mkTask, uint32_t p_mkPriority )
 
 T_mkCode mk_task_priority ( T_mkTask* p_mkTask, uint32_t p_mkPriority )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t l_mask, l_isr, l_right;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Si le paramètre est nul */
+   /* If the parameter is null */
    if ( p_mkTask == K_MK_NULL )
    {
-      /* La tâche dont la priorité doit être modifiée est la tâche courante */
+      /* The task whose priority must be modified is the current task */
       p_mkTask = g_mkScheduler.currentTask;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si les paramètres d'entrées sont valides */
+   /* If the input parameters are valid */
    if ( ( p_mkPriority > 0 ) && ( p_mkPriority <= K_MK_SCHEDULER_PRIORITY_NUMBER ) )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( );
 
-      /* Récupération des droits d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+      /* If the task has sufficient rights to perform the system call */
       if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
          ( ( p_mkTask->attribute.type & K_MK_TYPE_PRIVILEGED ) == K_MK_TYPE_DEFAULT ) ) )
       {
-         /* Entrée en section critique */
-         /* La valeur du masque doit être récupérée car cette fonction peut être */
-         /* exécutée dans un vecteur d'interruption. */
-         /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+         /* Enter the critical section */
+         /* The mask value must be retrieved because this function can be */
+         /* executed in an interrupt vector. */
+         /* This function has no effect when executed in Thread mode. */
          l_mask = _mk_scheduler_maskFromIsr ( K_MK_SCHEDULER_MASK_PRIORITY );
 
-         /* Déclenchement d'une requête SVC */
+         /* Trigger an SVC request */
          l_svcPnt = mk_task_call ( p_mkTask, p_mkPriority );
 
-         /* Sortie de la section critique */
-         /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+         /* Exit the critical section */
+         /* This function has no effect when executed in Thread mode. */
          _mk_scheduler_unmaskFromIsr ( l_mask );
 
-         /* Actualisation de la variable de retour */
          l_result = l_svcPnt->result;
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour*/
    return ( l_result );
 }
-
-
-
-
-

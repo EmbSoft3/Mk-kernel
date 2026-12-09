@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_data.c
-* @brief Déclaration de l'ordonnanceur.
-* @date 5 mars 2018
+* @brief Declaration of the scheduler.
+* @date March 5, 2018
 *
 */
 
@@ -38,10 +38,8 @@
 
 /**
  * @fn T_mkScheduler g_mkScheduler;
- * @brief Déclaration de l'ordonnanceur.
+ * @brief Declaration of the scheduler.
  *
  */
 
 K_MK_PRIVILEGED_RO_MEMORY T_mkScheduler g_mkScheduler;
-
-

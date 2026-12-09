@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_yield.c
-* @brief Définition de la fonction mk_task_yield.
-* @date 19 juin 2018
+* @brief Definition of the mk_task_yield function.
+* @date June 19, 2018
 *
 */
 
@@ -44,22 +44,16 @@
 
 static T_mkSVCObject* mk_task_call ( void )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_YIELD_FUNCTION;
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -71,33 +65,24 @@ static T_mkSVCObject* mk_task_call ( void )
 
 T_mkCode mk_task_yield ( void )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Déclaration d'une variable stockant le statut d'interruption  */
+   /* Retrieve the interrupt status */
    uint32_t l_isr = mk_scheduler_isr ( );
 
-   /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+   /* If this function is not executed from an interrupt vector */
    if ( l_isr == K_MK_ISR_NO )
    {
-      /* Déclenchement d'une requête SVC */
+      /* Trigger an SVC request */
       l_svcPnt = mk_task_call ( );
-
-      /* Actualisation de la variable de retour */
       l_result = l_svcPnt->result;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_ISR;
    }
 
-   /* Retour */
    return ( l_result );
 }
-

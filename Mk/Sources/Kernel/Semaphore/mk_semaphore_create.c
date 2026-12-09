@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_create.c
-* @brief Définition de la fonction mk_semaphore_create.
-* @date 6 mai 2018
+* @brief Definition of the mk_semaphore_create function.
+* @date May 6, 2018
 *
 */
 
@@ -44,31 +44,22 @@
 
 static T_mkSVCObject* mk_semaphore_call ( uint32_t p_mkAreaType, uint32_t p_mkTokenNumber, uint32_t p_mkInitialTokenNumber )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_CREATE_SEMAPHORE_FUNCTION;
-
-   /* Ecriture du nombre de jetons non disponibles dans le sémaphore (à l'initialisation) */
+   /* Write the number of unavailable tokens in the semaphore (at initialization) */
    l_svc.data [ K_MK_OFFSET_INITIAL_TOKEN_NUMBER ] = ( T_mkAddr ) ( p_mkInitialTokenNumber );
-
-   /* Ecriture du nombre total de jetons dans le sémaphore */
+   /* Write the total number of tokens in the semaphore */
    l_svc.data [ K_MK_OFFSET_TOKEN_NUMBER ] = ( T_mkAddr ) ( p_mkTokenNumber );
-
-   /* Ecriture du niveau de protection du sémaphore */
+   /* Write the protection level of the semaphore */
    l_svc.data [ K_MK_OFFSET_AREA_TYPE ] = ( T_mkAddr ) ( p_mkAreaType );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -80,74 +71,58 @@ static T_mkSVCObject* mk_semaphore_call ( uint32_t p_mkAreaType, uint32_t p_mkTo
 
 T_mkCode mk_semaphore_create ( T_mkSemaphore** p_mkSemaphore, uint32_t p_mkAreaType, uint32_t p_mkTokenNumber, uint32_t p_mkInitialTokenNumber )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
-
-   /* Déclaration des variables de travail */
    uint32_t l_isr = 0, l_right = 0;
 
-   /* Récupération du statut d'interruption */
+   /* Retrieve the interrupt status */
    l_isr = mk_scheduler_isr ( );
 
-   /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+   /* If this function is not executed from an interrupt vector */
    if ( l_isr == K_MK_ISR_NO )
    {
-      /* Si le paramètre est valide */
+      /* If the parameter is valid */
       if ( p_mkSemaphore != K_MK_NULL )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
-         
-         /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
-         if ( ( l_right == K_MK_MODE_HANDLER ) || 
+
+         /* If the task has sufficient rights to perform the system call */
+         if ( ( l_right == K_MK_MODE_HANDLER ) ||
             ( ( l_right == K_MK_MODE_THREAD ) && ( ( p_mkAreaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Déclenchement d'une requête SVC */
+            /* Trigger an SVC request */
             l_svcPnt = mk_semaphore_call ( p_mkAreaType, p_mkTokenNumber, p_mkInitialTokenNumber );
 
-            /* Si le sémaphore a été alloué */
+            /* If the semaphore has been allocated */
             if ( ( l_svcPnt->result == K_MK_OK ) && ( l_svcPnt->handle != K_MK_NULL ) )
             {
-               /* Récupération de l'adresse du sémaphore */
+               /* Retrieve the semaphore address */
                *p_mkSemaphore = l_svcPnt->handle;
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = l_svcPnt->result;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_ISR;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

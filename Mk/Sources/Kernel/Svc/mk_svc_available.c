@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -30,7 +30,7 @@
 *
 * @file mk_svc_available.c
 * @brief 
-* @date 10 mai 2018
+* @date May 10, 2018
 *
 */
 
@@ -44,37 +44,28 @@
 
 uint32_t mk_svc_available ( T_mkSVCObject** p_mkSVCObject )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result;
 
-   /* Initialisation du pointeur SVC */
+   /* Initialize the SVC pointer */
    *p_mkSVCObject = &g_mkSVCObject;
 
-   /* Si l'appel système n'a pas été réalisé depuis un vecture d'interruption */
+   /* If the system call was not made from an interrupt vector */
    if ( g_mkScheduler.statusRegister.isr == K_MK_ISR_NO )
    {
-      /* L'objet SVC est stocké la structure de la tâche courante */
+      /* The SVC object is stored in the structure of the current task */
       *p_mkSVCObject = g_mkScheduler.currentTask->svc;
-
-      /* Actualisation du pointeur de la tâche courante */
       (*p_mkSVCObject)->data [ K_MK_OFFSET_TASK_CURRENT ] = ( T_mkAddr ) g_mkScheduler.currentTask;
    }
 
-   /* Sinon */
    else
    {
-      /* Depuis une interruption, le pointeur de tâche doit être nul */
-      /* Actualisation du pointeur de la tâche courante */
+      /* From an interrupt, the task pointer must be null */
       (*p_mkSVCObject)->data [ K_MK_OFFSET_TASK_CURRENT ] = K_MK_NULL;
    }
 
-   /* Actualisation de la variable de retour */
    l_result = (*p_mkSVCObject)->status;
-
-   /* Réinitialisation du status du gestionnaire */
+   /* Reset the handler status */
    (*p_mkSVCObject)->status = K_MK_SVC_EMPTY;
 
-   /* Retour */
    return ( l_result );
-
 }

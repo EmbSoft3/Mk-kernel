@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file _mk_scheduler_mask.asm
-* @brief Définition de la fonction _mk_scheduler_mask.
-* @date 10 mars 2018
+* @brief Definition of the _mk_scheduler_mask function.
+* @date March 10, 2018
 *
 */
 
@@ -50,40 +50,34 @@
 .global _mk_scheduler_mask
 _mk_scheduler_mask:
 
-   /* Récupération du masque d'interruption contenu dans le registre BASEPRI */
+   /* Retrieve the interrupt mask contained in the BASEPRI register */
    MOV R1, R0
    MRS R0, BASEPRI
    LSR R0, R0, #4
 
-   /* Ne rien faire si le nouveau masque d'interruption est */
-   /* inférieur au masque d'interruption contenu dans le registre BASEPRI */
+   /* Do nothing if the new interrupt mask is lower than */
+   /* the interrupt mask contained in the BASEPRI register */
    SUBS R2, R1, R0
    BCC 1f
    LSL R1, R1, #4
 
-   /* BUG Matériel - AT611 */
+   /* Hardware erratum - AT611 */
 
-   /* Si une interruption dont la priorité est suffisante pour causer */
-   /* une préemption se produit durant l'exécution de l'instruction MSR BASEPRI, */
-   /* alors elle sera déclenchée même si la nouvelle valeur écrite dans le registre BASEPRI est */
-   /* suffisante pour la masquer. */
+   /* If an interrupt with a priority high enough to cause preemption */
+   /* occurs during execution of the MSR BASEPRI instruction, it may */
+   /* still trigger on the immediately following instruction even if */
+   /* the new BASEPRI value masks it. */
 
-   /* La fenêtre de ce bug est valable uniquement sur l'instruction suivant l'exécution */
-   /* de MSR BASEPRI. */
+   /* Place a NOP immediately after MSR BASEPRI so that this one-instruction */
+   /* window falls on a harmless instruction before returning. Once the NOP */
+   /* completes, all interrupts with a priority lower than or equal to the */
+   /* requested mask are effectively masked. */
 
-   /* Ce défaut est corrigé en mémorisant la valeur du registre BASEPRI avant de le modifier. */
-   /* Si une préemption se produit, la valeur initiale du registre sera enregistrée par le vecteur */
-   /* d'interruption effectuant l'appel système puis restituée à la fin de celui-ci. */
-   /* Lorsque l'instruction NOP est atteinte, les vecteurs d'interruption dont la priorité est */
-   /* supérieure ou égale à K_MK_SCHEDULER_MASK_PRIORITY sont masqués. */
-
-   /* Plus de détail son disponible dans le document */
-   /* Cortex-M7 Software Developers Errata Notice - Produit r0p1 - Ticket 837070 */
-
-   /* Ecriture du registre BASEPRI */
+   /* Refer to Cortex-M7 Software Developers Errata Notice - Product r0p1 - Ticket 837070 */
+   
+   /* Write the BASEPRI register */
    MSR BASEPRI, R1
    NOP
 
    1:
-   /* Retour */
    BX LR

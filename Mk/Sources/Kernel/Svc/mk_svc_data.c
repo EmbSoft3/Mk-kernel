@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_svc_data.c
-* @brief Déclaration des données dédiées au module SVC.
-* @date 10 mai 2018
+* @brief Declaration of the data dedicated to the SVC module.
+* @date May 10, 2018
 *
 */
 
@@ -38,7 +38,7 @@
 
 /**
  * @fn T_mkSVCObject g_mkSVCObject;
- * @brief Déclaration du gestionnaire SVC dédié aux vecteurs d'interruption.
+ * @brief Declaration of the SVC handler dedicated to the interrupt vectors.
  *
  */
 
@@ -46,7 +46,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkSVCObject g_mkSVCObject;
 
 /**
  * @fn T_mkSVCObject g_mkSVCMainObject;
- * @brief Déclaration du gestionnaire SVC dédié à la tâche principale.
+ * @brief Declaration of the SVC handler dedicated to the main task.
  *
  */
 
@@ -54,7 +54,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkSVCObject g_mkSVCMainObject;
 
 /**
  * @fn T_mkSVCObject g_mkSVCIdleObject;
- * @brief Déclaration du gestionnaire SVC dédié à la tâche de repos.
+ * @brief Declaration of the SVC handler dedicated to the idle task.
  *
  */
 

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_tick.asm
-* @brief Définition de la fonction mk_scheduler_tick.
-* @date 4 mars 2018
+* @brief Definition of the mk_scheduler_tick function.
+* @date March 4, 2018
 *
 */
 
@@ -47,7 +47,7 @@
 
 /**
  * @fn T_mkScheduler g_mkScheduler;
- * @brief Déclaration de l'ordonnanceur.
+ * @brief Declaration of the scheduler.
  */
 
 .global g_mkScheduler
@@ -66,25 +66,20 @@
 .global _mk_scheduler_tick
 _mk_scheduler_tick:
 
-    /* Chargement de l'adresse de l'ordonnanceur */
+    /* Load the address of the scheduler */
     LDR R0, =g_mkScheduler
 
-    /* Incrémentation du compteur de tick */
+    /* Increment the tick counter */
     LDR R1, [ R0, #K_MK_SCHEDULER_OFFSET_TICK_REGISTER ]
     ADD R1, R1, #0x01
     STR R1, [ R0, #K_MK_SCHEDULER_OFFSET_TICK_REGISTER ]
 
-    /* Chargement de l'adresse du registre ICSR */
+    /* Load the address of the ICSR register */
     LDR R0, =0xE000ED04
 
-    /* Déclenchement de l'interruption PENDSV */
+    /* Trigger the PENDSV interrupt */
     LDR R1, [ R0 ]
     ORR R1, R1, 0x10000000
     STR R1, [ R0 ]
 
-    /* Retour */
     BX LR
-
-
-
-

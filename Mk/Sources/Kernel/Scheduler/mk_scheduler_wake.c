@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_wake.c
-* @brief Définition de la fonction mk_scheduler_wake.
-* @date 30 juin 2018
+* @brief Definition of the mk_scheduler_wake function.
+* @date June 30, 2018
 *
 */
 
@@ -44,29 +44,27 @@
 
 static void mk_wake_clearSynchronisation ( T_mkTask* p_mkTask, T_mkAddr* p_mkType )
 {
-   /* Déclaration d'une variable stockant le type de l'objet de synchronisation */
+   /* This function run when a task does not acquire the synchronization object */
+   /* before the timeout expires. */
+
+   /* Retrieve the synchronization object type */
    uint32_t l_type = mk_call_type ( p_mkType ) & ( uint32_t ) ( ~K_MK_AREA_PROTECTED );
 
-   /* Cette fonction est exécutée quand une tâche n'a pas obtenue l'objet de synchronisation */
-   /* avant l'échéance du timeout. */
-
-   /* Si l'objet de synchronisation est un mutex */
+   /* Check if the synchronization object is a mutex */
    if ( l_type == K_MK_ID_MUTEX )
    {
-      /* Le mutex a été précedemment libéré, remise à zéro des attributs de la tâche courante */
+      /* Clear the mutex object reference on the task */
       p_mkTask->synchro.mutex = K_MK_NULL;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* L'objet de synchronisation n'est plus possédé par la tâche courante */
+   /* Clear the synchronization object reference on the task */
    p_mkTask->synchro.object = K_MK_NULL;
 
-   /* Retour */
    return;
 }
 
@@ -78,80 +76,66 @@ static void mk_wake_clearSynchronisation ( T_mkTask* p_mkTask, T_mkAddr* p_mkTyp
 
 void mk_scheduler_wake ( void )
 {
-   /* Cette fonction est exécutée par le gestionnaire d'interruption PendSV. Elle peut être interrompue par un appel système exécuté */
-   /* depuis un vecteur d'interruption. Il est nécessaire de masquer les interruptions pour empécher une préemption dans la section */
-   /* critique */
+   /* This function run from the PendSV interrupt handler. It may be preempted by a system call executed */
+   /* from an interrupt vector. Mask interrupts to prevent preemption inside the */
+   /* critical section */
 
-   /* Déclaration d'un pointeur de liste */
    T_mkList* l_blockedList = K_MK_NULL;
-
-   /* Déclaration de deux pointeurs de tâches */
    T_mkTask* l_currentTask;
 
-   /* Entrée en section critique */
-   /* Il est nécessaire de mémoriser le résultat car cette fonction peut préempter un appel système réalisé par une tâche */
-   /* Plus d'information dans le code de la fonction _mk_scheduler_mask. */
+   /* Enter the critical section */
    uint32_t l_mask = _mk_scheduler_mask ( K_MK_SCHEDULER_SVC_PRIORITY );
 
-   /* Récupération de la première tâche dans la liste des tâches temporisées */
+   /* Retrieve the first task in the delayed task list */
    l_currentTask = g_mkScheduler.delayList.current;
 
-   /* Tant que des tâches doivent être retirées de la liste des tâches temporisées */
+   /* Remove expired tasks from the delayed task list */
    while ( ( l_currentTask != K_MK_NULL ) && ( l_currentTask->tick.timeout == g_mkScheduler.tickRegister ) )
    {
-      /* Suppression de la tâche courante de la liste des tâches temporisées */
+      /* Remove the current task from the delayed task list */
       mk_list_remove ( &g_mkScheduler.delayList, l_currentTask, K_MK_LIST_TASK );
 
-      /* Si la tâche possède l'attibut bloqué */
+      /* Check if the task has the blocked attribute */
       if ( ( l_currentTask->attribute.state & K_MK_STATE_BLOCKED ) == K_MK_STATE_BLOCKED )
       {
-         /* Récupération de l'adresse de la liste bloquée */
+         /* Retrieve the address of the blocked list */
          l_blockedList = ( T_mkList* ) ( ( T_mkAddr* ) l_currentTask->synchro.object + 3 );
-
-         /* Suppression de la tâche courante de la liste des tâches bloquée */
+         /* Remove the current task from the blocked task list */
          mk_list_remove ( l_blockedList, l_currentTask, K_MK_LIST_SYNC );
-
-         /* Lançement du processus de déshéritage */
-         /* Le pointeur "object" de la tâche pointe sur l'objet de synchronisation ayant mené au blocage. */
+         /* Start the priority disinheritance process */
+         /* The task "object" pointer references the synchronization object that caused the block. */
          mk_call_disinherit ( l_blockedList, l_currentTask );
-
-         /* Réinitialisation de l'objet de synchronisation */
+         /* Reset the synchronization object */
          mk_wake_clearSynchronisation ( l_currentTask, l_currentTask->synchro.object );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Ajout de la tâche courante dans la liste des tâches prêtes à être exécutées */
+      /* Add the current task to the ready task list */
       mk_list_add ( &g_mkScheduler.readyList [ l_currentTask->attribute.currentPriority ], l_currentTask );
 
-      /* Réinitialisation des attributs temporel */
+      /* Reset the timing attributes */
       l_currentTask->tick.count = 0;
       l_currentTask->tick.timeout = 0;
 
-      /* Actualisation de l'état de la tâche */
-      /* Note : */
-      /* L'état K_MK_STATE_SUSPENDED peut être provoqué suite à l'envoi d'un message dans une boite */
-      /* Lorsque le timeout arrive à échéance, l'envoi a échoué. */
-      /* La tâche ne doit donc pas prendre l'état suspendue */
+      /* Update the task state */
+      /* K_MK_STATE_SUSPENDED can occur when sending a message to a mailbox. */
+      /* When the timeout expires, the send failed. */
+      /* Do not set the task state to suspended */
       l_currentTask->attribute.state = K_MK_STATE_READY;
 
-      /* Actualisation du niveau de priorité */
+      /* Update the priority level */
       mk_call_increasePriority ( l_currentTask->attribute.currentPriority );
 
-      /* Passage à la prochaine tâche */
+      /* Move to the next task */
       l_currentTask = g_mkScheduler.delayList.current;
    }
 
-   /* Sortie de la section critique */
+   /* Exit the critical section */
    _mk_scheduler_unmask ( l_mask );
 
-   /* Retour */
    return;
 }
-
-
-

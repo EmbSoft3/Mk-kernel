@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_create.c
-* @brief Définition de la fonction mk_task_create.
-* @date 4 mars 2018
+* @brief Definition of the mk_task_create function.
+* @date March 4, 2018
 *
 */
 
@@ -44,13 +44,9 @@
 
 static uint32_t mk_task_checkRight ( uint32_t p_mkType )
 {
-   /* Déclaration de la variable de retour et récupération des droits d'exécution */
+   /* Determination of the rights level assigned to the task to allocate */
    uint32_t l_result = _mk_scheduler_privileged ( );
-
-   /* Détermination du niveau de droits attribué à la tâche à allouer */
    l_result &= ( p_mkType & K_MK_TYPE_PRIVILEGED );
-
-   /* Retour */
    return ( ! l_result );
 }
 
@@ -60,25 +56,20 @@ static uint32_t mk_task_checkRight ( uint32_t p_mkType )
  * @endinternal
  */
 
-static uint32_t mk_task_checkType ( uint32_t p_mkType )
+static T_mkCode mk_task_checkType ( uint32_t p_mkType )
 {
-   /* Déclaration de la variable de retour */
-   uint32_t l_result = K_MK_OK;
-
-   /* Si le noyau fonctionne en mode non flottant est que l'utilisateur tente de créer une tâche flottante */
+   T_mkCode l_result = K_MK_OK;
+   /* If the kernel is running in non-floating mode and the user attempts to create a floating task */
    if ( ( g_mkScheduler.statusRegister.type == K_MK_MODE_DEFAULT ) && ( ( p_mkType & K_MK_TYPE_FLOATING ) == K_MK_TYPE_FLOATING ) )
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -90,53 +81,45 @@ static uint32_t mk_task_checkType ( uint32_t p_mkType )
 
 static T_mkCode mk_task_checkStackSize ( T_mkStack* p_mkStack, T_mkPool* p_mkPool, uint32_t p_mkType )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_ERROR_MALLOC;
-
-   /* Déclaration d'une variable stockant la taille minimale de la stack */
+   /* Declaration of a variable storing the minimum size of the stack */
    uint32_t l_stackSize = mk_stack_getMinSize ( p_mkType );
 
-   /* Si la pile est statique */
+   /* If the stack is static */
    if ( p_mkStack != K_MK_NULL )
    {
-      /* Si la taille de stack est suffisante pour enregistrer un contexte */
+      /* If the stack size is sufficient to save a context */
       if ( p_mkStack->size >= l_stackSize )
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_OK;
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon si la pile est allouée de manière dynamique */
+   /* Else if the stack is dynamically allocated */
    else if ( p_mkPool != K_MK_NULL )
    {
-      /* Si la taille de stack est suffisante pour enregistrer un contexte */
+      /* If the stack size is sufficient to save a context */
       if ( p_mkPool->size >= l_stackSize )
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_OK;
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -148,52 +131,42 @@ static T_mkCode mk_task_checkStackSize ( T_mkStack* p_mkStack, T_mkPool* p_mkPoo
 
 static T_mkSVCObject* mk_task_call ( T_mkStack* p_mkStack, T_mkPool* p_mkPool, T_mkTaskCtrlBlock* p_mkAttribute, T_mkAddress p_mkFunction, T_mkAddr p_mkArg )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_CREATE_TASK_FUNCTION;
 
-   /* Analyse du type d'allocation de la stack */
+   /* Analysis of the stack allocation type */
    if ( p_mkPool != K_MK_NULL )
    {
-      /* Ecriture de l'adresse de la stack */
+      /* Write the stack address */
       l_svc.data [ K_MK_OFFSET_STACK_BUF ] = ( T_mkAddr ) ( p_mkPool );
-
-      /* Mise à jour du type de la tâche à créer */
+      /* Update of the type of the task to create */
       p_mkAttribute->type |= K_MK_TYPE_DYNAMIC;
    }
 
-   /* Sinon */
    else
    {
-      /* Ecriture de l'adresse de la stack */
+      /* Write the stack address */
       l_svc.data [ K_MK_OFFSET_STACK_BUF ] = ( T_mkAddr ) ( p_mkStack->end );
-
-      /* Ecriture de la taille de la stack */
+      /* Write the stack size */
       l_svc.data [ K_MK_OFFSET_STACK_SIZE ] = ( T_mkAddr ) ( p_mkStack->size );
    }
 
-   /* Ecriture des attributs de la tâche */
+   /* Write the task attributes */
    l_svc.data [ K_MK_OFFSET_ID ] = ( T_mkAddr ) ( p_mkAttribute->id );
    l_svc.data [ K_MK_OFFSET_PRIORITY ] = ( T_mkAddr ) ( p_mkAttribute->priority );
    l_svc.data [ K_MK_OFFSET_TYPE ] = ( T_mkAddr ) ( p_mkAttribute->type );
    l_svc.data [ K_MK_OFFSET_OWNER ] =  ( T_mkAddr ) ( p_mkAttribute->owner );
-
-   /* Ecriture de l'adresse de la routine de démarrage et de son argument */
+   /* Write the address of the startup routine and its argument */
    l_svc.data [ K_MK_OFFSET_FUNCTION ] = ( T_mkAddr ) _mk_call_funcToAddr ( p_mkFunction );
    l_svc.data [ K_MK_OFFSET_ARG ] = ( T_mkAddr ) ( p_mkArg );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -205,112 +178,91 @@ static T_mkSVCObject* mk_task_call ( T_mkStack* p_mkStack, T_mkPool* p_mkPool, T
 
 T_mkCode mk_task_create ( T_mkTask** p_mkHandle, T_mkStack* p_mkStack, T_mkPool* p_mkPool, T_mkTaskCtrlBlock* p_mkAttribute, T_mkAddress p_mkFunction, T_mkAddr p_mkArg )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'une variable stockant le résultat de l'analyse de droit */
-   uint32_t l_right;
-
-   /* Déclaration d'une variable stockant la valeur du masque d'interruption */
-   uint32_t l_mask;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
-
-   /* Déclaration d'une variable stockant le statut d'interruption */
+   uint32_t l_mask, l_right;
+   
+   /* Retrieve the interrupt status */
    uint32_t l_isr = mk_scheduler_isr ( );
-
-   /* Déclaration d'une variable stockant le résultat de l'analyse du type de la tâche */
+   /* Analyze the task type */
    T_mkCode l_type = mk_task_checkType ( p_mkAttribute->type );
 
-   /* Déterminination de la validité des paramètres d'entrées */
+   /* Determination of the validity of the input parameters */
    if ( ( p_mkHandle != K_MK_NULL ) &&
         ( p_mkAttribute->priority <= K_MK_SCHEDULER_PRIORITY_NUMBER ) && ( p_mkAttribute->priority != 0 ) && ( ! ( ( p_mkStack == K_MK_NULL ) && ( p_mkPool == K_MK_NULL ) ) ) &&
         ( p_mkFunction != K_MK_NULL ) && ( l_type == K_MK_OK ) )
    {
-      /* Lançement de l'analyse des droits */
+      /* Launch of the rights analysis */
       l_right = mk_task_checkRight ( p_mkAttribute->type );
 
-      /* Il est nécessaire de vérifier qu'une tâche s'exécutant de manière non priviligiée */
-      /* ne demande pas la création d'une tâche priviligiée. */
+      /* It is necessary to check that a task running in a non-privileged manner */
+      /* does not request the creation of a privileged task. */
       if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_TYPE_PRIVILEGED ) )
       {
-         /* Vérification de la taille de la pile */
+         /* Verification of the stack size */
          l_result = mk_task_checkStackSize ( p_mkStack, p_mkPool, ( p_mkAttribute->type & K_MK_TYPE_FLOATING ) );
 
-         /* Si la taille est valide */
+         /* If the size is valid */
          if ( l_result == K_MK_OK )
          {
-            /* Initialisation du pointeur de tâche */
+            /* Initialization of the task pointer */
             *p_mkHandle = 0;
-
-            /* Remise à zéro des bits du champ Type non utilisés */
+            
+            /* Reset of the unused bits of the type field */
             p_mkAttribute->type &= ( K_MK_TYPE_FLOATING_PRIVILEGED );
-
-            /* Entrée en section critique */
-            /* La valeur du masque doit être récupérée car cette fonction peut être */
-            /* exécutée dans un vecteur d'interruption. */
-            /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+            
+            /* Enter the critical section */
+            /* The mask value must be retrieved because this function can be */
+            /* executed in an interrupt vector. */
+            /* This function has no effect when executed in Thread mode. */
             l_mask = _mk_scheduler_maskFromIsr ( K_MK_SCHEDULER_MASK_PRIORITY );
-
-            /* Déclenchement d'une requête SVC */
+            
+            /* Trigger an SVC request */
             l_svcPnt = mk_task_call ( p_mkStack, p_mkPool, p_mkAttribute, p_mkFunction, p_mkArg );
-
-            /* Sortie de la section critique */
-            /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+            
+            /* Exit the critical section */
+            /* This function has no effect when executed in Thread mode. */
             _mk_scheduler_unmaskFromIsr ( l_mask );
 
-            /* Si l'appel système s'est correctement déroulé */
+            /* If the system call completed successfully */
             if ( l_svcPnt->result == K_MK_OK )
             {
-               /* Analyse du résultat de l'appel système */
+               /* If the instance is null, then an allocation error occurred */
                if ( ( l_svcPnt->handle == K_MK_NULL ) )
                {
-                  /* Actualisation de la variable de retour */
                   l_result = K_MK_ERROR_MALLOC;
                }
 
-               /* Sinon */
                else
                {
-                  /* Récupération de l'instance de la tâche */
+                  /* Retrieve the task instance */
                   *p_mkHandle = l_svcPnt->handle;
                }
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = l_svcPnt->result;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
-            /* L'erreur K_MK_ERROR_MALLOC est déjà configurée */
+            /* Do nothing */
+            /* The K_MK_ERROR_MALLOC error is already configured */
          }         
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

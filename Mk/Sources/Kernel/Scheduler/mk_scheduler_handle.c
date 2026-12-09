@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_handle.c
-* @brief Définition de la fonction mk_scheduler_handle.
-* @date 17 mars 2018
+* @brief Definition of the mk_scheduler_handle function.
+* @date March 17, 2018
 *
 */
 
@@ -44,48 +44,41 @@
 
 static void mk_scheduler_handleSVC ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Si l'appel système est de type 'Task' */
+   /* If the system call is of type 'TASK' */
    if ( ( p_mkObject->type >= K_MK_SYSCALL_TASK_FIRST_ID ) && ( p_mkObject->type <= K_MK_SYSCALL_TASK_LAST_ID ) )
    {
-      /* Traitement de l'appel système */
       mk_call_handleTask ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si l'appel système est de type 'Synchro' */
+   /* Else if the system call is of type 'SYNCHRO' */
    else if ( ( p_mkObject->type >= K_MK_SYSCALL_SYNCHRO_FIRST_ID ) && ( p_mkObject->type <= K_MK_SYSCALL_SYNCHRO_LAST_ID ) )
    {
-      /* Traitement de l'appel système */
       mk_call_synchronise ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si l'appel système est de type 'Unblock' */
+   /* Else if the system call is of type 'UNBLOCK' */
    else if ( ( p_mkObject->type >= K_MK_SYSCALL_UNBLOCK_FIRST_ID ) && ( p_mkObject->type <= K_MK_SYSCALL_UNBLOCK_LAST_ID ) )
    {
-      /* Traitement de l'appel système */
       mk_call_unblock ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si l'appel système est de type 'Create' */
+   /* Else if the system call is of type 'CREATE' */
    else if ( ( p_mkObject->type >= K_MK_SYSCALL_CREATE_FIRST_ID ) && ( p_mkObject->type <= K_MK_SYSCALL_CREATE_LAST_ID ) )
    {
-      /* Traitement de l'appel système */
       mk_call_create ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si l'appel système est de type 'Delete' */
+   /* Else if the system call is of type 'DELETE' */
    else if ( ( p_mkObject->type >= K_MK_SYSCALL_DELETE_FIRST_ID ) && ( p_mkObject->type <= K_MK_SYSCALL_DELETE_LAST_ID ) )
    {
-      /* Traitement de l'appel système */
       mk_call_delete ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -97,34 +90,27 @@ static void mk_scheduler_handleSVC ( T_mkSVCObject* p_mkObject, uint32_t p_mkSta
 
 void mk_scheduler_handle ( void )
 {
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcObject;
 
-   /* Déclaration d'une variable stockant la valeur du registre d'interruption */
+   /* Retrieve the interrupt register value */
    uint32_t l_isr = g_mkScheduler.statusRegister.isr;
-
-   /* Analyse et stockage de la requête SVC */
+   /* Retrieve the SVC request */
    uint32_t l_svc = mk_svc_available ( &l_svcObject );
 
-   /* Si un appel système a été réalisé */
+   /* If a system call has been performed */
    if ( l_svc == K_MK_SVC_FILLED )
    {
-      /* Traitement de l'appel système */
+      /* Handle the system call */
       mk_scheduler_handleSVC ( l_svcObject, l_isr );
 
-      /* Réinitialisation du drapeau d'interruption */
+      /* Reset the interrupt register */
       g_mkScheduler.statusRegister.isr = 0;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-
-

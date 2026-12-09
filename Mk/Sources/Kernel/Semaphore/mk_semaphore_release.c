@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_release.c
-* @brief Définition de la fonction mk_semaphore_release.
-* @date 6 mai 2018
+* @brief Definition of the mk_semaphore_release function.
+* @date May 6, 2018
 *
 */
 
@@ -44,25 +44,18 @@
 
 static T_mkCode mk_semaphore_call ( T_mkSemaphore* p_mkSemaphore )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_svcPnt;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_UNBLOCK_SEMAPHORE_RELEASE_FUNCTION;
-
-   /* Ecriture de l'instance du sémaphore */
+   /* Write the semaphore instance */
    l_svc.data [ K_MK_OFFSET_SYNC_HANDLE ] = ( T_mkAddr ) ( p_mkSemaphore );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_svcPnt = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_svcPnt->result );
 }
 
@@ -74,58 +67,46 @@ static T_mkCode mk_semaphore_call ( T_mkSemaphore* p_mkSemaphore )
 
 T_mkCode mk_semaphore_release ( T_mkSemaphore* p_mkSemaphore )
 {
-   /* Déclaration d'une variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t l_mask, l_isr, l_right;
 
-   /* Si le paramètre est valide */
+   /* If the parameter is valid */
    if ( p_mkSemaphore != K_MK_NULL )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( );
 
-      /* Récupération des droits d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+      /* If the task has sufficient rights to perform the system call */
       if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
          ( ( p_mkSemaphore->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
       {
-         /* Entrée en section critique */
-         /* La valeur du masque doit être récupérée car cette fonction peut être */
-         /* exécutée dans un vecteur d'interruption. */
-         /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+         /* Enter the critical section */
+         /* The mask value must be retrieved because this function can be */
+         /* executed in an interrupt vector. */
+         /* This function has no effect when executed in Thread mode. */
          l_mask = _mk_scheduler_maskFromIsr ( K_MK_SCHEDULER_MASK_PRIORITY );
 
-         /* Déclenchement d'une requête SVC */
+         /* Trigger an SVC request */
          l_result = mk_semaphore_call ( p_mkSemaphore );
 
-         /* Sortie de la section critique */
-         /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+         /* Exit the critical section */
+         /* This function has no effect when executed in Thread mode. */
          _mk_scheduler_unmaskFromIsr ( l_mask );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

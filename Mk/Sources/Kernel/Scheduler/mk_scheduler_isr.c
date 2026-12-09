@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_isr.c
-* @brief 
-* @date 11 mai 2018
+* @brief Definition of the mk_scheduler_isr function.
+* @date May 11, 2018
 *
 */
 
@@ -44,6 +44,6 @@
 
 uint32_t mk_scheduler_isr ( void )
 {
-   /* Retourne le numéro du vecteur d'interruption en cours d'exécution */
+   /* Return the currently executing interrupt vector number */
    return ( _nvic_getCurrentRequestNumber ( ) );
 }

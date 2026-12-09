@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_lock.c
-* @brief Définition de la fonction mk_semaphore_lock.
-* @date 10 juin 2018
+* @brief Definition of the mk_semaphore_lock function.
+* @date June 10, 2018
 *
 */
 
@@ -44,39 +44,29 @@
 
 uint32_t mk_semaphore_lock ( T_mkTask* p_mkTask, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_KO;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Si au moins un jeton est disponible */
+   /* If at least one token is available */
    if ( p_mkSemaphore->token < p_mkSemaphore->tokenNumber )
    {
-      /* Mise à jour du nombre de jetons non disponibles */
+      /* Update the number of unavailable tokens */
       p_mkSemaphore->token++;
-
-      /* Actualisation du pointeur de synchronisation */
+      /* Update the synchronization pointer */
       p_mkTask->synchro.object = ( T_mkAddr ) p_mkSemaphore;
-
-      /* Actualisation de la variable de retour */
       l_result = K_MK_SYNC_OK;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation du pointeur de synchronisation */
+      /* Update the synchronization pointer */
       p_mkTask->synchro.object = K_MK_NULL;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stack_create.c
-* @brief Définition de la fonction mk_stack_init.
-* @date 10 mars 2018
+* @brief Definition of the mk_stack_create function.
+* @date March 10, 2018
 *
 */
 
@@ -44,41 +44,33 @@
 
 T_mkCode mk_stack_create ( T_mkStack* p_mkStack, uint32_t p_mkType, uint32_t* p_mkAddress, uint32_t p_mkSize )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'une variable stockant la taille minimale de la stack */
+   /* Retrieve the minimum size of the stack */
    uint32_t l_stackSize = mk_stack_getMinSize ( p_mkType );
 
-   /* Si le noyau est initialisé */
+   /* If the kernel is initialized */
    if ( g_mkScheduler.statusRegister.initialized == 1 )
    {
-      /* Si les paramètres d'entrées sont valides */
+      /* If the input parameters are valid */
       if ( ( p_mkStack != K_MK_NULL ) && ( p_mkAddress != K_MK_NULL ) && ( p_mkSize >= l_stackSize ) )
       {
-         /* Initialisation de la stack */
+         /* Initialize the stack */
          p_mkStack->top  = ( p_mkAddress + p_mkSize - 1 );
          p_mkStack->base = ( p_mkStack->top );
          p_mkStack->end  = ( p_mkAddress );
          p_mkStack->size = ( p_mkSize );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_INIT;
    }
 
-   /* Retour */
    return ( l_result );
 }
-

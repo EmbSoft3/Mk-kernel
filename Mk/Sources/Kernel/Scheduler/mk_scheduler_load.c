@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_load.c
-* @brief Définition de la fonction mk_scheduler_load.
-* @date 13 nov. 2026
+* @brief Definition of the mk_scheduler_load function.
+* @date November 13, 2026
 *
 */
 
@@ -44,76 +44,73 @@
 
 void mk_scheduler_load ( void )
 {
-   /* Déclaration des variables de travail */
    uint32_t l_counter, l_elapsed;
 
-   /* Récupération de la valeur du timer système et du bit COUNT_FLAG */
+   /* Retrieve the system timer value and the COUNT_FLAG bit */
    uint32_t l_sysTickValue = systick_getCountValue ( );
    uint32_t l_countFlag = systick_getCountFlag ( );
 
-   /* Test si un débordement du timer système s'est produit */
+   /* Check if a system timer overflow occurred */
    if ( l_countFlag != 0 )
    {
-      /* Si un débordement du timer système s'est produit, il faut ajouter la */
-      /* durée écoulée sur le cycle précédent (g_mkScheduler.load.usTickRegister)  */
-      /* avec la durée écoulée sur le cycle présent (g_mkScheduler.load.timerRegister - sysTickValue) */
+      /* If a system timer overflow occurred, add the elapsed duration */
+      /* from the previous cycle (g_mkScheduler.load.usTickRegister) */
+      /* to the elapsed duration from the current cycle (g_mkScheduler.load.timerRegister - sysTickValue) */
 
-      /* Enregistrement de la durée d'exécution de la tâche durant la fenêtre précédente */
+      /* Record the task execution time during the previous window */
       g_mkScheduler.currentTask->load.value += g_mkScheduler.load.usTickRegister;
 
-      /* Actualisation de la durée de la mesure */
+      /* Update the measurement duration */
       g_mkScheduler.load.usTickRegisterSum += g_mkScheduler.load.usTickRegister;
 
-      /* Le tick prend la valeur du timer système */
+      /* Set the tick value to the system timer register */
       g_mkScheduler.load.usTickRegister = g_mkScheduler.load.timerRegister;
 
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Le débordement du compteur ne s'est pas produit ou vient d'être traité */
-   /* Il faut actualiser le taux de charge CPU sur la fenêtre courante */
+   /* The counter overflow did not occur or has just been handled */
+   /* Update the CPU load over the current window */
    l_elapsed = g_mkScheduler.load.usTickRegister - l_sysTickValue;
 
-   /* Enregistrement de la durée d'exécution de la tâche */
+   /* Record the task execution time */
    g_mkScheduler.currentTask->load.value += l_elapsed;
 
-   /* Actualisation de la durée de la mesure */
+   /* Update the measurement duration */
    g_mkScheduler.load.usTickRegisterSum += l_elapsed;
 
-   /* Test si un nouveau tick a été détecté */
+   /* Check if a new tick was detected */
    if ( g_mkScheduler.tickRegister != g_mkScheduler.load.tickRegister )
    {
       g_mkScheduler.load.tickRegister += 1;
       g_mkScheduler.load.cycleRegister += 1;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Lorsque K_MK_SCHEDULER_CPU_LOAD_RATE ticks se sont produit, il faut  */
-   /* cloturer le cycle de calcul et en débuter un nouveau */
+   /* When K_MK_SCHEDULER_CPU_LOAD_RATE ticks have occurred, close the */
+   /* calculation cycle and start a new one */
    if ( g_mkScheduler.load.cycleRegister == K_MK_SCHEDULER_CPU_LOAD_RATE )
    {
-      /* Réinitialisation du compteur de cycles */
+      /* Reset the cycle counter */
       g_mkScheduler.load.cycleRegister = 0;
 
-      /* Publication de la durée totale de la mesure */
+      /* Publish the total measurement duration */
       g_mkScheduler.load.usTickRegisterLastSum = g_mkScheduler.load.usTickRegisterSum;
       g_mkScheduler.load.usTickRegisterSum = 0;
 
-      /* Publication du temps d'exécution de la tâche de repos */
+      /* Publish the idle task execution time */
       g_mkScheduler.idle.load.lastValue = g_mkScheduler.idle.load.value;
       g_mkScheduler.idle.load.value = 0;
 
-      /* Publication du temps d'exécution de toutes les tâches */
+      /* Publish the execution time of all tasks */
       for( l_counter = 0 ; l_counter < K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS ; l_counter++ )
       {
          g_mkTaskPool.task [ l_counter ].load.lastValue = g_mkTaskPool.task [ l_counter ].load.value;
@@ -121,16 +118,13 @@ void mk_scheduler_load ( void )
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Actualisation de la valeur du timer système */
-    g_mkScheduler.load.usTickRegister = l_sysTickValue;
+   /* Update the system timer value */
+   g_mkScheduler.load.usTickRegister = l_sysTickValue;
 
-    /* Retour */
-    return;
+   return;
 }
-

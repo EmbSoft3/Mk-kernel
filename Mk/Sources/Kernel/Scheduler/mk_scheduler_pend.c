@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_pend.c
-* @brief Définition de la fonction mk_scheduler_pend.
-* @date 30 juin 2018
+* @brief Definition of the mk_scheduler_pend function.
+* @date June 30, 2018
 *
 */
 
@@ -44,16 +44,14 @@
 
 void mk_scheduler_pend ( uint32_t p_mkStatus )
 {
-   /* Suppression warning */
+   /* Suppress unused parameter warning */
    ( void ) p_mkStatus;
    
-   /* Vérrouillage de la prochaine tâche qui sera exécutée */
+   /* Lock the next task to execute */
    g_mkScheduler.statusRegister.locked = 1;
 
-   /* Déclenchement d'un changement de contexte */
+   /* Trigger a context switch */
    nvic_setPendingException ( K_NVIC_PENDING_PENDSV );
 
-   /* Retour */
    return;
 }
-

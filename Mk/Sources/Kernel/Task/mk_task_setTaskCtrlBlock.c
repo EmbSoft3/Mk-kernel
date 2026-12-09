@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2020 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2020-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_setTaskCtrlBlock.c
-* @brief Définition de la fonction mk_task_setTaskCtrlBlock.
-* @date 20 févr. 2020
+* @brief Definition of the mk_task_setTaskCtrlBlock function.
+* @date February 20, 2020
 *
 */
 
@@ -44,25 +44,21 @@
 
 T_mkCode mk_task_setTaskCtrlBlock ( T_mkTaskCtrlBlock* p_mkAttribute, uint32_t p_mkType, uint32_t p_mkIdentifier, uint32_t p_mkPriority, T_mkAddr p_mkOwner )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
 
    if ( p_mkAttribute != K_MK_NULL )
    {
-      /* Configuration des attributs de la tâche */
+      /* Configure the task attributes */
       p_mkAttribute->id = p_mkIdentifier;
       p_mkAttribute->type = p_mkType;
       p_mkAttribute->priority = p_mkPriority;
       p_mkAttribute->owner = p_mkOwner;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }

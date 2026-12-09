@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stack_getMinSize.c
-* @brief Définition de la fonction mk_stack_getMinSize.
-* @date 19 septembre 2026
+* @brief Definition of the mk_stack_getMinSize function.
+* @date September 19, 2026
 *
 */
 
@@ -44,34 +44,27 @@
 
 uint32_t mk_stack_getMinSize ( uint32_t p_mkType )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_STACK_MIN_SIZE_DEFAULT_MODE_DEFAULT_TYPE;
 
-   /* Si le noyau est configuré en mode flottant */
+   /* If the kernel is configured in floating mode */
    if ( g_mkScheduler.statusRegister.type == K_MK_MODE_FLOATING )
    {
-      /* Si le type de la tâche est flottant */
+      /* If the task type is floating */
       if ( p_mkType == K_MK_TYPE_FLOATING )
       {
-         /* Ecriture de la taille minimal de la stack dans la variable de retour */
          l_result = K_MK_STACK_MIN_SIZE_FLOATING_MODE_FLOATING_TYPE;
       }
 
-      /* Sinon */
       else
       {
-         /* Ecriture de la taille minimal de la stack dans la variable de retour */
          l_result = K_MK_STACK_MIN_SIZE_FLOATING_MODE_DEFAULT_TYPE;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
-

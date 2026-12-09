@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_semaphore_unlock.c
-* @brief Définition de la fonction mk_semaphore_unlock.
-* @date 10 juin 2018
+* @brief Definition of the mk_semaphore_unlock function.
+* @date June 10, 2018
 *
 */
 
@@ -44,34 +44,26 @@
 
 uint32_t mk_semaphore_unlock ( T_mkTask* p_mkUnused1, T_mkSemaphore* p_mkSemaphore, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_OK;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
    ( void ) p_mkUnused4;
 
-   /* Si au moins un jeton a été réservé */
+   /* If at least one token has been reserved */
    if ( p_mkSemaphore->token != 0 )
    {
-      /* Actualisation du nombre de jetons disponibles */
+      /* Update the number of available tokens */
       p_mkSemaphore->token--;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_SYNC_KO;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

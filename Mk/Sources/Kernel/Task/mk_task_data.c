@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_data.c
-* @brief Déclaration des données du module 'Task'.
-* @date 5 mai 2019
+* @brief Declaration of the data of the 'Task' module.
+* @date May 5, 2019
 *
 */
 
@@ -38,10 +38,8 @@
 
 /**
  * @fn uint32_t g_mkIdleStack [ K_MK_TASK_IDLE_STACK_SIZE ]
- * @brief Déclaration de la stack de la tâche de repos.
+ * @brief Declaration of the stack of the idle task.
  *
  */
 
 K_MK_PRIVILEGED_BSS_MEMORY uint32_t g_mkIdleStack [ K_MK_TASK_IDLE_STACK_SIZE ];
-
-

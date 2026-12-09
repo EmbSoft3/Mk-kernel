@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -30,7 +30,7 @@
 *
 * @file mk_svc_set.c
 * @brief 
-* @date 10 mai 2018
+* @date May 10, 2018
 *
 */
 
@@ -44,40 +44,32 @@
 
 T_mkSVCObject* mk_svc_set ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result = &g_mkSVCObject;
-
-   /* Déclaration d'une variable déterminant si cette fonction est exécutée */
-   /* depuis un vecteur d'interruption */
+   /* Retrieve the interrupt status  */
    uint32_t l_isr = mk_scheduler_isr ( );
 
-   /* Actualisation du statut SVC */
+   /* Update the SVC status */
    p_mkObject->status = K_MK_SVC_FILLED;
 
-   /* Si cette fonction est exécutée depuis un vecteur d'interruption */
+   /* If this function is executed from an interrupt vector */
    if ( l_isr != K_MK_ISR_NO )
    {
-      /* Une fonction non privilégiée ne peut pas exécutée ce segment de code */
-      /* car elle n'en possède pas les droits. */
-      /* Actualisation du statut d'interruption */
+      /* A non-privileged function cannot execute this code segment */
+      /* because it does not have the rights to do so. */
+      /* Update the interrupt status */
       g_mkScheduler.statusRegister.isr = 1;
 
-      /* Réalisation d'une copie de l'object SVC dans le gestionnaire dédié aux interruptions */
+      /* Copy the SVC object into the handler dedicated to interrupts */
       _copy ( ( T_mkAddr ) &g_mkSVCObject, ( T_mkAddr ) p_mkObject, sizeof ( T_mkSVCObject ) );
    }
 
-   /* Sinon */
    else
    {
-      /* Réalisation d'une copie de l'object SVC dans le gestionnaire de la tâche courante */
-      /* Dans la situation où le noyau n'est pas démarré, la tâche courante est la tâche principale */
+      /* Copy the SVC object into the handler of the current task */
+      /* If the kernel is not started, the current task is the main task */
       _copy ( g_mkScheduler.currentTask->svc, ( T_mkAddr ) p_mkObject, sizeof ( T_mkSVCObject ) );
-
-      /* Actualisation de la variable de retour */
       l_result = g_mkScheduler.currentTask->svc;
    }
 
-   /* Retour */
    return ( l_result );
 }
-

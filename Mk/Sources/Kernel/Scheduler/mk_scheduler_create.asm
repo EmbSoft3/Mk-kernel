@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_create.asm
-* @brief Définition de la fonction _mk_scheduler_create.
-* @date 4 mars 2018
+* @brief Definition of the _mk_scheduler_create function.
+* @date March 4, 2018
 *
 */
 
@@ -48,7 +48,7 @@
 
 /**
  * @fn T_mkScheduler g_mkScheduler;
- * @brief Déclaration de l'ordonnanceur.
+ * @brief Declaration of the scheduler.
  */
 
 .global g_mkScheduler
@@ -66,42 +66,39 @@
 .global _mk_scheduler_create
 _mk_scheduler_create:
 
-    /* Sauvegarde de l'adresse de retour */
+    /* Save the return address */
     PUSH { LR }
 
-    /* Récupération de l'adresse du scheduler. */
+    /* Retrieve the address of the scheduler */
     LDR R2, =g_mkScheduler
 
-    /* Récupération du type du noyau (flottant, non flottant) */
+    /* Retrieve the kernel type (floating-point, non-floating-point) */
     ADD R2, R2, #K_MK_SCHEDULER_OFFSET_STATUS_REGISTER
     LDR R2, [ R2 ]
 
-    /* Récupération et décrémentation de la valeur */
-    /* du pointeur de stack. */
+    /* Retrieve and decrement the stack pointer value */
     LDR R3, [ R0 ]
     SUB R3, R3, #K_MK_SVC_OBJECT_FULL_SIZE
     STR R3, [ R0 ]
 
-    /* Enregistrement de l'adresse de la fonction d'initialisation d'un */
-    /* contexte non flottant */
+    /* Store the address of the non-floating-point context initialization function */
     LDR R3, =_mk_scheduler_createDefault
 
-    /* Test si un contexte flottant doit être initialisé */
+    /* Check if a floating-point context must be initialized */
     ANDS R2, R2, #0x08
     BEQ 1f
 
-    /* Enregistrement de l'adresse de la fonction d'initialisation d'un */
-    /* contexte flottant */
+    /* Store the address of the floating-point context initialization function */
     LDR R3, =_mk_scheduler_createFloating
 
     1:
-    /* Initialisation d'un nouveau contexte */
+    /* Initialize a new context */
     BLX R3
 
-    /* Restitution de l'adresse de retour */
+    /* Restore the return address */
     POP { LR }
 
-    /* Retour */
+    /* Return */
     BX LR
 
 /**
@@ -117,32 +114,30 @@ _mk_scheduler_create:
 .global _mk_scheduler_createDefault
 _mk_scheduler_createDefault:
 
-    /* Récupération et décrémentation de la valeur */
-    /* du pointeur de stack. */
+    /* Retrieve and decrement the stack pointer value */
     LDR R2, [ R0 ]
     SUB R2, R2, #0x40
     STR R2, [ R0 ]
 
-    /* Ecriture du registre BASEPRI dans la stack. */
+    /* Write the BASEPRI register to the stack */
     MOV R3, #0x00
     STR R3, [ R2, #0x0 ]
 
-    /* Ecriture du registre PSR dans la stack. */
+    /* Write the PSR register to the stack */
     MOV R1, #0x01000000
     STR R1, [ R2, #0x40 ]
 
-    /* Ecriture du registre PC dans la stack. */
+    /* Write the PC register to the stack */
     LDR R1, [ R0, #0x10 ]
     STR R1, [ R2, #0x3C ]
 
-    /* Ecriture du registre LR dans la stack. */
-    /* Retour en mode utilisateur, aucune sauvegarde des registres */
-    /* à virgule flottante. Sélection de la stack utilisateur */
-    /* PSP (0xFFFFFFFD). */
+    /* Write the LR register to the stack */
+    /* Return to Thread mode, no floating-point register stacking */
+    /* Select the process stack pointer PSP (0xFFFFFFFD) */
     LDR R1, =0xFFFFFFFD
     STR R1, [ R2, #0x38 ]
 
-    /* Ecriture du contexte dans la stack. */
+    /* Write the context to the stack */
     /* R12 = 0, R3-R1 = 0 */
     STR R3, [ R2, #0x34 ]
     STR R3, [ R2, #0x30 ]
@@ -163,7 +158,7 @@ _mk_scheduler_createDefault:
     STR R3, [ R2, #0x08 ]
     STR R3, [ R2, #0x04 ]
 
-    /* Retour */
+    /* Return */
     BX LR
 
 /**
@@ -179,26 +174,25 @@ _mk_scheduler_createDefault:
 .global _mk_scheduler_createFloating
 _mk_scheduler_createFloating:
 
-    /* Sauvegarde du type de la tâche */
+    /* Save the task type */
     PUSH { R1 }
 
-    /* Récupération et décrémentation de la valeur */
-    /* du pointeur de stack. */
+    /* Retrieve and decrement the stack pointer value */
     LDR R2, [ R0 ]
     SUB R2, R2, #0x88
     STR R2, [ R0 ]
 
-    /* Ecriture du registre BASEPRI dans la stack. */
+    /* Write the BASEPRI register to the stack */
     MOV R3, #0x00
     STR R3, [ R2, #0x0 ]
 
-    /* Ecriture du registre réservé. */
+    /* Write the reserved register */
     STR R3, [ R2, #0x88 ]
 
-    /* Ecriture du registre FPSCR dans la stack. */
+    /* Write the FPSCR register to the stack */
     STR R3, [ R2, #0x84 ]
 
-    /* Ecriture des registre S15-S0 dans la stack. */
+    /* Write the S15-S0 registers to the stack */
     STR R3, [ R2, #0x80 ]
     STR R3, [ R2, #0x7C ]
     STR R3, [ R2, #0x78 ]
@@ -216,22 +210,21 @@ _mk_scheduler_createFloating:
     STR R3, [ R2, #0x48 ]
     STR R3, [ R2, #0x44 ]
 
-    /* Ecriture du registre PSR dans la stack. */
+    /* Write the PSR register to the stack */
     MOV R1, #0x01000000
     STR R1, [ R2, #0x40 ]
 
-    /* Ecriture du registre PC dans la stack. */
+    /* Write the PC register to the stack */
     LDR R1, [ R0, #0x10 ]
     STR R1, [ R2, #0x3C ]
 
-    /* Ecriture du registre LR dans la stack. */
-    /* Retour en mode utilisateur, sauvegarde des registres */
-    /* à virgule flottante. Sélection de la stack utilisateur */
-    /* PSP (0xFFFFFFED). */
+    /* Write the LR register to the stack */
+    /* Return to Thread mode, floating-point registers stacked */
+    /* Select the process stack pointer PSP (0xFFFFFFED) */
     LDR R1, =0xFFFFFFED
     STR R1, [ R2, #0x38 ]
 
-    /* Ecriture des registres R0 à R12 */
+    /* Write the R0 to R12 registers */
     /* R12 = 0, R3-R1 = 0 */
     STR R3, [ R2, #0x34 ]
     STR R3, [ R2, #0x30 ]
@@ -252,18 +245,18 @@ _mk_scheduler_createFloating:
     STR R3, [ R2, #0x08 ]
     STR R3, [ R2, #0x04 ]
 
-    /* Restitution du type de la tâche */
+    /* Restore the task type */
     POP { R1 }
 
-    /* Test si la tâche est de type flottante */
+    /* Check if the task is floating-point */
     ANDS R1, R1, #0x02
     BEQ 1f
 
-    /* Actualisation du pointeur de stack */
+    /* Update the stack pointer */
     SUB R2, R2, #0x40
     STR R2, [ R0 ]
 
-    /* Ecriture des registres flottant S31-S16 */
+    /* Write the floating-point registers S31-S16 */
     STR R3, [ R2, #0x3C ]
     STR R3, [ R2, #0x38 ]
     STR R3, [ R2, #0x34 ]
@@ -282,7 +275,5 @@ _mk_scheduler_createFloating:
     STR R3, [ R2, #0x00 ]
 
     1:
-    /* Retour */
+    /* Return */
     BX LR
-
-

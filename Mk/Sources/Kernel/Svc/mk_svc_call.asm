@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_svc_call.asm
-* @brief Définition de la fonction _mk_svc_call.
-* @date 17 mars 2018
+* @brief Definition of the _mk_svc_call function.
+* @date March 17, 2018
 *
 */
 
@@ -50,30 +50,30 @@
 .global _mk_svc_call
 _mk_svc_call:
 
-   /* Reset de la pipeline */
+   /* Reset the pipeline */
    DSB
    ISB
 
-   /* Lecture de la valeur du registre IPSR */
+   /* Read the value of the IPSR register */
    MRS R0, IPSR
    LDR R1,=0x1FF
    ANDS R0, R0, R1
 
-   /* Si cette fonction est appelée depuis un */
-   /* vecture d'interruption alors branche */
+   /* If this function is called from an */
+   /* interrupt vector then branch */
    BNE 1f
 
-   /* Déclenchement d'une requête SVC (ThreadMode) */
+   /* Trigger an SVC request (Thread mode) */
    SVC #0x00
    B 2f
 
    1:
-   /* Activation d'une requête SVC via la liste d'attente (HandlerMode) */
-   LDR R0,=0xE000ED24 /* SHCRS Register */
+   /* Activate an SVC request via the pending list (Handler mode) */
+   LDR R0,=0xE000ED24 /* SHCSR register */
    LDR R1, [ R0 ]
    ORR R1, R1, 0x8000 /* bit SVCALLPENDED */
    STR R1, [ R0 ]
 
    2:
-   /* Retour */
+   /* Return */
    BX LR

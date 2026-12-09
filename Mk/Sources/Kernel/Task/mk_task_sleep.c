@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_sleep.c
-* @brief Définition de la fonction mk_task_sleep.
-* @date 24 mars 2018
+* @brief Definition of the mk_task_sleep function.
+* @date March 24, 2018
 *
 */
 
@@ -44,25 +44,18 @@
 
 static T_mkSVCObject* mk_task_call ( uint32_t p_mkTick )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_SLEEP_FUNCTION;
-
-   /* Ecriture des attributs de la temporisation */
+   /* Write the delay attributes */
    l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( p_mkTick );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -74,43 +67,33 @@ static T_mkSVCObject* mk_task_call ( uint32_t p_mkTick )
 
 T_mkCode mk_task_sleep ( uint32_t p_mkTick )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Déclaration d'une variable stockant le statut d'interruption */
+   /* Retrieve the interrupt status */
    uint32_t l_isr = mk_scheduler_isr ( );
 
-   /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+   /* If this function is not executed from an interrupt vector */
    if ( l_isr == K_MK_ISR_NO )
    {
-      /* Déterminination de la validité du paramètre */
+      /* Determination of the validity of the parameter */
       if ( p_mkTick != 0 )
       {
-         /* Déclenchement d'une requête SVC */
+         /* Trigger an SVC request */
          l_svcPnt = mk_task_call ( p_mkTick );
-
-         /* Actualisation de la variable de retour */
          l_result = l_svcPnt->result;
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_ISR;
    }
 
-   /* Retour */
    return ( l_result );
 }

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_getHandle.c
-* @brief Définition de la fonction mk_task_getHandle.
-* @date 8 juil. 2018
+* @brief Definition of the mk_task_getHandle function.
+* @date July 8, 2018
 *
 */
 
@@ -44,25 +44,18 @@
 
 static T_mkSVCObject* mk_pool_call ( uint32_t p_mkIdentifier )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_GET_HANDLE_FUNCTION;
-
-   /* Ecriture de l'identifiant de la tâche */
+   /* Write the task identifier */
    l_svc.data [ K_MK_OFFSET_ID ] = ( T_mkAddr ) p_mkIdentifier;
-
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -74,51 +67,37 @@ static T_mkSVCObject* mk_pool_call ( uint32_t p_mkIdentifier )
 
 T_mkCode mk_task_getHandle ( T_mkTask** p_mkTask, uint32_t p_mkIdentifier )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Déclaration d'une variable stockant le statut d'interruption */
+   /* Retrieve the interrupt status  */
    uint32_t l_isr = mk_scheduler_isr ( );
 
-   /* Analyse des paramètres d'entrées */
+   /* Analysis of the input parameters */
    if ( p_mkTask != K_MK_NULL )
    {
-      /* Initialisation du pointeur de tâche */
+      /* Initialize the task pointer */
       *p_mkTask = K_MK_NULL;
 
-      /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+      /* If this function is not executed from an interrupt vector */
       if ( l_isr == K_MK_ISR_NO )
       {
-         /* Déclenchement d'une requête SVC */
+         /* Trigger an SVC request */
          l_svcPnt = mk_pool_call ( p_mkIdentifier );
-
-         /* Récupération de l'instance de la tâche */
          *p_mkTask = ( T_mkTask* ) l_svcPnt->handle;
-
-         /* Actualisation de la variable de retour */
          l_result = l_svcPnt->result;
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_ISR;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

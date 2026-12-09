@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2023 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2023-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_getIdleTask.c
-* @brief Définition de la fonction mk_scheduler_getIdleTask.
-* @date 1 nov. 2023
+* @brief Definition of the mk_scheduler_getIdleTask function.
+* @date November 1, 2023
 *
 */
 
@@ -44,6 +44,6 @@
 
 T_mkTask* mk_scheduler_getIdleTask ( void )
 {
-   /* Retourne l'adresse de la tâche de repos */
+   /* Return the address of the idle task */
    return ( ( T_mkTask* ) ( &g_mkScheduler.idle ) );
 }

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_priority.asm
-* @brief Définition de la fonction _mk_scheduler_priority.
-* @date 10 mars 2018
+* @brief Definition of the _mk_scheduler_priority function.
+* @date March 10, 2018
 *
 */
 
@@ -47,7 +47,7 @@
 
 /**
  * @fn T_mkScheduler g_mkScheduler;
- * @brief Déclaration de l'ordonnanceur.
+ * @brief Declaration of the scheduler.
  */
 
 .global g_mkScheduler
@@ -65,19 +65,16 @@
 .global _mk_scheduler_priority
 _mk_scheduler_priority:
 
-   /* Récupération de l'adresse du registre de priorité */
+   /* Retrieve the address of the priority register */
    LDR R0, =g_mkScheduler
    ADD R0, R0, #K_MK_SCHEDULER_OFFSET_PRIORITY_REGISTER
 
-   /* Récupération de la valeur du registre de priorité */
+   /* Retrieve the value of the priority register */
    LDR R0, [R0]
 
-   /* Détermination de la priorité maximale courante */
+   /* Determine the current highest priority */
    MOV R1, #0x20
    CLZ R0, R0
    SUB R0, R1, R0
 
-   /* Retour */
    BX LR
-
-

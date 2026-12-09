@@ -29,9 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_checkHealth.c
-* @brief Définition de la fonction mk_scheduler_checkHealth.
-* @date 12 sept. 2019
-* @todo Implémenter un gestionnaire d'erreur à la place de la boucle infinie.
+* @brief Definition of the mk_scheduler_checkHealth function.
+* @date September 12, 2019
 *
 */
 
@@ -45,45 +44,38 @@
 
 void mk_scheduler_checkHealth ( void )
 {
-   /* Déclaration d'une variable de comptage */
    uint32_t l_counter;
-
-   /* Déclaration d'une variable d'erreur */
    uint32_t l_fault = 0;
 
-   /* Pour le nombre de liste de type ready */
+   /* For the number of ready lists */
    for ( l_counter = 0 ; l_counter < K_MK_SCHEDULER_PRIORITY_NUMBER ; l_counter++ )
    {
-      /* Si au moins une tâche est présente dans la liste alors que le bit correspondant */
-      /* dans le registre de priorité n'est pas positionné */
+      /* If at least one task is present in the list while the corresponding bit */
+      /* in the priority register is not set, then a critical error has occurred. */
       if ( ( g_mkScheduler.statusRegister.started == 1 ) &&
            ( g_mkScheduler.readyList [ l_counter + 1 ].current != K_MK_NULL ) &&
            ( ( g_mkScheduler.priorityRegister & ( uint32_t ) ( 1 << l_counter ) ) == 0 ) )
       {
-         /* Une erreur grave vient de se produire */
          l_fault = 1;
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Si une erreur s'est produite */
+   /* If an error occurred */
    if ( l_fault == 1 )
    {
-      /* Exécution du gestionnaire d'erreur */
+      /* Execute the error handler */
       mk_handler_kernelFault ( K_MK_ERROR_PRIORITY, K_MK_NULL, 0 );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }

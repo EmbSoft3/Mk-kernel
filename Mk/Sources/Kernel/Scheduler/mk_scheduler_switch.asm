@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_switch.asm
-* @brief Définition de la fonction _mk_scheduler_switch.
-* @date 4 mars 2018
+* @brief Definition of the _mk_scheduler_switch function.
+* @date March 4, 2018
 *
 */
 
@@ -69,189 +69,177 @@
 .global _mk_scheduler_switch
 _mk_scheduler_switch:
 
-    /* Récupération de la valeur du pointeur de stack */
+    /* Retrieve the stack pointer value */
     /* R1 = PSP */
     MRS R1, PSP
 
-    /* Activation des droits privilégiés */
-    /* Le processus ci-dessous doit s'exécuter au niveau privilégié */
-    /* afin de pouvoir utiliser l'instruction MSR sur les registres protégés */
+    /* Enable privileged access */
+    /* The sequence below must run at privileged level */
+    /* to use the MSR instruction on protected registers */
     MRS R2, CONTROL
     BIC R2, #0x01
     MSR CONTROL, R2
 
-    /* Ne pas supprimer les lignes ci-dessous */
-    /* Récupération de la valeur du registre BASEPRI. */
-    /* R3 = BASEPRI */
-    /* MRS R3, BASEPRI*/
-
-    /* Enregistrement des registres R3 à R11 dans la stack. */
-    /* Note: une valeur peut être enregistrée dans R3 */
+    /* Save registers R3 to R11 on the stack */
+    /* Note: a value may be stored in R3 */
     STMDB R1!, { R3-R11 }
 
-    /* Détermination de la valeur des taux de charge */
+    /* Compute the CPU load values */
     PUSH { R1, LR }
     BL mk_scheduler_load
     POP { R1, LR }
 
-    /* Récupération de l'adresse du scheduler */
+    /* Retrieve the scheduler address */
     LDR R0, =g_mkScheduler
 
-    /* Récupération de l'adresse de la tâche en cours d'exécution. */
+    /* Retrieve the address of the currently running task */
     LDR R3, [ R0 ]
 
-    /* Test si la tâche courante est de type flottante. */
+    /* Check if the current task uses the floating-point unit */
     LDR R4, [ R3, #0x1C ]
     ANDS R4, R4, #0x02
     BEQ 1f
 
-    /* Si la tâche est de type flottante, enregistrement des registres */
-    /*  flottants S16-S31 */
+    /* If the task uses floating-point, save floating-point registers */
+    /* S16-S31 */
     VSTMDB R1!, { S16-S31 }
 
     1:
-    /* Récupération de l'adresse de la tâche en cours d'exécution. */
+    /* Retrieve the address of the currently running task */
     LDR R2, [ R0 ]
-    /* Test si la tâche courante n'a pas été détruite. */
-    /* Il ne faut pas écrire le pointeur de stack de la tâche si celle-ci a été détruite */
-    /* sous peine de corrompre la pool. */
+    /* Check if the current task has not been deleted */
+    /* Do not write the task stack pointer if it has been deleted */
+    /* to avoid corrupting the pool */
     LDR R2, [ R2, #0x20 ] /* task.attribute.state */
     ANDS R2, R2, #0x10
     BNE 1f
 
-    /* Enregistrement du pointeur de stack de la tâche courante */
+    /* Save the current task stack pointer */
     STR R1, [ R3 ]
 
     1:
-    /* Récupération de l'adresse de fin de la stack */
+    /* Retrieve the end-of-stack address */
     LDR R4, [ R3, #0x08 ]
     SUB R4, R4, #0x04
 
-    /* Enregistrement des registres R0 et LR dans la pile */
+    /* Save registers R0 to R3 and LR on the stack */
     STMDB SP!, { R0-R3, LR }
 
-    /* Si la stack de la tâche courante n'est pas entrée en overflow, alors branche */
+    /* Branch if the current task stack has not overflowed */
     SUBS R4, R4, R1
     BCC 1f
 
-    /* Appel du gestionnaire d'erreur */
+    /* Call the error handler */
     BL mk_handler_stackFault
 
     1:
-    /* Vérification des données internes du noyau */
+    /* Check internal kernel data integrity */
     BL mk_scheduler_checkHealth
 
-    /* Transfert des tâches de la liste des tâches temporisées vers la liste */
-    /* des tâches prêtes à être exécutées */
+    /* Move tasks from the delayed task list to the */
+    /* ready task list */
     BL mk_scheduler_wake
 
-    /* Restitution des registres R0 et LR */
+    /* Restore registers R0 to R3 and LR */
     LDMIA SP!, { R0-R3, LR }
 
-    /* Récupération de la valeur du registre BASEPRI. */
+    /* Retrieve the BASEPRI register value */
     MRS R6, BASEPRI
-    /* Configuration du registre BASEPRI */
-    /* Cette protection est ajoutée pour garantir la bonne configuration de la tâche courante lorsque */
-    /* l'ordonnanceur est préemptée par une interruption réalisant un appel système. */
+    /* Configure the BASEPRI register */
+    /* This protection ensures consistent current-task configuration when */
+    /* the scheduler is preempted by an interrupt performing a system call */
     MOV R7, #K_MK_SCHEDULER_MASK_PRIORITY
     LSL R7, R7, #4
     MSR BASEPRI, R7
 
-    /* Récupération de la valeur du registre de priorité. */
+    /* Retrieve the priority register value */
     ADD R1, R0, #K_MK_SCHEDULER_OFFSET_PRIORITY_REGISTER
     LDR R1, [ R1 ]
 
-    /* Détermination de la priorité maximal. */
+    /* Determine the highest priority */
     MOV R2, #0x20
     CLZ R1, R1
     SUB R1, R2, R1
 
-    /* Détermination de l'adresse de la liste qui contient les tâches de plus forte priorité. */
+    /* Determine the address of the list containing the highest-priority tasks */
     ADD R2, R0, #0x04
     ADD R2, R2, R1, LSL #0x02
 
-    /* Détermination de l'adresse de la tâche qui doit être exécutée */
-    /* puis mise à jour de la tâche courante. */
+    /* Determine the address of the task to run and */
+    /* update the current task */
     LDR R3, [ R2 ]
     STR R3, [ R0 ]
 
-    /* Restitution de la priorité précédente */
+    /* Restore the previous priority mask */
     MSR BASEPRI, R6
 
-    /* Récupération de la valeur du registre de statut de l'ordonnanceur */
+    /* Retrieve the scheduler status register value */
     ADD R4, R0, #K_MK_SCHEDULER_OFFSET_STATUS_REGISTER
     LDR R5, [ R4 ]
 
-    /* Si la tâche courante est vérrouillée alors branche */
-    /* Le verrouillage permet de garantir que la tâche sera exécutée pendant au */
-    /* moins un tick */
+    /* Branch if the current task is locked */
+    /* Locking ensures the task runs for at least */
+    /* one tick */
     ANDS R6, R5, #0x10
     BNE 1f
 
-    /* Détermination de l'adresse de la prochaine tâche à exécuter */
-    /* et mise à jour du pointeur de liste. */
+    /* Determine the address of the next task to run */
+    /* and update the list pointer */
     LDR R1, [ R3, #0x2C ]
     STR R1, [ R2 ]
 
     1:
-    /* Suppression du verrouillage */
+    /* Clear the lock flag */
     BIC R5, R5, #0x10
     STR R5, [ R4 ]
 
-    /* Récupération de la valeur du pointeur de stack de la nouvelle tâche */
-    /* courante. */
+    /* Retrieve the stack pointer value of the new */
+    /* current task */
     LDR R1, [ R3 ]
     LDR R0, [ R0 ]
 
-    /* Configuration des droits non privilégiés */
+    /* Configure unprivileged access */
     /*MRS R2, CONTROL
     ORR R2, R2, #0x01*/
 
-    /* Configuration de la valeur de base du registre de contrôle */
-    /* Droits non privilégiés, MSP, Floating-Point désactivé */
+    /* Set the base value of the control register */
+    /* Unprivileged access, MSP, Floating-Point disabled */
     MOV R2, #0x01
 
-    /* Si la tâche courante est de type non priviligié, alors branche */
+    /* Branch if the current task is unprivileged */
     LDR R4, [ R3, #0x1C ]
     ANDS R3, R4, #0x01
     BEQ 1f
 
-    /* Configuration des droits privilégiés */
+    /* Configure privileged access */
     BIC R2, R2, #0x01
 
     1:
-    /* Si la tâche courante est de type non flottante, alors branche. */
+    /* Branch if the current task does not use floating-point */
     ANDS R3, R4, #0x02
     BEQ 1f
 
-    /* Activation du contexte flottant */
-    /* Non nécessaire - registre de statut */
+    /* Enable the floating-point context */
+    /* Not required - status register */
     /*ORR R2, #0x04*/
 
-    /* Restitution des registres flottants S16-S31 */
+    /* Restore floating-point registers S16-S31 */
     VLDMIA R1!, { S16-S31 }
 
     1:
-    /* Restitution des registres R3 à R11. */
+    /* Restore registers R3 to R11 */
     LDMIA R1!, { R3-R11 }
 
-    /* Ne pas supprimer les lignes ci-dessous */
-    /* Restitution du registre BASEPRI */
-    /* BASEPRI = R3 */
-    /* MSR BASEPRI, R3*/
-
-    /* Actualisation de la valeur du pointeur de stack et mise à jour */
-    /* du registre PSP. */
+    /* Update the stack pointer value and refresh */
+    /* the PSP register */
     STR R1, [ R0 ]
     MSR PSP, R1
 
-    /* Configuration du registre de contrôle */
+    /* Configure the control register */
     MSR CONTROL, R2
 
-    /* Reset de la pipeline */
+    /* Flush the pipeline */
     DSB
     ISB
 
-    /* Retour */
     BX LR
-

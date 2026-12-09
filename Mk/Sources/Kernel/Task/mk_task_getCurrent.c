@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_getCurrent.c
-* @brief Définition de la fonction mk_task_getCurrent.
-* @date 14 octobre 2026
+* @brief Definition of the mk_task_getCurrent function.
+* @date October 14, 2026
 *
 */
 
@@ -44,8 +44,5 @@
 
 T_mkTask* mk_task_getCurrent ( void )
 {
-   /* Retour */
    return ( g_mkScheduler.currentTask );
 }
-
-

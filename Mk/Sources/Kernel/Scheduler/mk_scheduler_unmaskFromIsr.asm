@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file _mk_scheduler_unmaskFromIsr.asm
-* @brief Définition de la fonction _mk_scheduler_unmaskFromIsr.
-* @date 15 septembre 2026
+* @brief Definition of the _mk_scheduler_unmaskFromIsr function.
+* @date September 15, 2026
 *
 */
 
@@ -50,13 +50,10 @@
 .global _mk_scheduler_unmaskFromIsr
 _mk_scheduler_unmaskFromIsr:
 
-   /* Si le CPU est en mode thread, on ne fait rien */
-   /* Sinon (IPSR != 0), on exécute la fonction de démasquage */
+   /* Read IPSR to check if the CPU is in Handler or Thread mode */
    MRS R2, IPSR
    CMP R2, #0
-   /* Si  */
+   /* Branch to the unmasking function if IPSR != 0 (Handler mode) */
    BNE _mk_scheduler_unmask
-   
-   /* Retour */
-   BX LR
 
+   BX LR

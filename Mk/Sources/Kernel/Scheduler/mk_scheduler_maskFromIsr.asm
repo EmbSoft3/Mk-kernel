@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file _mk_scheduler_maskFromIsr.asm
-* @brief Définition de la fonction _mk_scheduler_maskFromIsr.
-* @date 15 septembre 2026
+* @brief Definition of the _mk_scheduler_maskFromIsr function.
+* @date September 15, 2026
 *
 */
 
@@ -50,12 +50,10 @@
 .global _mk_scheduler_maskFromIsr
 _mk_scheduler_maskFromIsr:
 
-   /* Si le CPU est en mode thread, on ne fait rien */
-   /* Sinon (IPSR != 0), on exécute la fonction de masquage */
+   /* Read IPSR to check if the CPU is in Handler or Thread mode */
    MRS R2, IPSR
    CMP R2, #0
-   /* Si IPSR != 0 (Handler Mode), saut direct vers la fonction de masquage */
+   /* Branch to the masking function if IPSR != 0 (Handler mode) */
    BNE _mk_scheduler_mask
-   
-   /* Retour */
+
    BX LR

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_enableSysTick.c
-* @brief Définition de la fonction mk_scheduler_enableSysTick.
-* @date 23 mars 2018
+* @brief Definition of the mk_scheduler_enableSysTick function.
+* @date March 23, 2018
 *
 */
 
@@ -44,23 +44,16 @@
 
 void mk_scheduler_enableSysTick ( uint32_t p_mkTick )
 {
-   /* Désactivation du timer système */
+   /* Disable the system timer */
    systick_disable ( );
-
-   /* Configuration de la source d'horloge du timer système */
+   /* Configure the system timer clock source */
    systick_setClockSource ( K_SYSTICK_CLOCK_EXTERNAL );
-
-   /* Configuration de la valeur initiale du compteur */
+   /* Configure the initial counter value */
    systick_setCountValue ( p_mkTick ) ;
-
-   /* Activation de l'interruption du timer système */
+   /* Enable the system timer interrupt */
    systick_enableInterrupt ( );
-
-   /* Activation du timer système */
+   /* Enable the system timer */
    systick_enable ( );
 
-   /* Retour */
    return;
 }
-
-

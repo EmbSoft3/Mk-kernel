@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_scheduler_unmask.asm
-* @brief Définition de la fonction _mk_scheduler_unmask.
-* @date 17 juin 2018
+* @brief Definition of the _mk_scheduler_unmask function.
+* @date June 17, 2018
 *
 */
 
@@ -50,24 +50,23 @@
 .global _mk_scheduler_unmask
 _mk_scheduler_unmask:
 
-   /* Mise en forme de la valeur du masque */
+   /* Format the mask value */
    LSL R0, R0, #4
 
-   /* BUG Matériel - AT611 */
+   /* Hardware erratum - AT611 */
 
-   /* Si une interruption dont la priorité est suffisante pour causer */
-   /* une préemption se produit durant l'exécution de l'instruction MSR BASEPRI, */
-   /* alors elle sera déclenchée même si la nouvelle valeur écrite dans le registre BASEPRI est */
-   /* suffisante pour la masquer. */
+   /* If an interrupt with a priority high enough to cause preemption */
+   /* occurs during execution of the MSR BASEPRI instruction, it may */
+   /* still trigger on the immediately following instruction even if */
+   /* the new BASEPRI value masks it. */
 
-   /* La fenêtre de ce bug est valable uniquement sur l'instruction suivant l'exécution */
-   /* de MSR BASEPRI. */
+   /* The window for this erratum applies only to the instruction following */
+   /* the execution of MSR BASEPRI. */
 
-   /* Plus de détail son disponible dans le document */
-   /* Cortex-M7 Software Developers Errata Notice - Produit r0p1 - Ticket 837070 */
+   /* More details are available in the document */
+   /* Cortex-M7 Software Developers Errata Notice - Product r0p1 - Ticket 837070 */
 
-   /* Ecriture du registre BASEPRI */
+   /* Write the BASEPRI register */
    MSR BASEPRI, R0
 
-   /* Retour */
    BX LR

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_task_terminate.c
-* @brief Définition de la fonction mk_task_terminate.
-* @date 8 juil. 2018
+* @brief Definition of the mk_task_terminate function.
+* @date July 8, 2018
 *
 */
 
@@ -44,25 +44,18 @@
 
 static T_mkSVCObject* mk_task_call ( T_mkTask* p_mkTask )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_TERMINATE_FUNCTION;
-
-   /* Ecriture de l'adresse de la tâche à supprimer */
+   /* Write the address of the task to delete */
    l_svc.data [ K_MK_OFFSET_TASK_HANDLE ] = ( T_mkAddr ) ( p_mkTask );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -74,65 +67,52 @@ static T_mkSVCObject* mk_task_call ( T_mkTask* p_mkTask )
 
 T_mkCode mk_task_terminate ( T_mkTask* p_mkTask )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t l_mask, l_isr, l_right;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Si le paramètre est nul */
+   /* If the parameter is null */
    if ( p_mkTask == K_MK_NULL )
    {
-      /* La tâche qui doit être détruite est la tâche courante */
+      /* The task to be destroyed is the current task */
       p_mkTask = g_mkScheduler.currentTask;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Récupération du statut d'interruption */
+   /* Retrieve the interrupt status */
    l_isr = mk_scheduler_isr ( );
 
-   /* Récupération des droits d'exécution */
+   /* Retrieve the execution rights */
    l_right = _mk_scheduler_privileged ( );
 
-   /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+   /* If the task has sufficient rights to perform the system call */
    if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
       ( ( p_mkTask->attribute.type & K_MK_TYPE_PRIVILEGED ) == K_MK_TYPE_DEFAULT ) ) )
    {
-      /* Entrée en section critique */
-      /* La valeur du masque doit être récupérée car cette fonction peut être */
-      /* exécutée dans un vecteur d'interruption. */
-      /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+      /* Enter the critical section */
+      /* The mask value must be retrieved because this function can be */
+      /* executed in an interrupt vector. */
+      /* This function has no effect when executed in Thread mode. */
       l_mask = _mk_scheduler_maskFromIsr ( K_MK_SCHEDULER_MASK_PRIORITY );
 
-      /* Déclenchement d'une requête SVC */
+      /* Trigger an SVC request */
       l_svcPnt = mk_task_call ( p_mkTask );
 
-      /* Sortie de la section critique */
-      /* Cette fonction n'a aucun effet lorsqu'elle est exécutée en mode Thread. */
+      /* Exit the critical section */
+      /* This function has no effect when executed in Thread mode. */
       _mk_scheduler_unmaskFromIsr ( l_mask );
 
-      /* Actualisation de la variable de retour */
       l_result = l_svcPnt->result;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_RIGHT;
    }
 
-   /* Retour*/
    return ( l_result );
 }
-
-
-
