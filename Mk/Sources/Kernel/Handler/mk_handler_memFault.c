@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_memFault.c
-* @brief Définition de la fonction mk_handler_memFault.
-* @date 16 juin 2018
+* @brief Definition of the mk_handler_memFault function.
+* @date June 16, 2018
 *
 */
 
@@ -44,25 +44,21 @@
 
 void mk_handler_memFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.memFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.memFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Boucle pour toujours */
+      /* Loop forever */
       for ( ;; )
       {
 
       }
    }
 
-   /* Retour */
    return;
 }
-
-

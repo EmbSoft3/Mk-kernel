@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_trig.c
-* @brief Définition de la fonction mk_callback_trig.
-* @date 9 sept. 2020
+* @brief Definition of the mk_callback_trig function.
+* @date September 9, 2020
 *
 */
 
@@ -44,16 +44,13 @@
 
 T_mkCode mk_callback_trig ( T_mkCallback* p_mkCallback, T_mkCallbackParam* p_mkCallbackParam )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un message */
    T_mkCallbackMessage l_message;
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkCallback != K_MK_NULL ) && ( p_mkCallback->handler != K_MK_NULL ) && ( p_mkCallbackParam != K_MK_NULL ) )
    {
-      /* Configuration du message */
+      /* Configure the message */
       l_message.callback = p_mkCallback;
       l_message.arguments.param1 = p_mkCallbackParam->param1;
       l_message.arguments.param2 = p_mkCallbackParam->param2;
@@ -62,19 +59,14 @@ T_mkCode mk_callback_trig ( T_mkCallback* p_mkCallback, T_mkCallbackParam* p_mkC
       l_message.arguments.param5 = p_mkCallbackParam->param5;
       l_message.arguments.param6 = p_mkCallbackParam->param6;
       
-      /* Transmission d'un message à la tâche qui gére l'exécution des fonctions de rappel */
+      /* Send a message to the task that manages the execution of the callback functions */
       l_result = mk_mail_post ( p_mkCallback->handler->mail, &l_message, K_MK_STATE_READY, K_MK_TASK_WAIT_FOREVER );
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

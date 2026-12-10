@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_count.c
-* @brief Définition de la fonction mk_pool_count.
-* @date 17 sept. 2019
+* @brief Definition of the mk_pool_count function.
+* @date September 17, 2019
 *
 */
 
@@ -44,25 +44,18 @@
 
 uint32_t mk_pool_count ( T_mkPool* p_mkPool )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = 0;
 
-   /* Si le paramètre est valide */
+   /* If the parameter is valid */
    if ( p_mkPool != K_MK_NULL )
    {
-      /* Actualisation du résultat */
       l_result = p_mkPool->count;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-

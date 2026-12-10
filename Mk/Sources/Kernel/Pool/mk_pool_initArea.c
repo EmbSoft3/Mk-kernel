@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_initArea.c
-* @brief Définition de la fonction mk_pool_initArea.
-* @date 8 mai 2018
+* @brief Definition of the mk_pool_initArea function.
+* @date May 8, 2018
 *
 */
 
@@ -44,29 +44,20 @@
 
 T_mkCode mk_pool_initArea ( T_mkPoolArea* p_mkArea, T_mkAddr p_mkBuf, uint32_t p_mkSize )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
 
-   /* Si les paramètre sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkArea != K_MK_NULL ) && ( p_mkBuf != K_MK_NULL ) && ( p_mkSize != 0 ) )
    {
-      /* Initialisation de la structure T_mkPoolArea */
-      p_mkArea->buf  = p_mkBuf;
+      p_mkArea->buf = p_mkBuf;
       p_mkArea->currentAddr = p_mkBuf;
       p_mkArea->lastAddr = ( ( uint32_t* ) p_mkBuf + p_mkSize - 1 );
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

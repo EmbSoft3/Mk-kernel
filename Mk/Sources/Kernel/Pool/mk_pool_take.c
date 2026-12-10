@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_take.c
-* @brief Définition de la fonction mk_pool_take.
-* @date 22 juil. 2018
+* @brief Definition of the mk_pool_take function.
+* @date July 22, 2018
 *
 */
 
@@ -44,87 +44,66 @@
 
 uint32_t mk_pool_take ( T_mkTask* p_mkTask, T_mkPool* p_mkPool, T_mkAddr p_mkUnused1, T_mkAddr* p_mkResult, uint32_t p_mkUnused2 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_KO;
-
-   /* Déclaration d'une variable de retour local */
    T_mkCode l_localResult = K_MK_OK;
-
-   /* Déclaration d'une variable de travail */
    T_mkAddr l_nextBlocAddr = K_MK_NULL;
 
-   /* Ce paramètre est présent en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
 
-   /* Si au moins un élément est disponible */
+   /* If at least one element is available */
    if ( p_mkPool->current != K_MK_NULL )
    {
-      /* Le buffer des pools pouvant être non privilégié, il est nécessaire de vérifier que l'adresse du prochain */
-      /* bloc est toujours dans le buffer */
-      /* Récupération de l'adresse du prochain emplacement */
+      /* As the pool buffer can be non-privileged, it is necessary to verify that the address of the next */
+      /* block is still in the buffer */
+      /* Retrieve the address of the next location */
       l_nextBlocAddr = ( T_mkAddr ) ( ( * ( uint32_t* ) p_mkPool->current ) );
       
-      /* Si le bloc était le dernier disponible, l'adresse pointe sur K_MK_NULL */
-      /* On ne vérifie donc pas la validité de l'adresse */
+      /* If the block was the last one available, the address points to K_MK_NULL */
+      /* The validity of the address is therefore not verified */
       if ( l_nextBlocAddr != K_MK_NULL )
       {
-         /* Test de la validité de l'adresse */
+         /* Check the validity of the address */
          l_localResult = mk_call_isValidHandle ( p_mkPool->baseAddr, p_mkPool->number, ( p_mkPool->size << 2 ), l_nextBlocAddr );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si l'adresse du prochain bloc est valide */
+      /* If the address of the next block is valid */
       if ( l_localResult == K_MK_OK )
       {
-         /* Actualisation de la variable de retour */
-         /* Le résultat n'est pas écrit dans la variable utilisateur mais dans p_mkObject->handle */
+         /* The result is not written in the user variable but in p_mkObject->handle */
          *p_mkResult = p_mkPool->current;
-         
-         /* Actualisation du pointeur de blocs avec l'adresse du prochain bloc disponible */
+         /* Update the block pointer with the address of the next available block */
          p_mkPool->current = l_nextBlocAddr;
-
-         /* Actualisation du nombre de blocs mémoires disponibles dans la pool */
+         /* Update the number of available memory blocks in the pool */
          p_mkPool->count = ( uint32_t ) ( p_mkPool->count - 1 );
-
-         /* Actualisation du pointeur de synchronisation */
+         /* Update the synchronization pointer */
          p_mkTask->synchro.object = ( T_mkAddr ) p_mkPool;
 
-         /* Actualisation de la variable de retour */
          l_result = K_MK_SYNC_OK;
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_SYNC_PARAM;
       }      
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
-      /* Le résultat n'est pas écrit dans la variable utilisateur mais dans p_mkObject->handle */
+      /* The result is not written in the user variable but in p_mkObject->handle */
       *p_mkResult = K_MK_NULL;
-
-      /* Actualisation du pointeur de synchronisation */
+      /* Update the synchronization pointer */
       p_mkTask->synchro.object = K_MK_NULL;
-
-      /* Enregistrement de l'adresse du message */
+      /* Save the address of the message */
       p_mkTask->synchro.message = ( T_mkAddr ) ( p_mkResult );
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-

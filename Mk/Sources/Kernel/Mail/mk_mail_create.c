@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mail_create.c
-* @brief Définition de la fonction mk_mail_create.
-* @date 12 mai 2018
+* @brief Definition of the mk_mail_create function.
+* @date May 12, 2018
 *
 */
 
@@ -44,34 +44,24 @@
 
 static T_mkSVCObject* mk_mail_call ( T_mkPoolArea* p_mkMsgArea, uint32_t p_mkAreaType, uint32_t p_mkMsgSize, uint32_t p_mkMsgNumber )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_CREATE_MAIL_FUNCTION;
-
-   /* Ecriture de l'adresse du gestionnaire mémoire */
+   /* Write the address of the memory manager */
    l_svc.data [ K_MK_OFFSET_AREA ] = ( T_mkAddr ) ( p_mkMsgArea );
-
-   /* Ecriture du niveau de protection de la boite de messages */
+   /* Write the protection level of the message box */
    l_svc.data [ K_MK_OFFSET_AREA_TYPE ] = ( T_mkAddr ) ( p_mkAreaType );
-
-   /* Ecriture de la taille des messages de la boite */
+   /* Write the size of the messages of the box */
    l_svc.data [ K_MK_OFFSET_CHUNK_SIZE ] = ( T_mkAddr ) ( p_mkMsgSize );
-
-   /* Ecriture du nombre de messages de la boite */
+   /* Write the number of messages of the box */
    l_svc.data [ K_MK_OFFSET_CHUNK_COUNT ] = ( T_mkAddr ) ( p_mkMsgNumber );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -83,80 +73,63 @@ static T_mkSVCObject* mk_mail_call ( T_mkPoolArea* p_mkMsgArea, uint32_t p_mkAre
 
 T_mkCode mk_mail_create ( T_mkMail** p_mkMail, uint32_t p_mkAreaType, T_mkPoolArea* p_mkMsgArea, uint32_t p_mkMsgSize, uint32_t p_mkMsgNumber )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
-
-   /* Déclaration des variables de travail */
    uint32_t l_isr = 0, l_right = 0;
 
-   /* Récupération du statut d'interruption */
+   /* Retrieve the interrupt status */
    l_isr = mk_scheduler_isr ( );
 
-   /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+   /* If this function is not executed from an interrupt vector */
    if ( l_isr == K_MK_ISR_NO )
    {
-      /* Si les paramètres sont valides */
+      /* If the parameters are valid */
       if ( ( p_mkMail != K_MK_NULL ) && ( p_mkMsgArea != K_MK_NULL ) &&
            ( p_mkMsgSize != 0 ) && ( p_mkMsgNumber != 0 ) )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
          
-         /* La boite peut être créée par une tâche non privilégiée seulement si elle n'est pas protégée */
+         /* The box can be created by a non-privileged task only if it is not protected */
          if ( ( l_right == K_MK_MODE_HANDLER ) || 
             ( ( l_right == K_MK_MODE_THREAD ) && ( ( p_mkAreaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Déclenchement d'une requête SVC */
+            /* Trigger an SVC request */
             l_svcPnt = mk_mail_call ( p_mkMsgArea, p_mkAreaType, p_mkMsgSize, p_mkMsgNumber );
 
-            /* Si une boite de messages a été allouée */
+            /* If a message box has been allocated */
             if ( ( l_svcPnt->result == K_MK_OK ) && ( l_svcPnt->handle != K_MK_NULL ) )
             {
-               /* Récupération de l'adresse de la boite de messages */
+               /* Retrieve the address of the message box */
                *p_mkMail = l_svcPnt->handle;
 
-               /* Actualisation du pointeur du gestionnaire mémoire */
+               /* Update the pointer of the memory manager */
                p_mkMsgArea->currentAddr = ( uint32_t* ) ( ( uint32_t* ) p_mkMsgArea->currentAddr ) +
                                           ( p_mkMsgSize * p_mkMsgNumber );
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = l_svcPnt->result;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_ISR;
    }
 
-
-   /* Retour */
    return ( l_result );
 }
-
-

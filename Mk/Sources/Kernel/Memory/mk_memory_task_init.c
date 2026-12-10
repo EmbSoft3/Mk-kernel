@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_task_init.c
-* @brief Définition de la fonction mk_memory_init.
-* @date 16 juin 2018
+* @brief Definition of the mk_memory_init function.
+* @date June 16, 2018
 *
 */
 
@@ -44,26 +44,23 @@
 
 static T_mkCode mk_memory_initPool ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool, T_mkAddr p_mkAreaBaseAddr, uint32_t p_mkSize, uint32_t p_mkNumber )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
 
-   /* Initialisation de la zone mémoire */
+   /* Initialize the memory area */
    l_result = mk_pool_initArea ( p_mkArea, p_mkAreaBaseAddr, p_mkSize * p_mkNumber );
 
-   /* Si l'initialisation de la zone mémoire a réussi */
+   /* If the initialization of the memory area succeeded */
    if ( l_result == K_MK_OK )
    {
-      /* Création du gestionnaire d'allocation dynamique */
+      /* Create the dynamic allocation manager */
       l_result = mk_pool_init ( p_mkArea, p_mkPool, K_MK_AREA_PROTECTED, p_mkSize , p_mkNumber );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -75,17 +72,15 @@ static T_mkCode mk_memory_initPool ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool,
 
 static void mk_memory_task_init ( void )
 {
-   /* Déclaration d'un compteur */
    uint32_t l_counter;
 
-   /* Pour le nombre de tâches à créer */
+   /* For the number of tasks to create */
    for ( l_counter = 0 ; l_counter < K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS ; l_counter++ )
    {
-      /* Configuration de l'état de la tâche des tâches */
+      /* Configure the state of the task */
       g_mkTaskPool.task [ l_counter ].attribute.state = K_MK_STATE_DELETED;
    }
 
-   /* Retour */
    return;
 }
 
@@ -97,120 +92,110 @@ static void mk_memory_task_init ( void )
 
 T_mkCode mk_memory_init ( void )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
 
-   /* Initialisation des tâches du noyau */
+   /* Initialize the kernel tasks */
    l_result = mk_memory_initPool ( &g_mkTaskPool.area, &g_mkTaskPool.pool, ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], ( sizeof ( T_mkTask ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS );
 
-   /* Si aucune erreur ne s'est produite */
+   /* If no error occurred */
    if ( l_result == K_MK_OK )
    {
-      /* Positionnement des tâches allouées dans l'état 'Deleted' */
+      /* Set the allocated tasks to the 'Deleted' state */
       mk_memory_task_init ( );
 
-      /* Initialisation des gestionnaires d'allocation dynamique du noyau */
+      /* Initialize the kernel dynamic allocation managers */
       l_result = mk_memory_initPool ( &g_mkAreaPool.area, &g_mkAreaPool.pool, ( T_mkAddr ) &g_mkAreaPool.poolArea [ 0 ], ( sizeof ( T_mkPool ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS );
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des boites de messages du noyau */
+         /* Initialize the kernel message boxes */
          l_result = mk_memory_initPool ( &g_mkMailPool.area, &g_mkMailPool.pool, ( T_mkAddr ) &g_mkMailPool.mail [ 0 ], ( sizeof ( T_mkMail ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des boites de messages du noyau */
+         /* Initialize the kernel message box items */
          l_result = mk_memory_initPool ( &g_mkMailItemPool.area, &g_mkMailItemPool.pool, ( T_mkAddr ) &g_mkMailItemPool.item [ 0 ], ( sizeof ( T_mkMailItem ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_ITEMS );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des champs d'événements du noyau */
+         /* Initialize the kernel event fields */
          l_result = mk_memory_initPool ( &g_mkEventPool.area, &g_mkEventPool.pool, ( T_mkAddr ) &g_mkEventPool.event [ 0 ], ( sizeof ( T_mkEvent ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
             
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des mutex du noyau */
+         /* Initialize the kernel mutexes */
          l_result = mk_memory_initPool ( &g_mkMutexPool.area, &g_mkMutexPool.pool, ( T_mkAddr ) &g_mkMutexPool.mutex [ 0 ], ( sizeof ( T_mkMutex ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des sémaphores du noyau */
+         /* Initialize the kernel semaphores */
          l_result = mk_memory_initPool ( &g_mkSemaphorePool.area, &g_mkSemaphorePool.pool, ( T_mkAddr ) &g_mkSemaphorePool.semaphore [ 0 ], ( sizeof ( T_mkSemaphore ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des fonctions de rappel du noyau */
+         /* Initialize the kernel callback functions */
          l_result = mk_memory_initPool ( &g_mkCallbackFunctionPool.area, &g_mkCallbackFunctionPool.pool, ( T_mkAddr ) &g_mkCallbackFunctionPool.callback [ 0 ], ( sizeof ( T_mkCallback ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Initialisation des gestionnaire de rappel du noyau */
+         /* Initialize the kernel callback handlers */
          l_result = mk_memory_initPool ( &g_mkCallbackHandlerPool.area, &g_mkCallbackHandlerPool.pool, ( T_mkAddr ) &g_mkCallbackHandlerPool.handler [ 0 ], ( sizeof ( T_mkCallbackHandler ) >> 2 ), K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }

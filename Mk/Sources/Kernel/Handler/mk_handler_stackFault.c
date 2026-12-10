@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_stackFault.c
-* @brief Définition de la fonction mk_handler_stackFault.
-* @date 7 juil. 2018
+* @brief Definition of the mk_handler_stackFault function.
+* @date July 7, 2018
 *
 */
 
@@ -44,25 +44,21 @@
 
 void mk_handler_stackFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.stackFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.stackFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Boucle pour toujours */
+      /* Loop forever */
       for ( ;; )
       {
 
       }
    }
 
-   /* Retour */
    return;
 }
-
-

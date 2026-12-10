@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_stop.c
-* @brief Définition de la fonction mk_stop.
-* @date 23 mars 2018
+* @brief Definition of the mk_stop function.
+* @date March 23, 2018
 *
 */
 
@@ -44,71 +44,56 @@
 
 T_mkCode mk_stop ( void )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'une variable stockant le niveau d'exécution du processeur */
    uint32_t l_right;
 
-   /* Si le noyau est en cours d'exécution */
+   /* If the kernel is running */
    if ( g_mkScheduler.statusRegister.started == 1 )
    {
-      /* Récupération du niveau d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si les droits d'exécution sont suffisants */
+      /* If the execution rights are sufficient */
       if ( l_right == K_MK_MODE_HANDLER )
       {
-         /* Entrée en section critique */
-         /* Il n'est pas nécessaire de récupérer la valeur du masque car cette fonction ne peut pas être */
-         /* exécutée dans un vecteur d'interruption. */
+         /* Enter the critical section */
+         /* There is no need to retrieve the mask value because this function cannot */
+         /* be executed in an interrupt vector. */
          ( void ) _mk_scheduler_mask ( K_MK_SCHEDULER_MASK_PRIORITY );
 
-         /* Actualisation du registre de statut */
+         /* Update the status register */
          g_mkScheduler.statusRegister.started = 0;
-
-         /* Actualisation du registre de priorité */
+         /* Update the priority register */
          g_mkScheduler.priorityRegister = 0;
-
-         /* Actualisation du compteur de tick */
+         /* Update the tick counter */
          g_mkScheduler.tickRegister = 0;
 
-         /* Configuration de la tâche principale */
+         /* Configure the main task */
          g_mkScheduler.readyList [ 0 ].current = &g_mkScheduler.main;
 
-         /* Désactivation du timer système */
+         /* Disable the system timer */
          mk_scheduler_disableSysTick ( );
-
-         /* Désactivation de l'interruption SysTick */
+         /* Disable the SysTick interrupt */
          nvic_clearPendingException ( K_NVIC_PENDING_SYSTICK );
 
-         /* Sortie de la section critique */
+         /* Exit the critical section */
          _mk_scheduler_unmask ( K_MK_SCHEDULER_IDLE_PRIORITY );
 
-         /* Déclenchement d'un changement de contexte */
-         /* La tâche principale doit être relancée */
+         /* Trigger a context switch */
+         /* The main task must be restarted */
          nvic_setPendingException ( K_NVIC_PENDING_PENDSV );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_INIT;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

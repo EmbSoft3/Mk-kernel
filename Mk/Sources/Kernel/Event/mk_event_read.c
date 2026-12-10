@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_read.c
-* @brief Définition de la fonction mk_event_read.
-* @date 24 juin 2018
+* @brief Definition of the mk_event_read function.
+* @date June 24, 2018
 *
 */
 
@@ -44,30 +44,25 @@
 
 static uint32_t mk_event_fill ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent )
 {
-   /* Déclaration d'une variable de travail */
    uint32_t l_flag = p_mkTask->synchro.event;
 
-   /* Configuration de l'objet de synchronisation */
+   /* Configure the synchronization object */
    p_mkTask->synchro.object = ( T_mkAddr ) p_mkEvent;
 
-   /* Si le champ d'événement doit être réinitialisé */
+   /* If the event field must be reset */
    if ( ( p_mkTask->synchro.event & K_MK_EVENT_CLEAR ) == K_MK_EVENT_CLEAR )
    {
-      /* Actualisation du résultat */
+      /* Write the result and reset the flags expected by the task */
       p_mkTask->synchro.event = p_mkEvent->flag;
-
-      /* Remise à zéro des drapeaux attendus par la tâche */
       p_mkEvent->flag &= ( ~ l_flag );
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation du résultat */
+      /* Write the result */
       p_mkTask->synchro.event = p_mkEvent->flag;
    }
 
-   /* Retour */
    return ( K_MK_SYNC_OK );
 }
 
@@ -79,52 +74,44 @@ static uint32_t mk_event_fill ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent )
 
 uint32_t mk_event_read ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_KO;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Si une opération "OR" doit être effectuée */
+   /* If an "OR" operation must be performed */
    if ( ( p_mkTask->synchro.event & K_MK_EVENT_AND ) == 0 )
    {
-      /* Si la totalité des événements attendu sont positionnés */
+      /* If at least one expected event is set */
       if ( ( p_mkTask->synchro.event & ( ~K_MK_EVENT_MASK ) & p_mkEvent->flag ) > 0 )
       {
-         /* Lecture et réinitialisation du champ d'événements */
+         /* Read and reset the event field */
          l_result = mk_event_fill ( p_mkTask, p_mkEvent );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon, une opération "AND" doit être effectuée */
+   /* Otherwise, an "AND" operation must be performed */
    else
    {
-      /* Si la totalité des événements attendu sont positionnés */
+      /* If all expected events are set */
       if ( ( p_mkTask->synchro.event & p_mkEvent->flag & ( ~K_MK_EVENT_MASK ) ) == ( p_mkTask->synchro.event & ( ~K_MK_EVENT_MASK ) ) )
       {
-         /* Lecture et réinitialisation du champ d'événements */
+         /* Read and reset the event field */
          l_result = mk_event_fill ( p_mkTask, p_mkEvent );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-

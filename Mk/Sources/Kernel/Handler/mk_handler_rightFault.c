@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_rightFault.c
-* @brief Définition de la fonction mk_handler_rightFault.
-* @date 30 août 2020
+* @brief Definition of the mk_handler_rightFault function.
+* @date August 30, 2020
 *
 */
 
@@ -44,22 +44,17 @@
 
 void mk_handler_rightFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.rightFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.rightFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-
-

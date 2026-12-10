@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_alloc.c
-* @brief Définition de la fonction mk_pool_alloc.
-* @date 8 mai 2018
+* @brief Definition of the mk_pool_alloc function.
+* @date May 8, 2018
 *
 */
 
@@ -44,91 +44,77 @@
 
 T_mkAddr mk_pool_alloc ( T_mkPool* p_mkPool, uint32_t p_mkClear )
 {
-   /* Déclaration de la variable de retour */
    T_mkAddr l_result = K_MK_NULL;
-
-   /* Déclaration d'une variable de retour local */
    T_mkCode l_localResult = K_MK_OK;
-
-   /* Déclaration d'une variable temporaire */
    T_mkAddr l_tmp = K_MK_NULL;
-
-   /* Déclaration des variables de travail */
    uint32_t l_counter, l_right, l_isr;
 
-   /* Si au moins un élément est disponible */
+   /* If at least one element is available */
    if ( ( p_mkPool != K_MK_NULL ) && ( p_mkPool->current != K_MK_NULL ) && ( p_mkPool->count != 0 ) )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( ); 
       
-      /* Récupération des droits d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
-      /* ou si cette fonction est exécutée depuis un vecteur d'interruption */
+      /* If the task has sufficient rights to perform the system call */
+      /* or if this function is executed from an interrupt vector */
       if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
          ( ( p_mkPool->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
       {
-         /* Le buffer des pools pouvant être non privilégié, il est nécessaire de vérifier que l'adresse du prochain */
-         /* bloc est toujours dans le buffer */
-         /* Récupération de l'adresse du prochain emplacement */
+         /* As the pool buffer can be non-privileged, it is necessary to verify that the address of the next */
+         /* block is still in the buffer */
+         /* Retrieve the address of the next location */
          l_tmp = ( uint32_t* ) ( * ( ( uint32_t* ) p_mkPool->current ) );
 
-         /* Si le bloc était le dernier disponible, l'adresse pointe sur K_MK_NULL */
-         /* On ne vérifie donc pas la validité de l'adresse */
+         /* If the block was the last one available, the address points to K_MK_NULL */
+         /* The validity of the address is therefore not verified */
          if ( l_tmp != K_MK_NULL )
          {
-            /* Test de la validité de l'adresse */
+            /* Check the validity of the address */
             l_localResult = mk_call_isValidHandle ( p_mkPool->baseAddr, p_mkPool->number, ( p_mkPool->size << 2 ), l_tmp );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
 
-         /* Si l'adresse du prochain bloc est valide */
+         /* If the address of the next block is valid */
          if ( l_localResult == K_MK_OK )
          {
-            /* Réinitialisation du morceau de mémoire alloué */
+            /* Reset the allocated memory chunk */
             for ( l_counter = 0 ; ( l_counter < p_mkPool->size ) && ( p_mkClear == K_MK_POOL_CLEAR ) ; l_counter++ )
             {
-               /* Remise à zéro du mot courant */
+               /* Clear the current word */
                *( ( uint32_t* ) p_mkPool->current + l_counter ) = 0;
             }
 
-            /* Actualisation de la variable de retour */
+            /* Update the result */
             l_result = ( uint32_t* ) p_mkPool->current;
-
-            /* Actualisation du pointeur d'éléments */
+            /* Update the current pointer to next bloc */
             p_mkPool->current = l_tmp;
-
-            /* Actualisation du nombre de blocs mémoires disponibles dans le pool */
+            /* Update the number of available memory blocks in the pool */
             p_mkPool->count = ( uint32_t ) ( p_mkPool->count - 1 );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }   
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }

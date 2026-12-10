@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_data.c
-* @brief Définition de la fonction mk_callback_data.
-* @date 6 sept. 2020
+* @brief Definition of the callback manager data.
+* @date September 6, 2020
 *
 */
 
@@ -38,7 +38,7 @@
 
 /**
  * @fn T_mkCallbackManager g_mkPrivilegedCallbackManager
- * @brief Déclaration du manager de rappel privilégié.
+ * @brief Declaration of the privileged callback manager.
  *
  */
 
@@ -46,9 +46,8 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkCallbackManager g_mkPrivilegedCallbackManager;
 
 /**
  * @fn T_mkCallbackManager g_mkUnPrivilegedCallbackManager
- * @brief Déclaration du manager de rappel non privilégié.
+ * @brief Declaration of the unprivileged callback manager.
  *
  */
 
 K_MK_UNPRIVILEGED_BSS_MEMORY T_mkCallbackManager g_mkUnPrivilegedCallbackManager;
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex_take.c
-* @brief Définition de la fonction mk_mutex_take.
-* @date 26 mars 2018
+* @brief Definition of the mk_mutex_take function.
+* @date March 26, 2018
 *
 */
 
@@ -44,42 +44,22 @@
 
 static T_mkCode mk_mutex_call ( T_mkMutex* p_mkMutex, uint32_t p_mkTick )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_SYNCHRO_MUTEX_TAKE_FUNCTION;
-
-   /* Ecriture de l'instance du mutex */
+   /* Write the mutex instance */
    l_svc.data [ K_MK_OFFSET_SYNC_HANDLE ] = ( T_mkAddr ) ( p_mkMutex );
-
-   /* Si une temporisation doit être configurée */
-   if ( p_mkTick != 0 )
-   {
-      /* Ecriture de la durée de la temporisation */
-      l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( p_mkTick );
-   }
-
-   /* Sinon */
-   else
-   {
-      /* La temporisation est nulle */
-      l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( 0 );
-   }
-
-   /* Configuration de l'échéance du timeout */
+   /* Write the duration of the delay */
+   l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( p_mkTick );
+   /* Write the timeout deadline */
    l_svc.data [ K_MK_OFFSET_TIMEOUT ] = ( T_mkAddr ) ( 0 );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_svcPnt = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_svcPnt->result );  
 }
 
@@ -91,98 +71,80 @@ static T_mkCode mk_mutex_call ( T_mkMutex* p_mkMutex, uint32_t p_mkTick )
 
 T_mkCode mk_mutex_take ( T_mkMutex* p_mkMutex, uint32_t p_mkTick )
 {
-   /* Déclaration d'une variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t l_isr, l_right;
 
-   /* Si le paramètre est valide */
+   /* If the parameter is valid */
    if ( p_mkMutex != K_MK_NULL )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( );
 
-      /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+      /* If this function is not executed from an interrupt vector */
       if ( l_isr == K_MK_ISR_NO )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
 
-         /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+         /* If the task has sufficient rights to perform the system call */
          if ( ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
             ( ( p_mkMutex->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Si la tâche n'est pas déjà en possession d'un mutex (simplification du mécanisme d'héritage de priorité) */
+            /* If the task does not already own a mutex (simplification of the priority inheritance mechanism) */
             if ( g_mkScheduler.currentTask->synchro.mutex == K_MK_NULL )
             {
-               /* Déclenchement d'une requête SVC */
+               /* Trigger an SVC request */
                l_result = mk_mutex_call ( p_mkMutex, p_mkTick );
 
-               /*  Lorsque la tâche se reveille, deux situations peuvent se présenter : */
-               /*  - la tâche a obtenue le mutex, l'attribut "owner" du mutex pointe sur la tâche courante */
-               /*  - la tâche n'a pas obtenue le mutex, l'attribut "owner" du mutex ne pointe pas sur la tâche courante, */
-               /*    le pointeur object est nul */
+               /*  When the task wakes up, two situations can occur: */
+               /*  - the task has obtained the mutex, the "owner" attribute of the mutex points to the current task */
+               /*  - the task has not obtained the mutex, the "owner" attribute of the mutex does not point to the current task, */
+               /*    the object pointer is null */
 
-               /* Si aucune erreur ne s'est produite durant l'appel système */
+               /* If no error occurred during the system call */
                if ( l_result == K_MK_OK )
                {
-                  /* Si le mutex n'est pas vérrouillé (échéance de la temporisation) */
+                  /* If the mutex is not locked (delay expired) */
                   if ( g_mkScheduler.currentTask->synchro.object == K_MK_NULL )
                   {
-                     /* Actualisation de la variable de retour */
                      l_result = K_MK_ERROR_TIMEOUT;
                   }
 
-                  /* Sinon, le mutex est disponible */
                   else
                   {
-                     /* Ne rien faire */
+                     /* Do nothing */
                   }
                }
 
-               /* Sinon */
                else
                {
-                  /* Ne rien faire */
+                  /* Do nothing */
                }
             }
 
-            /* Sinon, la tâche possède déjà un mutex */
+            /* The task already owns a mutex */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = K_MK_ERROR_NESTED;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_ISR;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-

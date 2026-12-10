@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_restart.c
-* @brief Définition de la fonction mk_restart.
-* @date 23 mars 2018
+* @brief Definition of the mk_restart function.
+* @date March 23, 2018
 *
 */
 
@@ -44,94 +44,81 @@
 
 T_mkCode mk_restart ( uint32_t p_mkTick )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un compteur */
    uint32_t l_counter;
-
-   /* Déclaration d'une variable stockant le niveau d'exécution du processeur */
    uint32_t l_right;
 
-   /* Si le noyau est initialisé et la tâche de repos configurée */
+   /* If the kernel is initialized and the idle task is configured */
    if ( ( g_mkScheduler.statusRegister.initialized == 1 ) &&
         ( g_mkScheduler.statusRegister.started == 0 ) && ( g_mkScheduler.statusRegister.idle == 1 )  )
    {
-      /* Récupération du niveau d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si les droits d'exécution sont suffisants */
+      /* If the execution rights are sufficient */
       if ( l_right == K_MK_MODE_HANDLER )
       {
-         /* Entrée en section critique */
-         /* Il n'est pas nécessaire de récupérer la valeur du masque car cette fonction ne peut pas être */
-         /* exécutée dans un vecteur d'interruption. */
+         /* Enter the critical section */
+         /* There is no need to retrieve the mask value because this function cannot */
+         /* be executed in an interrupt vector. */
          ( void ) _mk_scheduler_mask ( K_MK_SCHEDULER_MASK_PRIORITY );
 
-         /* Reconstruction du registre de priorité */
+         /* Rebuild the priority register */
          for ( l_counter = 1 ; l_counter < ( K_MK_SCHEDULER_PRIORITY_NUMBER + 1 ) ; l_counter++ )
          {
-            /* Si des tâches sont présentes dans la liste analysée */
+            /* If tasks are present in the analyzed list */
             if ( g_mkScheduler.readyList [ l_counter ].current != K_MK_NULL )
             {
-               /* Actualisation du registre de priorité */
+               /* Update the priority register */
                g_mkScheduler.priorityRegister |= ( uint32_t ) ( 1 << ( l_counter - 1 ) );
             }
 
-            /* Sinon */
             else
             {
-               /* Ne rien faire */
+               /* Do nothing */
             }
          }
 
-         /* Référencement de la tâche de repos dans la liste des tâches */
-         /* prêtes à être exécutées */
+         /* Reference the idle task in the list of tasks */
+         /* ready to be executed */
          g_mkScheduler.readyList [ 0 ].current = &g_mkScheduler.idle;
 
-         /* Mise à jour du registre de statut */
+         /* Update the status register */
          g_mkScheduler.statusRegister.started = 1;
 
-         /* Si le timer système doit être initialisé */
+         /* If the system timer must be initialized */
          if ( p_mkTick != 0 )
          {
-            /* Configuration des valeurs de comparaison */
+            /* Configure the comparison values */
             g_mkScheduler.load.timerRegister = p_mkTick;
             g_mkScheduler.load.usTickRegister = p_mkTick;
 
-            /* Initialisation et activation du timer système */
+            /* Initialize and enable the system timer */
             mk_scheduler_enableSysTick ( p_mkTick );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
 
-         /* Sortie de la section critique */
+         /* Exit the critical section */
          _mk_scheduler_unmask ( K_MK_SCHEDULER_IDLE_PRIORITY );
 
-         /* Déclenchement d'un changement de contexte */
+         /* Trigger a context switch */
          nvic_setPendingException ( K_NVIC_PENDING_PENDSV );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_INIT;
    }
 
-   /* Retour */
    return ( l_result );
 }
-

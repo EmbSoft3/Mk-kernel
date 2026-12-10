@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_list_remove.c
-* @brief Définition de la fonction mk_list_remove.
-* @date 22 mars 2018
+* @brief Definition of the mk_list_remove function.
+* @date March 22, 2018
 *
 */
 
@@ -44,40 +44,35 @@
 
 void mk_list_remove ( T_mkList* p_mkList, T_mkTask* p_mkTask, uint32_t p_mkOffset )
 {
-   /* Si la liste comporte un seul élément */
+   /* If the list contains only one element */
    if ( p_mkList->current->next [ p_mkOffset ] == p_mkList->current )
    {
-      /* Réinitialisation du pointeur de tâche */
+      /* Reset the task pointer */
       p_mkList->current = K_MK_NULL;
    }
 
-   /* Sinon */
    else
    {
-      /* Suppression de la tâche de la liste */
+      /* Remove the task from the list */
       p_mkTask->next[ p_mkOffset ]->previous [ p_mkOffset ] = p_mkTask->previous [ p_mkOffset ];
       p_mkTask->previous[ p_mkOffset ]->next [ p_mkOffset ] = p_mkTask->next [ p_mkOffset ];
 
-      /* Si le pointeur de liste pointe sur la tâche à supprimer */
+      /* If the list pointer points to the task to remove */
       if ( p_mkList->current == p_mkTask )
       {
-         /* Réinitialisation du pointeur */
+         /* Reset the pointer */
          p_mkList->current = p_mkTask->next [ p_mkOffset ];
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Configuration des pointeurs de la tâche */
+   /* Configure the pointers of the task */
    p_mkTask->next [ p_mkOffset ] = p_mkTask;
    p_mkTask->previous [ p_mkOffset ] = p_mkTask;
 
-   /* Retour */
    return;
 }
-
-

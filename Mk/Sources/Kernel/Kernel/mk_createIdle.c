@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_createIdle.c
-* @brief Définition de la fonction mk_task_createIdle.
-* @date 22 mars 2018
+* @brief Definition of the mk_task_createIdle function.
+* @date March 22, 2018
 *
 */
 
@@ -44,52 +44,44 @@
 
 T_mkCode mk_createIdle ( uint32_t* p_mkStack, uint32_t p_mkStackSize, T_mkAddress p_mkFunction, T_mkAddr p_mkArg )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
 
-   /* Déterminination de la validité des paramètres d'entrées */
+   /* Check the validity of the input parameters */
    if ( ( p_mkStack != K_MK_NULL ) && ( p_mkFunction != K_MK_NULL ) && ( p_mkArg != K_MK_NULL ) && ( p_mkStackSize != 0 ) )
    {
-      /* Test si l'ordonnanceur est initialisé et non lancé */
+      /* Check if the scheduler is initialized and not started */
       if ( ( g_mkScheduler.statusRegister.started == 0 ) && ( g_mkScheduler.statusRegister.initialized == 1 ) )
       {
-         /* Configuration de la stack de la tâche de repos */
+         /* Configure the idle task stack */
          g_mkScheduler.idle.stack.base = &p_mkStack [ p_mkStackSize - 1 ];
          g_mkScheduler.idle.stack.end  = &p_mkStack [ 0 ];
          g_mkScheduler.idle.stack.top  = g_mkScheduler.idle.stack.base;
 
-         /* Ecriture de l'adresse de la fonction de repos */
+         /* Write the idle function address */
          g_mkScheduler.idle.function.address =  p_mkFunction;
          g_mkScheduler.idle.function.argument = p_mkArg;
 
-         /* Mise à jour du registre de statut de l'ordonnanceur */
+         /* Update the scheduler status register */
          g_mkScheduler.statusRegister.idle = 1;
 
-         /* Référencement de la tâche de repos dans la liste des tâches */
-         /* prêtes à être exécutées */
+         /* Reference the idle task in the list of tasks */
+         /* ready to be executed */
          g_mkScheduler.readyList [ 0 ].current = &g_mkScheduler.idle;
 
-         /* Initialisation du contexte de la tâche de repos */
+         /* Initialize the idle task context */
          _mk_scheduler_create ( &g_mkScheduler.idle, g_mkScheduler.idle.attribute.type );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_INIT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

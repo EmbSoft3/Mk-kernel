@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_list_add.c
-* @brief Définition de la fonction mk_list_add.
-* @date 6 mars 2018
+* @brief Definition of the mk_list_add function.
+* @date March 6, 2018
 *
 */
 
@@ -44,31 +44,27 @@
 
 void mk_list_add ( T_mkList* p_mkList, T_mkTask* p_mkTask )
 {
-   /* Si la liste est vide */
+   /* If the list is empty */
    if ( p_mkList->current == K_MK_NULL )
    {
-      /* Initialisation du pointeur de tâche courante */
-      /* La première tâche insérée dans la liste doit configurer ces */
-      /* attributs "next" et "previous" de manière à ce qu'il pointe sur elle-même. */
+      /* Initialize the current task pointer */
+      /* The first task inserted in the list must configure its */
+      /* "next" and "previous" attributes so that it points to itself. */
       p_mkList->current = p_mkTask;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Mise à jour des pointeurs "next" et "previous" de la nouvelle tâche */
+   /* Update the "next" and "previous" pointers of the new task */
    p_mkTask->previous [ K_MK_LIST_TASK ] = p_mkList->current->previous [ K_MK_LIST_TASK ];
    p_mkTask->next [ K_MK_LIST_TASK ] = p_mkList->current;
 
-   /* Mise à jour des pointeurs "next" et "previous" de la tâche courante */
+   /* Update the "next" and "previous" pointers of the current task */
    p_mkList->current->previous [ K_MK_LIST_TASK ]->next [ K_MK_LIST_TASK ] = p_mkTask;
    p_mkList->current->previous [ K_MK_LIST_TASK ] = p_mkTask;
 
-   /* Retour */
    return;
 }
-
-

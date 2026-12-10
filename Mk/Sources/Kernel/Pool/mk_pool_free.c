@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_free.c
-* @brief Définition de la fonction mk_pool_free.
-* @date 8 mai 2018
+* @brief Definition of the mk_pool_free function.
+* @date May 8, 2018
 *
 */
 
@@ -44,66 +44,54 @@
 
 T_mkCode mk_pool_free ( T_mkPool* p_mkPool, T_mkAddr p_mkAddr )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t* l_next = ( uint32_t* ) p_mkAddr, l_right, l_isr;
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkPool != K_MK_NULL ) && ( p_mkAddr != K_MK_NULL ) )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( ); 
 
-      /* Récupération des droits d'exécution */
+      /* Retrieve the execution rights */
       l_right = _mk_scheduler_privileged ( );
 
-      /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
-      /* ou si cette fonction est exécutée depuis un vecteur d'interruption */
+      /* If the task has sufficient rights to perform the system call */
+      /* or if this function is executed from an interrupt vector */
       if ( ( l_isr != K_MK_ISR_NO ) || ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
          ( ( p_mkPool->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
       {
-         /* Test de la validité de l'adresse */
+         /* Check the validity of the address */
          l_result = mk_call_isValidHandle ( p_mkPool->baseAddr, p_mkPool->number, 
             ( p_mkPool->size << 2 ), p_mkAddr );
          
-         /* Si la mémoire à désallouer est dans le buffer de la pool avec le bon alignement */
+         /* If the memory to free is in the pool buffer with the correct alignment */
          if ( l_result == K_MK_OK )
          {
-            /* Ajout du bloc mémoire en tête de chaine */
+            /* Add the memory block at the head of the chain */
             *l_next = ( uint32_t ) ( p_mkPool->current );
-
-            /* Mise à jour de l'élément de tête */
+            /* Update the head element */
             p_mkPool->current = p_mkAddr;
-
-            /* Actualisation du nombre de blocs mémoires disponibles dans la pool */
+            /* Update the number of available memory blocks in the pool */
             p_mkPool->count = ( uint32_t ) ( p_mkPool->count + 1 );
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_PARAM;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }

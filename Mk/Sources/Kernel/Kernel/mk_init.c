@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_init.c
-* @brief Définition de la fonction mk_init.
-* @date 11 mars 2018
+* @brief Definition of the mk_init function.
+* @date March 11, 2018
 *
 */
 
@@ -44,24 +44,20 @@
 
 static void mk_setPriority ( void )
 {
-   /* Configuration de la priorité du gestionnaire systick */
+   /* Configure the systick handler priority */
    nvic_setExceptionPriority ( K_NVIC_PRIORITY_SYSTICK, K_MK_SCHEDULER_BASE_PRIORITY );
-
-   /* Configuration de la priorité du gestionnaire pendsv */
+   /* Configure the pendsv handler priority */
    nvic_setExceptionPriority ( K_NVIC_PRIORITY_PENDSV, K_MK_SCHEDULER_BASE_PRIORITY );
-
-   /* Configuration de la priorité du gestionnaire memFault */
+   /* Configure the memFault handler priority */
    nvic_setExceptionPriority ( K_NVIC_PRIORITY_MEMFAULT, K_MK_SCHEDULER_MASK_PRIORITY );
-
-   /* Configuration de la priorité du gestionnaire svcall */
+   /* Configure the svcall handler priority */
    nvic_setExceptionPriority ( K_NVIC_PRIORITY_SVCALL, K_MK_SCHEDULER_SVC_PRIORITY );
 
-   /* Activation de l'interruption matériel FPU */
-   /* Si cette interruption n'est pas activée, seul les divisions par zéro des types */
-   /* non flottant sont détectées */
+   /* Enable the FPU hardware interrupt */
+   /* If this interrupt is not enabled, only divisions by zero of non-floating */
+   /* point types are detected */
    nvic_enableRequest ( K_NVIC_FPU );
 
-   /* Retour */
    return;
 }
 
@@ -73,34 +69,30 @@ static void mk_setPriority ( void )
 
 static void mk_initFloatingPoint ( uint32_t p_type )
 {
-   /* Désactivation de la FPU */
-   /* Attention, si la FPU est activée avant l'exécution de cette fonction */
-   /* alors, la désactivation de la FPU ne reconfigure pas la valeur assignée au registre */
-   /* LR lors d'une interruption. Il en résulte que la valeur 0xFFFFFFFED est appliquée à la */
-   /* place de la valeur 0xFFFFFFFD */
+   /* Disable the FPU */
+   /* Warning, if the FPU is enabled before this function is executed, */
+   /* then disabling the FPU does not reconfigure the value assigned to the LR */
+   /* register during an interrupt. As a result, the value 0xFFFFFFED is applied */
+   /* instead of the value 0xFFFFFFFD */
    _fpu_disable ( );
 
-   /* Si le noyau doit être initialisé en mode flottant */
+   /* If the kernel must be initialized in floating mode */
    if ( p_type == K_MK_MODE_FLOATING )
    {
-      /* Configuration de la méthode de préservation des registres FPU */
+      /* Configure the FPU register preservation method */
       fpu_setPreservation ( K_FPU_AUTOMATIC_STATE_PRESERVATION_ENABLED );
-
-      /* Activation de la FPU */
+      /* Enable the FPU */
       _fpu_enable ( K_FPU_ACCESS_FULL );
-
-      /* Configuration des propriétés de la FPU */
+      /* Configure the FPU properties */
       _fpu_setProperty ( K_FPU_NAN_PROPAGATION_ENABLED | K_FPU_HALF_PRECISION_IEEE_FORMAT |
                          K_FPU_FLUSH_TO_ZERO_DISABLED  | K_FPU_ROUND_TO_NEAREST );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -113,25 +105,22 @@ static void mk_initFloatingPoint ( uint32_t p_type )
 static void mk_initMainTask ( uint32_t* p_stack, uint32_t p_stackSize )
 {
   
-   /* Initialisation des attributs de la stack principale */
+   /* Initialize the main stack attributes */
     g_mkScheduler.main.stack.base = &p_stack [ p_stackSize - 1 ];
     g_mkScheduler.main.stack.end  = &p_stack [ 0 ];
     g_mkScheduler.main.stack.top  = g_mkScheduler.main.stack.base;
     g_mkScheduler.main.stack.size = p_stackSize;
 
-    /* Initialisation du pointeur SVC */
+    /* Initialize the SVC pointer */
     g_mkScheduler.main.svc = ( T_mkAddr ) &g_mkSVCMainObject;
-
-    /* Initialisation du pointeur de pool */
+    /* Initialize the pool pointer */
     g_mkScheduler.main.pool = K_MK_NULL;
-
-    /* Initialisation du propriétaire de la tâche */
+    /* Initialize the task owner */
     g_mkScheduler.main.owner = K_MK_NULL;
-
-    /* Initialisation du taux de charge du CPU */
+    /* Initialize the CPU load rate */
     g_mkScheduler.main.load.value = 0;
 
-    /* Initialisation des attributs de la tâche principale */
+    /* Initialize the main task attributes */
     g_mkScheduler.main.attribute.type = K_MK_TYPE_PRIVILEGED;
     g_mkScheduler.main.attribute.identifier = K_MK_TASK_ID_MAIN;
     g_mkScheduler.main.attribute.state = K_MK_STATE_READY;
@@ -144,7 +133,6 @@ static void mk_initMainTask ( uint32_t* p_stack, uint32_t p_stackSize )
     g_mkScheduler.main.previous[ K_MK_LIST_TASK ] = &g_mkScheduler.main;
     g_mkScheduler.main.previous[ K_MK_LIST_SYNC ] = &g_mkScheduler.main;
 
-    /* Retour */
     return;
 }
 
@@ -156,25 +144,22 @@ static void mk_initMainTask ( uint32_t* p_stack, uint32_t p_stackSize )
 
 static void mk_initIdleTask ( void )
 {
-   /* Initialisation des attributs de la stack de repos */
+   /* Initialize the idle stack attributes */
    g_mkScheduler.idle.stack.base = &g_mkIdleStack [ K_MK_TASK_IDLE_STACK_SIZE - 1 ];
    g_mkScheduler.idle.stack.end  = &g_mkIdleStack [ 0 ];
    g_mkScheduler.idle.stack.top  = g_mkScheduler.idle.stack.base;
    g_mkScheduler.idle.stack.size = K_MK_TASK_IDLE_STACK_SIZE;
 
-   /* Initialisation du pointeur SVC */
+   /* Initialize the SVC pointer */
    g_mkScheduler.idle.svc = ( T_mkAddr ) &g_mkSVCIdleObject;
-
-   /* Initialisation du pointeur de pool */
+   /* Initialize the pool pointer */
    g_mkScheduler.idle.pool = K_MK_NULL;
-
-   /* Initialisation du propriétaire de la tâche */
+   /* Initialize the task owner */
    g_mkScheduler.idle.owner = K_MK_NULL;
-
-   /* Initialisation du taux de charge du CPU */
+   /* Initialize the CPU load rate */
    g_mkScheduler.idle.load.value = 0;
 
-   /* Initialisation des attributs de la tâche de repos */
+   /* Initialize the idle task attributes */
    g_mkScheduler.idle.attribute.type = K_MK_TYPE_PRIVILEGED;
    g_mkScheduler.idle.attribute.identifier = K_MK_TASK_ID_IDLE;
    g_mkScheduler.idle.attribute.state = K_MK_STATE_READY;
@@ -187,7 +172,6 @@ static void mk_initIdleTask ( void )
    g_mkScheduler.idle.previous[ K_MK_LIST_TASK ] = &g_mkScheduler.idle;
    g_mkScheduler.idle.previous[ K_MK_LIST_SYNC ] = &g_mkScheduler.idle;
 
-   /* Retour */
    return;
 }
 
@@ -199,7 +183,7 @@ static void mk_initIdleTask ( void )
 
 static void mk_initKernelCallback ( void )
 {
-   /* Initialisation des fonctions de rappel du noyau */
+   /* Initialize the kernel callback functions */
    g_mkKernelCallback.busFault = K_MK_NULL;
    g_mkKernelCallback.handleFault = K_MK_NULL;
    g_mkKernelCallback.hardFault = K_MK_NULL;
@@ -211,7 +195,6 @@ static void mk_initKernelCallback ( void )
    g_mkKernelCallback.fpuFault = K_MK_NULL;
    g_mkKernelCallback.callbackFault = K_MK_NULL;
 
-   /* Retour */
    return;
 }
 
@@ -223,50 +206,40 @@ static void mk_initKernelCallback ( void )
 
 T_mkCode mk_init ( uint32_t p_mkType, uint32_t* p_mkStack, uint32_t p_mkStackSize )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration d'un compteur */
    uint32_t l_counter;
 
-   /* Détermination de la validité des paramètres */
+   /* Determination of the validity of the parameters */
    if ( ( p_mkStack != K_MK_NULL ) && ( p_mkStackSize != 0 ) )
    {
-      /* Déclaration d'un pointeur de liste */
       T_mkList *l_list = &g_mkScheduler.readyList [ 0 ];
 
-      /* Initialisation des gestionnaires de rappel */
+      /* Initialize the callback handlers */
       mk_initKernelCallback ( );
-
-      /* Initialisation de la tâche de repos */
+      /* Initialize the idle task */
       mk_initIdleTask ( );
-
-      /* Initialisation de la tâche principale */
+      /* Initialize the main task */
       mk_initMainTask ( p_mkStack, p_mkStackSize );
 
-      /* Initialisation de la zone d'allocation dynamique des tâches */
+      /* Initialize the dynamic task allocation area */
       l_result = mk_memory_init ( );
 
-      /* Si l'initialisation a réussi */
+      /* If the initialization has succeeded */
       if ( l_result == K_MK_OK )
       {
-         /* Pour le nombre de listes contenues dans l'ordonnanceur */
+         /* For the number of lists contained in the scheduler */
          for ( l_counter = 0 ; l_counter < ( K_MK_SCHEDULER_PRIORITY_NUMBER + 3 ) ; l_counter++ )
          {
-            /* Initialisation du pointeur de tâches */
             l_list->current = K_MK_NULL;
-
-            /* Actualisation de la liste */
             l_list++;
          }
 
-         /* Enregistrement de l'adresse de la tâche courante. */
+         /* Record the address of the current task. */
          g_mkScheduler.currentTask = &g_mkScheduler.main;
-
-         /* Initialisation du compteur de tâche */
+         /* Initialize the task counter */
          g_mkScheduler.taskCounter = 0;
 
-         /* Initialisation des registres de l'ordonnanceur */
+         /* Initialize the scheduler registers */
          g_mkScheduler.priorityRegister = 0;
          g_mkScheduler.tickRegister = 0;
          g_mkScheduler.load.cycleRegister = 0;
@@ -276,7 +249,7 @@ T_mkCode mk_init ( uint32_t p_mkType, uint32_t* p_mkStack, uint32_t p_mkStackSiz
          g_mkScheduler.load.usTickRegisterLastSum = 0;
          g_mkScheduler.load.tickRegister = 0xFFFFFFFF;
 
-         /* Initialisation du registre de statut de l'ordonnanceur */
+         /* Initialize the scheduler status register */
          g_mkScheduler.statusRegister.type = ( uint32_t ) ( p_mkType & 0x01 );
          g_mkScheduler.statusRegister.reserved = 0;
          g_mkScheduler.statusRegister.started = 0;
@@ -285,32 +258,23 @@ T_mkCode mk_init ( uint32_t p_mkType, uint32_t* p_mkStack, uint32_t p_mkStackSiz
          g_mkScheduler.statusRegister.isr = 0;
          g_mkScheduler.statusRegister.initialized = 1;
 
-         /* Configuration de la priorité des interruptions */
+         /* Configure the interrupt priorities */
          mk_setPriority ( );
 
-         /* Configuration de la FPU */
+         /* Configure the FPU */
          mk_initFloatingPoint ( p_mkType );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-
-

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_raz.c
-* @brief Définition de la fonction mk_event_raz.
-* @date 24 juin 2018
+* @brief Definition of the mk_event_raz function.
+* @date June 24, 2018
 *
 */
 
@@ -44,17 +44,13 @@
 
 uint32_t mk_event_raz ( T_mkTask* p_mkUnused1, T_mkEvent* p_mkEvent, uint32_t p_mkFlag, uint32_t p_mkUnused2, uint32_t p_mkUnused3 )
 {
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Configuration du champ d'événement */
+   /* Reset the event field */
    p_mkEvent->flag &= ( ~ p_mkFlag );
 
-   /* Retour */
    return ( K_MK_SYNC_OK );
 }
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_allocSafe.c
-* @brief Définition de la fonction mk_pool_allocSafe.
-* @date 15 juil. 2018
+* @brief Definition of the mk_pool_allocSafe function.
+* @date July 15, 2018
 *
 */
 
@@ -44,42 +44,22 @@
 
 static T_mkSVCObject* mk_pool_call ( T_mkPool* p_mkPool, uint32_t p_mkTick )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_SYNCHRO_POOL_ALLOC_FUNCTION;
-
-   /* Ecriture de l'instance de la pool */
+   /* Write the pool instance */
    l_svc.data [ K_MK_OFFSET_SYNC_HANDLE ] = ( T_mkAddr ) ( p_mkPool );
-
-   /* Si une temporisation doit être configurée */
-   if ( p_mkTick != 0 )
-   {
-      /* Ecriture de la durée de la temporisation */
-      l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( p_mkTick );
-   }
-
-   /* Sinon */
-   else
-   {
-      /* La temporisation est nulle */
-      l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( 0 );
-   }
-
-   /* Ecriture de l'échéance du timeout */
+   /* Write the duration of the delay */
+   l_svc.data [ K_MK_OFFSET_TICK ] = ( T_mkAddr ) ( p_mkTick );
+   /* Write the timeout deadline */
    l_svc.data [ K_MK_OFFSET_TIMEOUT ] = ( T_mkAddr ) ( 0 );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -91,120 +71,95 @@ static T_mkSVCObject* mk_pool_call ( T_mkPool* p_mkPool, uint32_t p_mkTick )
 
 T_mkCode mk_pool_allocSafe ( T_mkPool* p_mkPool, T_mkAddr* p_mkAddr, uint32_t p_mkClear, uint32_t p_mkTick )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
-   uint32_t l_counter, l_isr, l_right;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
-
-   /* Déclaration d'une variable stockant le résultat de l'appel système */
+   uint32_t l_counter, l_isr, l_right;
    uint32_t* l_addr = K_MK_NULL;
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkPool != K_MK_NULL ) && ( p_mkAddr != K_MK_NULL ) )
    {
-      /* Réinitialisation de la variable de retour */
+      /* Reset the return variable */
       *p_mkAddr = K_MK_NULL;
       
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( );
 
-      /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+      /* If this function is not executed from an interrupt vector */
       if ( l_isr == K_MK_ISR_NO )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
 
-         /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+         /* If the task has sufficient rights to perform the system call */
          if ( ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
             ( ( p_mkPool->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Déclenchement d'une requête SVC */
+            /* Trigger an SVC request */
             l_svcPnt = mk_pool_call ( p_mkPool, p_mkTick );
 
-            /* Lorsque la tâche se reveille, trois situations peuvent se présenter : */
-            /* - la tâche a obtenu un bloc de mémoire, le pointeur "handle" est non nul. */
-            /* - la tâche n'a pas obtenu un bloc de mémoire, le pointeur "handle" est nul */
-            /* - la pool a été supprimée, l'attribut "object" de la tâche est invalide */
+            /* When the task wakes up, three situations can occur: */
+            /* - the task has obtained a memory block, the "handle" pointer is not null. */
+            /* - the task has not obtained a memory block, the "handle" pointer is null */
+            /* - the pool has been deleted, the "object" attribute of the task is invalid */
 
-            /* Si l'appel système s'est correctement déroulé */
+            /* If the system call completed successfully */
             if ( l_svcPnt->result == K_MK_OK )
             {
-               /* Si la pool a été supprimée pendant que la tâche était bloquée */
+               /* If the pool has been deleted while the task was blocked */
                if ( g_mkScheduler.currentTask->synchro.object == K_MK_INVALID_HANDLE )
                {
-                  /* Actualisation de la variable de retour */
                   l_result = K_MK_ERROR_UNEXPECTED;
                }
 
-               /* Sinon */
                else
                {
-                  /* Si l'allocation dynamique a échoué */
+                  /* If the dynamic allocation has failed */
                   if ( ( g_mkScheduler.currentTask->synchro.object == K_MK_NULL ) || ( l_svcPnt->handle == K_MK_NULL ) )
                   {
-                     /* Actualisation de la variable de retour */
                      l_result = K_MK_ERROR_MALLOC;
                   }
 
-                  /* Sinon */
                   else
                   {
-                     /* Récupération de l'instance du bloc de mémoire allouée */
+                     /* Retrieve the instance of the allocated memory block */
                      l_addr = ( uint32_t* ) l_svcPnt->handle;
 
-                     /* Réinitialisation du morceau de mémoire alloué */
+                     /* Reset the allocated memory chunk */
                      for ( l_counter = 0 ; ( l_counter < p_mkPool->size ) &&  ( p_mkClear == K_MK_POOL_CLEAR ) ; l_counter++ )
                      {
-                        /* Remise à zéro du mot courant */
+                        /* Clear the current word */
                         *( l_addr + l_counter ) = 0;
                      }
 
-                     /* Actualisation du résultat */
+                     /* Update the result */
                      *p_mkAddr = l_addr;
                   }
                }
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = l_svcPnt->result;
             }            
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_ISR;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-
-

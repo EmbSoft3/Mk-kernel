@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_release.c
-* @brief Définition de la fonction mk_pool_release.
-* @date 22 juil. 2018
+* @brief Definition of the mk_pool_release function.
+* @date July 22, 2018
 *
 */
 
@@ -44,45 +44,36 @@
 
 uint32_t mk_pool_release ( T_mkTask* p_mkUnused1, T_mkPool* p_mkPool, T_mkAddr p_mkUnused2, T_mkAddr p_mkAddr, uint32_t p_mkUnused3 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_OK;
-   
-   /* Déclaration d'une variable de retour local */
    T_mkCode l_localResult = K_MK_OK;
 
-   /* Enregistrement de l'adresse du bloc mémoire à désallouer */
+   /* Save the address of the memory block to free */
    uint32_t* l_next = ( uint32_t* ) p_mkAddr;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Test de la validité de l'adresse */
-   /* On réinitialise le bit 0 car on ne souhaite pas retourner une erreur de droit si */
-   /* la mémoire a déjà été désallouée */
+   /* Check the validity of the address */
    l_localResult = mk_call_isValidHandle ( p_mkPool->baseAddr, p_mkPool->number, 
       ( p_mkPool->size << 2 ), p_mkAddr );
 
-   /* Si la mémoire à désallouer n'est pas dans le buffer de la pool ou si l'alignement est mauvais */
+   /* If the memory to free is not in the pool buffer or if the alignment is incorrect */
    if ( l_localResult != K_MK_OK )
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_SYNC_PARAM;
    }
 
-   /* Sinon */
    else
    {
-      /* Ajout de l'élément libéré en tête de liste */
+      /* Add the freed element at the head of the list */
       *l_next = ( uint32_t ) ( p_mkPool->current );
       p_mkPool->current = p_mkAddr;
-
-      /* Actualisation du nombre de blocs mémoires disponibles dans le pool */
+      /* Update the number of available memory blocks in the pool */
       p_mkPool->count = ( uint32_t ) ( p_mkPool->count + 1 );
    }     
 
-   /* Retour */
    return ( l_result );
 }

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_event_check.c
-* @brief Définition de la fonction mk_event_check.
-* @date 3 juil. 2018
+* @brief Definition of the mk_event_check function.
+* @date July 3, 2018
 *
 */
 
@@ -44,35 +44,27 @@
 
 uint32_t mk_event_check ( T_mkTask* p_mkTask, T_mkEvent* p_mkEvent, uint32_t p_mkUnused1, uint32_t p_mkUnused2, uint32_t p_mkUnused3 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Analyse des drapeaux positionnés dans l'événement */
+   /* Analyze the flags set in the event */
    l_result = mk_event_read ( p_mkTask, p_mkEvent, 0, 0, 0 );
 
-   /* Si l'analyse retourne un synchronisation KO */
    if ( l_result == K_MK_SYNC_KO )
    {
-      /* Actualisation de la variable de retour */
-      /* Un résultat KO, signifie qu'aucune tâche ne doit être réveillée suite */
-      /* au positionnement des drapeaux */
+      /* A KO result means that no task should be waked following */
+      /* the setting of the flags */
       l_result = K_MK_SYNC_INHIB;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

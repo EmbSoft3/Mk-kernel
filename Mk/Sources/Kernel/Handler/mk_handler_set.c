@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2023 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2023-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_set.c
-* @brief Définition de la fonction mk_handler_set.
-* @date 3 avr. 2023
+* @brief Definition of the mk_handler_set function.
+* @date April 3, 2023
 *
 */
 
@@ -44,23 +44,18 @@
 
 T_mkCode mk_handler_set ( T_mkKernelCallback* p_kernelCallback )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
 
-   /* Si le paramètre est valide */
+   /* If the parameter is valid */
    if ( p_kernelCallback != K_MK_NULL )
    {
-      /* Mise à jour de l'adresse des fonctions de rappel du noyau */
       _copy ( &g_mkKernelCallback, p_kernelCallback, sizeof ( T_mkKernelCallback ) );
    }
-   
-   /* Sinon */
+
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
-   }   
+   }
 
-   /* Retour */
    return ( l_result );
 }

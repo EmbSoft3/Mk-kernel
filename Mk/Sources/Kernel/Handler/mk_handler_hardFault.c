@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_hardFault.c
-* @brief Définition de la fonction mk_handler_hardFault.
-* @date 16 juin 2018
+* @brief Definition of the mk_handler_hardFault function.
+* @date June 16, 2018
 *
 */
 
@@ -44,24 +44,21 @@
 
 void mk_handler_hardFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.hardFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.hardFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Boucle pour toujours */
+      /* Loop forever */
       for ( ;; )
       {
 
       }
    }
-   /* Retour */
+
    return;
 }
-
-

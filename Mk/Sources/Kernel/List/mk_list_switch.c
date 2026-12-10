@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_list_switch.c
-* @brief Définition de la fonction mk_list_switch.
-* @date 19 juin 2018
+* @brief Definition of the mk_list_switch function.
+* @date June 19, 2018
 *
 */
 
@@ -44,9 +44,8 @@
 
 void mk_list_switch ( T_mkList* p_mkList, T_mkTask* p_mkTask )
 {
-   /* Actualisation du pointeur de tâches */
+   /* Update the task pointer */
    p_mkList->current = p_mkTask->next [ K_MK_LIST_TASK ];
 
-   /* Retour */
    return;
 }

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_fpuFault.c
-* @brief Définition de la fonction mk_handler_fpuFault.
-* @date 17 avr. 2023
+* @brief Definition of the mk_handler_fpuFault function.
+* @date April 17, 2023
 *
 */
 
@@ -44,26 +44,21 @@
 
 void mk_handler_fpuFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.fpuFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.fpuFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Boucle pour toujours */
+      /* Loop forever */
       for ( ;; )
       {
 
       }
    }
-   
-   /* Retour */
+
    return;
 }
-
-
-

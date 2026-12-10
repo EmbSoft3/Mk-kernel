@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_create.c
-* @brief Définition de la fonction mk_pool_create.
-* @date 23 août 2020
+* @brief Definition of the mk_pool_create function.
+* @date August 23, 2020
 *
 */
 
@@ -44,34 +44,24 @@
 
 static T_mkSVCObject* mk_pool_call ( T_mkPoolArea* p_mkArea, uint32_t p_mkAreaType, uint32_t p_mkSize, uint32_t p_mkCount )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_result;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_CREATE_POOL_FUNCTION;
-
-   /* Ecriture de l'adresse de base de la zone mémoire dédiée à la pool */
+   /* Write the base address of the memory area dedicated to the pool */
    l_svc.data [ K_MK_OFFSET_AREA ] = ( T_mkAddr ) ( p_mkArea );
-
-   /* Ecriture du niveau de protection de la pool */
+   /* Write the protection level of the pool */
    l_svc.data [ K_MK_OFFSET_AREA_TYPE ] = ( T_mkAddr ) ( p_mkAreaType );
-
-   /* Ecriture de la taille des blocs de taille fixe */
+   /* Write the size of the fixed-size blocks */
    l_svc.data [ K_MK_OFFSET_CHUNK_SIZE ] = ( T_mkAddr ) ( p_mkSize );
-
-   /* Ecriture du nombre de blocs de taille fixe */
+   /* Write the number of fixed-size blocks */
    l_svc.data [ K_MK_OFFSET_CHUNK_COUNT ] = ( T_mkAddr ) ( p_mkCount );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_result = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -83,97 +73,79 @@ static T_mkSVCObject* mk_pool_call ( T_mkPoolArea* p_mkArea, uint32_t p_mkAreaTy
 
 T_mkCode mk_pool_create ( T_mkPoolArea* p_mkArea, T_mkPool** p_mkPool, uint32_t p_mkAreaType, uint32_t p_mkSize, uint32_t p_mkCount )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur SVC */
    T_mkSVCObject* l_svcPnt;
-
-   /* Déclaration des variables de travail */
    uint32_t* l_base = 0, *l_next = 0, l_isr = 0, l_right = 0;
 
-   /* Récupération du statut d'interruption */
+   /* Retrieve the interrupt status */
    l_isr = mk_scheduler_isr ( );
 
-   /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+   /* If this function is not executed from an interrupt vector */
    if ( l_isr == K_MK_ISR_NO )
    {
-      /* Si les paramètres d'entrées sont valides */
+      /* If the input parameters are valid */
       if ( ( p_mkArea != K_MK_NULL ) && ( p_mkPool != K_MK_NULL ) && ( p_mkCount != 0 ) )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
          
-         /* La pool peut être créé par une tâche non privilégiée que si elle n'est pas protégée */
+         /* The pool can be created by a non-privileged task only if it is not protected */
          if ( ( l_right == K_MK_MODE_HANDLER ) || 
             ( ( l_right == K_MK_MODE_THREAD ) && ( ( p_mkAreaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Initialisation de la variable contenant l'adresse de base de la pool */
+            /* Initialize the variable containing the base address of the pool */
             l_base = ( uint32_t* ) ( p_mkArea->currentAddr );
             
-            /* Déclenchement d'une requête SVC */
+            /* Trigger an SVC request */
             l_svcPnt = mk_pool_call ( p_mkArea, p_mkAreaType, p_mkSize, p_mkCount );
 
-            /* Si la pool a été allouée */
+            /* If the pool has been allocated */
             if ( ( l_svcPnt->result == K_MK_OK ) && ( l_svcPnt->handle != K_MK_NULL ) )
             {
-               /* Récupération de l'instance de la pool */
+               /* Retrieve the pool instance */
                *p_mkPool = l_svcPnt->handle;
 
-               /* Détermination de l'adresse du prochain bloc disponible dans la zone mémoire */
+               /* Determine the address of the next available block in the memory area */
                p_mkArea->currentAddr = ( uint32_t* ) ( p_mkArea->currentAddr ) + ( p_mkSize * p_mkCount );
 
-               /* Réalisation du chainage des blocs de taille fixe */
-               /* La chaine est réalisée directement dans les blocs mémoire non alloués */
-               /* Pour le nombre d'objets pouvant être alloué */
+               /* Chain the fixed-size blocks */
+               /* The chain is built directly in the unallocated memory blocks */
+               /* For the number of objects that can be allocated */
                while ( p_mkCount != 0 )
                {
-                  /* Ecriture de l'adresse où se situe le prochain élément */
+                  /* Write the address of the next element */
                   *l_base = ( uint32_t ) l_next;
-
-                  /* Actualisation de la valeur du prochain élément */
+                  /* Update the value of the next element */
                   l_next = l_base;
-
-                  /* Passage à l'élément suivant */
+                  /* Move to the next element */
                   l_base = l_base + p_mkSize;
-
-                  /* Décrémentation du nombre d'objet */
+                  /* Decrement the number of objects */
                   p_mkCount--;
                }
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = l_svcPnt->result;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_ISR;
    }
 
-   /* Retour */
    return ( l_result );
 }
-

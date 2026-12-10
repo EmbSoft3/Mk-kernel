@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_nmiFault.c
-* @brief Définition de la fonction mk_handler_nmiFault.
-* @date 4 avr. 2023
+* @brief Definition of the mk_handler_nmiFault function.
+* @date April 4, 2023
 *
 */
 
@@ -44,26 +44,21 @@
 
 void mk_handler_nmiFault ( void )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.nmiFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.nmiFault ( );
    }
 
-   /* Sinon */
    else
    {
-      /* Boucle pour toujours */
+      /* Loop forever */
       for ( ;; )
       {
 
       }
    }
-   
-   /* Retour */
+
    return;
 }
-
-
-

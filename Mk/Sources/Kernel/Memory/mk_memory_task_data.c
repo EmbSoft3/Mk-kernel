@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_memory_task_data.c
-* @brief Définition des données mémoire.
-* @date 23 juin 2018
+* @brief Definition of the memory data.
+* @date June 23, 2018
 *
 */
 
@@ -38,7 +38,7 @@
 
 /**
  * @fn T_mkTaskPool g_mkTaskPool;
- * @brief Déclaration du gestionnaire mémoire contenant les tâches du noyau.
+ * @brief Declaration of the memory manager containing the kernel tasks.
  *
  */
 
@@ -46,7 +46,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkTaskPool g_mkTaskPool ;
 
 /**
  * @fn T_mkAreaPool g_mkAreaPool;
- * @brief Déclaration du gestionnaire mémoire contenant les gestionnaires d'allocation dynamique du noyau.
+ * @brief Declaration of the memory manager containing the kernel dynamic allocation managers.
  *
  */
 
@@ -54,7 +54,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkAreaPool g_mkAreaPool ;
 
 /**
  * @fn T_mkMailPool g_mkMailPool;
- * @brief Déclaration du gestionnaire mémoire contenant les boites de messages du noyau.
+ * @brief Declaration of the memory manager containing the kernel message boxes.
  *
  */
 
@@ -62,7 +62,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkMailPool g_mkMailPool ;
 
 /**
  * @fn T_mkMailItemPool g_mkMailItemPool;
- * @brief Déclaration du gestionnaire mémoire contenant les items d'une boites de messages.
+ * @brief Declaration of the memory manager containing the items of a mailbox.
  *
  */
 
@@ -70,7 +70,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkMailItemPool g_mkMailItemPool ;
 
 /**
  * @fn T_mkEventPool g_mkEventPool;
- * @brief Déclaration du gestionnaire mémoire contenant les champs d'événements du noyau.
+ * @brief Declaration of the memory manager containing the kernel event fields.
  *
  */
 
@@ -78,7 +78,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkEventPool g_mkEventPool ;
 
 /**
  * @fn T_mkMutexPool g_mkMutexPool;
- * @brief Déclaration du gestionnaire mémoire contenant les mutex du noyau.
+ * @brief Declaration of the memory manager containing the kernel mutexes.
  *
  */
 
@@ -86,7 +86,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkMutexPool g_mkMutexPool ;
 
 /**
  * @fn T_mkSemaphorePool g_mkSemaphorePool;
- * @brief Déclaration du gestionnaire mémoire contenant les sémpahores du noyau.
+ * @brief Declaration of the memory manager containing the kernel semaphores.
  *
  */
 
@@ -94,7 +94,7 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkSemaphorePool g_mkSemaphorePool ;
 
 /**
  * @fn T_mkCallbackFunctionPool g_mkCallbackFunctionPool;
- * @brief Déclaration du gestionnaire mémoire contenant les fonctions de rappel du noyau.
+ * @brief Declaration of the memory manager containing the kernel callback functions.
  *
  */
 
@@ -102,9 +102,8 @@ K_MK_PRIVILEGED_RO_MEMORY T_mkCallbackFunctionPool g_mkCallbackFunctionPool ;
 
 /**
  * @fn T_mkCallbackHandlerPool g_mkCallbackHandlerPool;
- * @brief Déclaration du gestionnaire mémoire contenant les gestionnaires de rappel du noyau.
+ * @brief Declaration of the memory manager containing the kernel callback handlers.
  *
  */
 
 K_MK_PRIVILEGED_RO_MEMORY T_mkCallbackHandlerPool g_mkCallbackHandlerPool ;
-

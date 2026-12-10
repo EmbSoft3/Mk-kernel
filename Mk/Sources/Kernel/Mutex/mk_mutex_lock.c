@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex_lock.c
-* @brief Définition de la fonction mk_mutex_lock.
-* @date 10 juin 2018
+* @brief Definition of the mk_mutex_lock function.
+* @date June 10, 2018
 *
 */
 
@@ -44,45 +44,34 @@
 
 uint32_t mk_mutex_lock ( T_mkTask* p_mkTask, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused1, T_mkAddr p_mkUnused2, uint32_t p_mkUnused3 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_KO;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
 
-   /* Si le mutex est disponible */
+   /* If the mutex is available */
    if ( p_mkMutex->lock == 0 )
    {
-      /* Mise à jour de la valeur du jeton */
+      /* Update the value of the token */
       p_mkMutex->lock = 1;
-
-      /* Actualisation des pointeurs de synchronisation */
+      /* Update the synchronization pointers */
       p_mkTask->synchro.mutex = ( T_mkAddr ) p_mkMutex;
       p_mkTask->synchro.object = ( T_mkAddr ) p_mkMutex;
-
-      /* Actualisation du propriétaire du mutex */
+      /* Update the owner of the mutex */
       p_mkMutex->owner = p_mkTask;
 
-      /* Actualisation de la variable de retour */
       l_result = K_MK_SYNC_OK;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation des pointeurs de synchronisation */
+      /* Update the synchronization pointers */
       p_mkTask->synchro.mutex = K_MK_NULL;
       p_mkTask->synchro.object = K_MK_NULL;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-
-
-

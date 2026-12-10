@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback_wait.c
-* @brief Définition de la fonction mk_callback_wait.
-* @date 9 sept. 2020
+* @brief Definition of the mk_callback_wait function.
+* @date September 9, 2020
 *
 */
 
@@ -44,26 +44,19 @@
 
 T_mkCode mk_callback_wait ( T_mkCallbackHandler* p_mkHandler, uint32_t p_mkIdentifiers, uint32_t* p_mkOutIdentifiers, uint32_t p_mkTimeout )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkHandler != K_MK_NULL ) && ( p_mkOutIdentifiers != K_MK_NULL ) )
    {
-      /* Attente du déclenchement d'une ou plusieurs fonctions de rappel */
+      /* Wait for the triggering of one or more callback functions */
       l_result = mk_event_wait ( p_mkHandler->event, p_mkIdentifiers, p_mkOutIdentifiers, p_mkTimeout );
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_data.c
-* @brief Définition de la fonction mk_handler_data.
-* @date 2 avr. 2023
+* @brief Definition of the mk_handler_data function.
+* @date April 2, 2023
 *
 */
 
@@ -38,9 +38,8 @@
 
 /**
  * @fn T_mkKernelCallback g_mkKernelCallback;
- * @brief Déclaration de la zone mémoire contenant l'adresse des fonctions de rappel du noyau.
+ * @brief Declaration of the data containing the kernel critical error handlers.
  *
  */
 
 K_MK_PRIVILEGED_RO_MEMORY T_mkKernelCallback g_mkKernelCallback ;
-

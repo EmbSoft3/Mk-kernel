@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_freeSafe.c
-* @brief Définition de la fonction mk_pool_freeSafe.
-* @date 15 juil. 2018
+* @brief Definition of the mk_pool_freeSafe function.
+* @date July 15, 2018
 *
 */
 
@@ -44,28 +44,20 @@
 
 static T_mkCode mk_pool_call ( T_mkPool* p_mkPool, T_mkAddr p_mkAddr )
 {
-   /* Déclaration d'un gestionnaire SVC */
    T_mkSVCObject l_svc;
-
-   /* Déclaration de la variable de retour */
    T_mkSVCObject* l_svcPnt;
 
-   /* Ecriture du type de l'appel système dans le gestionnaire SVC */
+   /* Write the system call type in the SVC handler */
    l_svc.type = K_MK_SYSCALL_UNBLOCK_POOL_FREE_FUNCTION;
-
-   /* Ecriture de l'instance de la pool */
+   /* Write the pool instance */
    l_svc.data [ K_MK_OFFSET_SYNC_HANDLE ] = ( T_mkAddr ) ( p_mkPool );
-
-   /* Ecriture de l'adresse du bloc de taille fixe */
+   /* Write the address of the fixed-size block */
    l_svc.data [ K_MK_OFFSET_MESSAGE ] = ( T_mkAddr* ) ( p_mkAddr );
 
-   /* Référencement de l'appel système dans le gestionnaire SVC */
+   /* Reference the system call in the SVC handler and trigger it */
    l_svcPnt = mk_svc_set ( &l_svc );
-
-   /* Déclenchement d'un appel système */
    _mk_svc_call ( );
 
-   /* Retour */
    return ( l_svcPnt->result );
 }
 
@@ -77,57 +69,45 @@ static T_mkCode mk_pool_call ( T_mkPool* p_mkPool, T_mkAddr p_mkAddr )
 
 T_mkCode mk_pool_freeSafe ( T_mkPool* p_mkPool, T_mkAddr p_mkAddr )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t l_isr, l_right;
 
-   /* Si le paramètre est valide */
+   /* If the parameters are valid */
    if ( ( p_mkPool != K_MK_NULL ) && ( p_mkAddr != K_MK_NULL ) )
    {
-      /* Récupération du statut d'interruption */
+      /* Retrieve the interrupt status */
       l_isr = mk_scheduler_isr ( );
 
-      /* Si cette fonction n'est pas exécutée depuis un vecteur d'interruption */
+      /* If this function is not executed from an interrupt vector */
       if ( l_isr == K_MK_ISR_NO )
       {
-         /* Récupération des droits d'exécution */
+         /* Retrieve the execution rights */
          l_right = _mk_scheduler_privileged ( );
 
-         /* Si la tâche possède les droits suffisants pour réaliser l'appel système */
+         /* If the task has sufficient rights to perform the system call */
          if ( ( l_right == K_MK_MODE_HANDLER ) || ( ( l_right == K_MK_MODE_THREAD ) &&
             ( ( p_mkPool->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Déclenchement d'une requête SVC */
+            /* Trigger an SVC request */
             l_result = mk_pool_call ( p_mkPool, p_mkAddr );
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_ISR;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

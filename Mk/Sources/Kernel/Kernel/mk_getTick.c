@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2019 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2019-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_getTick.c
-* @brief Définition de la fonction mk_getTick.
-* @date 22 nov. 2019
+* @brief Definition of the mk_getTick function.
+* @date November 22, 2019
 *
 */
 
@@ -44,6 +44,5 @@
 
 uint32_t mk_getTick ( void )
 {
-   /* Retour */
    return ( g_mkScheduler.tickRegister );
 }

@@ -28,9 +28,9 @@
 * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
-* @file mk_call_isPrivilegedArea.asm
-* @brief Définition de la fonction _mk_memory_isPrivilegedArea.
-* @date 29 août 2020
+* @file mk_memory_isPrivilegedArea.asm
+* @brief Definition of the _mk_memory_isPrivilegedArea function.
+* @date August 29, 2020
 *
 */
 
@@ -50,25 +50,22 @@
 .global _mk_memory_isPrivilegedArea
 _mk_memory_isPrivilegedArea:
 
-   /* Récupération des limites de l'espace non privilégié principale */
+   /* Retrieve the limits of the main non-privileged space */
    LDR R1, =K_UNPRIVILEGED_MEMORY_START_ADDR
    LDR R2, =K_UNPRIVILEGED_MEMORY_END_ADDR
 
-   /* Configuration de la valeur de retour */
+   /* Configure the return value */
    MOV R3, R0
    MOV R0, #65536 /* PROTECTED */
 
-   /* Branche si l'adresse mémoire est dans un espace privilégié */
+   /* Branch if the memory address is in a privileged space */
    CMP R3, R1
    BLO 1f
    CMP R3, R2
    BGE 1f
 
-   /* L'adresse analysée est située dans l'espace non privilégié */
+   /* The analyzed address is located in the non-privileged space */
    MOV R0, #0x0 /* UNPROTECTED */
 
    1:
-   /* Retour */
    BX LR
-
-

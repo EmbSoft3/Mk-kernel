@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_handler_callbackFault.c
-* @brief Définition de la fonction mk_handler_callbackFault.
-* @date 28 août 2018
+* @brief Definition of the mk_handler_callbackFault function.
+* @date August 28, 2018
 *
 */
 
@@ -44,21 +44,17 @@
 
 void mk_handler_callbackFault ( T_mkCode p_mkResult )
 {
-   /* Si un gestionnaire a été référencé */
+   /* If a callback handler has been referenced */
    if ( g_mkKernelCallback.callbackFault != K_MK_NULL )
    {
-      /* Exécution du gestionnaire */
+      /* Execute the callback handler */
       g_mkKernelCallback.callbackFault ( p_mkResult );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-

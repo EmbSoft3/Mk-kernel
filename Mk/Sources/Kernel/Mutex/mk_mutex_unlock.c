@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_mutex_unlock.c
-* @brief Définition de la fonction mk_mutex_unlock.
-* @date 10 juin 2018
+* @brief Definition of the mk_mutex_unlock function.
+* @date June 10, 2018
 *
 */
 
@@ -44,39 +44,30 @@
 
 uint32_t mk_mutex_unlock ( T_mkTask* p_mkUnused1, T_mkMutex* p_mkMutex, T_mkAddr p_mkUnused2, T_mkAddr p_mkUnused3, uint32_t p_mkUnused4 )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_SYNC_OK;
 
-   /* Ces paramètres sont présents en raison de la compatibilité des fonctions */
-   /* de synchronisation */
+   /* These parameters are present for the compatibility of the */
+   /* synchronization functions */
    ( void ) p_mkUnused1;
    ( void ) p_mkUnused2;
    ( void ) p_mkUnused3;
    ( void ) p_mkUnused4;
 
-   /* Si le jeton peut être libéré */
+   /* If the token can be released */
    if ( p_mkMutex->lock == 1 )
    {
-      /* Réinitialisation de l'objet de synchronisation */
+      /* Reset the synchronization object */
       p_mkMutex->owner->synchro.object = K_MK_NULL;
-
-      /* Réinitialisation de la variable de contrôle d'imbrication */
+      /* Reset the nesting control variable */
       p_mkMutex->owner->synchro.mutex = K_MK_NULL;
-
-      /* Libération du mutex */
+      /* Release the mutex */
       p_mkMutex->lock = 0;
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_SYNC_KO;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_pool_init.c
-* @brief Définition de la fonction mk_pool_init.
-* @date 8 mai 2018
+* @brief Definition of the mk_pool_init function.
+* @date May 8, 2018
 *
 */
 
@@ -44,25 +44,19 @@
 
 static void mk_pool_setAttribute ( T_mkPool* p_mkPool, uint32_t p_mkAreaType, T_mkAddr p_mkAddr, uint32_t p_mkSize, uint32_t p_mkCount )
 {
-   /* Configuration du type du gestionnaire d'allocation */
+   /* Configure the type of the allocation manager */
    p_mkPool->type = K_MK_ID_POOL | p_mkAreaType;
-
-   /* Configuration de la taille des blocs de taille fixe */
+   /* Configure the size of the fixed-size blocks */
    p_mkPool->size = p_mkSize;
-
-   /* Configuration du nombre de blocs de taille fixe pouvant être alloués */
+   /* Configure the number of fixed-size blocks that can be allocated */
    p_mkPool->count = p_mkCount;
-
-   /* Configuration du nombre total de blocs de taille fixe pouvant être alloués */
+   /* Configure the total number of fixed-size blocks that can be allocated */
    p_mkPool->number = p_mkCount;
-
-   /* Configuration de l'adresse de base du du gestionnaire d'allocation */
+   /* Configure the base address of the allocation manager */
    p_mkPool->baseAddr = p_mkAddr;
-
-   /* Configuration de la liste d'attente du gestionnaire d'allocation */
+   /* Configure the pending list of the allocation manager */
    p_mkPool->pendingList = K_MK_NULL;
 
-   /* Retour */
    return;
 }
 
@@ -74,86 +68,71 @@ static void mk_pool_setAttribute ( T_mkPool* p_mkPool, uint32_t p_mkAreaType, T_
 
 T_mkCode mk_pool_init ( T_mkPoolArea* p_mkArea, T_mkPool* p_mkPool, uint32_t p_mkAreaType, uint32_t p_mkSize, uint32_t p_mkCount )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des variables de travail */
    uint32_t* l_base = 0, *l_next = 0;
    uint64_t l_bytesNeeded = 0, l_bytesAvailable = 0;
 
-   /* Si les paramètres d'entrées sont valides */
+   /* If the input parameters are valid */
    if ( ( p_mkArea != K_MK_NULL ) && ( p_mkPool != K_MK_NULL ) && ( p_mkCount != 0 ) && ( p_mkSize != 0 ) )
    {
-      /* Initialisation de la variable contenant l'adresse de base de la pool */
+      /* Initialize the variable containing the base address of the pool */
       l_base = ( uint32_t* ) ( p_mkArea->currentAddr );
 
-      /* Si la zone mémoire peut être allouée */
+      /* If the memory area can be allocated */
       if ( p_mkArea->currentAddr <= p_mkArea->lastAddr )
       {
-         /* Vérification des arguments de l'utilisateur */
+         /* Verify the user arguments */
          l_bytesNeeded    = ( uint64_t ) 4 * ( uint64_t ) p_mkSize * ( uint64_t ) p_mkCount;
          l_bytesAvailable = ( uint64_t ) ( ( ( uint8_t* ) p_mkArea->lastAddr - ( uint8_t* ) p_mkArea->currentAddr ) + 4 );
          
-         /* Si la zone mémoire peut être allouée */
+         /* If the memory area can be allocated */
          if ( l_bytesAvailable >= l_bytesNeeded )
          {
-            /* Initialisation des attributs du gestionnaire d'allocation */
+            /* Initialize the attributes of the allocation manager */
             mk_pool_setAttribute ( p_mkPool, p_mkAreaType, p_mkArea->currentAddr, p_mkSize, p_mkCount );
 
-            /* Réinitialisation du buffer de la pool */
-            /* On écrit la valeur 0xFFFFFFFF pour indiquer que les objets de synchronisation n'ont pas été créé */
+            /* Reset the pool buffer */
+            /* Write the value 0xFFFFFFFF to indicate that the synchronization objects have not been created */
             _writeWords ( p_mkArea->currentAddr, 0xFFFFFFFF, p_mkSize * p_mkCount );
 
-            /* Détermination de l'adresse du prochain bloc disponible dans la zone mémoire */
+            /* Determine the address of the next available block in the memory area */
             p_mkArea->currentAddr = ( uint32_t* ) ( p_mkArea->currentAddr ) + ( p_mkSize * p_mkCount );
             
-            /* Réalisation du chainage des blocs de taille fixe */
-            /* La chaine est réalisée directement dans les blocs mémoire non alloués */
-            /* Pour le nombre d'objets devant être alloués */
+            /* Chain the fixed-size blocks */
+            /* The chain is built directly in the unallocated memory blocks */
+            /* For the number of objects to allocate */
             while ( p_mkCount != 0 )
             {
-               /* Configuration de l'adresse où se situe le prochain élément */
+               /* Configure the address of the next element */
                *l_base = ( uint32_t ) l_next;
-
-               /* Actualisation de la valeur du prochain élément */
+               /* Update the value of the next element */
                l_next = l_base;
-
-               /* Passage à l'élément suivant */
+               /* Move to the next element */
                l_base = l_base + p_mkSize;
-
-               /* Décrémentation du nombre d'objet */
+               /* Decrement the number of objects */
                p_mkCount--;
             }
 
-            /* Configuration de l'adresse du premier bloc de taille fixe disponible */
+            /* Configure the address of the first available fixed-size block */
             p_mkPool->current = l_base - p_mkSize;
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_MALLOC;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_MALLOC;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

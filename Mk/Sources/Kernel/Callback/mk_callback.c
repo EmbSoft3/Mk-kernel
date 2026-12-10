@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_callback.c
-* @brief Définition de la fonction mk_callback.
-* @date 6 sept. 2020
+* @brief Definition of the mk_callback function.
+* @date September 6, 2020
 *
 */
 
@@ -44,94 +44,83 @@
 
 void mk_callback ( T_mkAddr p_mkParam )
 {
-   /* Déclaration des variables de retour */
    T_mkCode l_result, l_localResult;
-
-   /* Déclaration d'un pointeur de fonction */
    T_mkCallbackFunction l_function;
-
-   /* Déclaration d'un message */
    T_mkCallbackMessage l_message;
 
-   /* Récupération de l'adresse du gestionnaire de rappel */
+   /* Retrieve the address of the callback manager */
    T_mkCallbackManager* l_manager = ( T_mkCallbackManager* ) p_mkParam;
 
-   /* Boucle pour toujours */
+   /* Loop forever */
    for ( ;; )
    {
-      /* Attendre tant qu'un nouveau message n'a pas été reçu */
+      /* Wait until a new message has been received */
       l_result = mk_mail_pend ( K_MK_NULL, l_manager->mail, &l_message, K_MK_TASK_WAIT_FOREVER );
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Détermination de la validité des instances */
+         /* Determine the validity of the instances */
          l_localResult = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkCallbackFunctionPool.callback [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS,
                                       sizeof ( T_mkCallback ), ( T_mkAddr ) l_message.callback );
 
-         /* Si l'instance est valide */
+         /* If the instance is valid */
          if ( l_localResult == K_MK_OK )
          {
-            /* Si la fonction de rappel n'a pas été détruite */
+            /* If the callback function has not been destroyed */
             if ( l_message.callback->createByAddr != K_MK_INVALID_HANDLE ) 
             {
-               /* Si la fonction de rappel est valide */
+               /* If the callback function is valid */
                if ( l_message.callback->addr != K_MK_NULL )
                {
-                  /* Récupération de l'adresse de la fonction de rappel */
+                  /* Retrieve the address of the callback function */
                   l_function = _mk_call_addrToCallback ( l_message.callback->addr );
 
-                  /* Exécution de la fonction de rappel */
+                  /* Execute the callback function */
                   l_function ( l_message.arguments.param1, l_message.arguments.param2, l_message.arguments.param3,
                               l_message.arguments.param4, l_message.arguments.param5, l_message.arguments.param6 );
 
-                  /* Signalisation de l'exécution de la fonction de rappel */
+                  /* Signal the execution of the callback function */
                   l_result = mk_event_set ( l_message.callback->handler->event, l_message.callback->identifier );
                }
 
-               /* Sinon */
                else
                {
-                  /* Ne rien faire */
+                  /* Do nothing */
                }
             }
             
-            /* Sinon */
             else
             {
-               /* Déclenchement de la routine gérant les instances invalides */
+               /* Trigger the routine handling invalid instances */
                mk_handler_handleFault ( ( T_mkAddr ) l_message.callback );
             }
          }
          
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
-            /* Le gestionnaire handleFault est appelée dans la fonction mk_call_isValidHandle */
+            /* Do nothing */
+            /* The handleFault handler is called in the mk_call_isValidHandle function */
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
 
-      /* Si une erreur s'est produite */
+      /* If an error occurred */
       if ( l_result != K_MK_OK )
       {
-         /* Exécution du gestionnaire d'erreur */
+         /* Execute the error handler */
          mk_handler_callbackFault ( l_result );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Retour */
    return;
 }
