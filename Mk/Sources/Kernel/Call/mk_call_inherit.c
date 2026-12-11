@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_inherit.c
-* @brief Définition de la fonction mk_call_inherit.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_inherit function.
+* @date June 30, 2018
 *
 */
 
@@ -44,46 +44,41 @@
 
 void mk_call_inherit ( T_mkTask* p_mkTask )
 {
-   /* Déclaration d'un pointeur de tâche */
    T_mkTask* l_owner;
 
-   /* Déclaration d'une variable stockant le type de l'objet de synchronisation */
+   /* Retrieve the type of the synchronization object */
    uint32_t l_type = mk_call_type ( p_mkTask->synchro.object ) & ( uint32_t ) ( ~K_MK_AREA_PROTECTED );
 
-   /* Cette fonction est exécutée lorsque la tâche courante n'a pas réussi à obtenir un objet de synchronisation. */
-   /* L'objet de synchronisation est stocké dans cette tâche par le biais de la fonction mk_scheduler_block. */
+   /* This function is executed when the current task has failed to obtain a synchronization object. */
+   /* The synchronization object is stored in this task through the mk_call_block function. */
 
-   /* Si l'objet de synchronisation est un mutex */
+   /* If the synchronization object is a mutex */
    if ( l_type == K_MK_ID_MUTEX )
    {
-      /* Récupération de l'adresse de la tâche propriétaire */
+      /* Retrieve the address of the owner task */
       l_owner = ( T_mkTask* ) ( * ( ( T_mkAddr* ) p_mkTask->synchro.object + 2 ) );
 
-      /* Enregistrement de l'adresse du mutex dans la tâche courante */
+      /* Store the address of the mutex in the current task */
       p_mkTask->synchro.mutex = p_mkTask->synchro.object;
 
-      /* Si un héritage de priorité doit être effectué */
+      /* If a priority inheritance must be performed */
       if ( p_mkTask->attribute.currentPriority > l_owner->attribute.currentPriority )
       {
-         /* Modification de la liste où est stocké la tâche propriétaire du mutex (liste ready et blocked) */
-         /* Si la tâche propriétaire se situe dans les autres listes alors uniquement l'attribut priorité est modifié */
+         /* Change the list in which the task owning the mutex is stored (ready and blocked lists) */
+         /* If the owner task is in the other lists, only the priority attribute is modified */
          mk_call_swapList ( l_owner, p_mkTask->attribute.currentPriority );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-

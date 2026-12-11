@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_disinherit.c
-* @brief Définition de la fonction mk_call_disinherit.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_disinherit function.
+* @date June 30, 2018
 *
 */
 
@@ -44,63 +44,54 @@
 
 void mk_call_disinherit ( T_mkList* p_mkList, T_mkTask* p_mkTask )
 {
-   /* Déclaration d'un pointeur de tâche */
    T_mkTask* l_owner;
 
-   /* Déclaration d'une variable stockant le type de l'objet de synchronisation */
+   /* Retrieve the type of the synchronization object */
    uint32_t l_type = mk_call_type ( p_mkTask->synchro.object ) & ( uint32_t ) ( ~K_MK_AREA_PROTECTED );
 
-   /* Cette fonction est exécutée par l'ordonnanceur lorsque le timeout d'une tâche bloquée est arrivé à échéance. */
-   /* Le pointeur "object" de la tâche pointe sur l'objet de synchronisation ayant mené au blocage. */
+   /* This function is executed by the scheduler when the timeout of a blocked task has expired. */
+   /* The "object" pointer of the task points to the synchronization object which led to the blocking. */
 
-   /* Si la tâche a été bloquée suite à l'échec de la prise de mutex */
+   /* If the task has been blocked following a failed attempt to take a mutex */
    if ( l_type == K_MK_ID_MUTEX )
    {
-      /* Récupération de l'adresse de la tâche propriétaire */
+      /* Retrieve the address of the owner task */
       l_owner = ( T_mkTask* ) ( *( ( T_mkAddr* ) p_mkTask->synchro.object + 2 ) );
 
-      /* Si la liste des tâches bloquées est vide et si un déshéritage de priorité doit être effectué */
+      /* If the list of blocked tasks is empty and if a priority disinheritance must be performed */
       if ( ( p_mkList->current == K_MK_NULL ) && ( l_owner->attribute.priority != l_owner->attribute.currentPriority ) )
       {
-         /* Modification de la liste où est stockée la tâche propriétaire du mutex (listes ready et blocked) */
-         /* Si aucune tâche n'est en attente du mutex, la tâche propriétaire reprend ça priorité de base */
+         /* Change the list in which the task owning the mutex is stored (ready and blocked lists) */
+         /* If no task is waiting for the mutex, the owner task retrieves its base priority */
          mk_call_swapList ( l_owner, l_owner->attribute.priority );
       }
 
-      /* Sinon */
       else
       {
-         /* Si un héritage de priorité s'est produit ou si la priorité de la tâche courante est supérieure  */
-         /* à la priorité de la tâche en tête de liste bloquée, alors la priorité de la tâche propriétaire du mutex */
-         /* doit être actualisée */
+         /* If a priority inheritance occurred and if the priority of the current task is higher */
+         /* than the priority of the task at the head of the blocked list, the priority of the task */
+         /* owning the mutex must be updated */
          if ( ( l_owner->attribute.priority != l_owner->attribute.currentPriority ) &&
               ( p_mkTask->attribute.currentPriority > p_mkList->current->attribute.currentPriority ) )
          {
-
-            /* Modification de la liste où est stockée la tâche propriétaire du mutex (listes ready et blocked) */
-            /* Si la tâche propriétaire se situe dans les autres listes alors uniquement l'attribut priorité est modifié */
+            /* Change the list in which the task owning the mutex is stored (ready and blocked lists) */
+            /* If the owner task is in the other lists, only the priority attribute is modified */
             mk_call_swapList ( l_owner, p_mkList->current->attribute.currentPriority );
          }
 
-         /* Sinon, deux cas possibles : aucun héritage de priorité ne s'est produit ou la priorité de la tâche en tête de liste  */
-         /* est supérieur ou égale à la priorité de la tâche courante */
+         /* Two cases are possible: no priority inheritance occurred, or the priority of the task */
+         /* at the head of the list is higher than or equal to the priority of the current task */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_createPool.c
-* @brief Définition de la fonction mk_call_createPool.
-* @date 23 août 2020
+* @brief Definition of the mk_call_createPool function.
+* @date August 23, 2020
 *
 */
 
@@ -44,31 +44,30 @@
 
 static void mk_call_initPool ( T_mkPool* p_mkPool, T_mkPoolArea* p_mkArea, uint32_t p_mkAreaType, uint32_t p_mkSize, uint32_t p_mkCount )
 {
-   /* Configuration du type du gestionnaire d'allocation */
+   /* Configure the type of the pool */
    p_mkPool->type = K_MK_ID_POOL | ( p_mkAreaType & K_MK_AREA_PROTECTED );
 
-   /* Configuration de l'adresse du propriétaire du gestionnaire d'allocation */
+   /* Configure the address of the owner of the pool */
    p_mkPool->createByAddr = g_mkScheduler.currentTask->owner;
 
-   /* Configuration de la taille des blocs du gestionnaire d'allocation */
+   /* Configure the size of the blocks of the pool */
    p_mkPool->size = p_mkSize;
 
-   /* Configuration du nombre de blocs pouvant être alloué dans le gestionnaire d'allocation */
+   /* Configure the number of blocks which can be allocated in the pool */
    p_mkPool->count = p_mkCount;
 
-   /* Configuration du nombre total de blocs pouvant être alloué dans le gestionnaire d'allocation */
+   /* Configure the total number of blocks which can be allocated in the pool */
    p_mkPool->number = p_mkCount;
 
-   /* Configuration de l'adresse de base du du gestionnaire d'allocation */
+   /* Configure the base address of the pool */
    p_mkPool->baseAddr = p_mkArea->currentAddr;
 
-   /* Configuration de la liste d'attente du gestionnaire d'allocation */
+   /* Configure the pending list of the pool */
    p_mkPool->pendingList = K_MK_NULL;
 
-   /* Configuration du premier élément de la pool */
+   /* Configure the first element of the pool */
    p_mkPool->current =  ( ( uint32_t* ) p_mkArea->currentAddr + ( uint32_t ) ( ( p_mkCount - 1 ) * p_mkSize ) );
 
-   /* Retour */
    return;
 }
 
@@ -80,121 +79,100 @@ static void mk_call_initPool ( T_mkPool* p_mkPool, T_mkPoolArea* p_mkArea, uint3
 
 void mk_call_createPool ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de pool */
    T_mkPool* l_pool = K_MK_NULL;
 
-   /* Déclaration d'une variable stockant l'adresse de la zone mémoire associée à la pool */
+   /* Retrieve the address of the memory area associated with the pool */
    T_mkPoolArea* l_area = p_mkObject->data [ K_MK_OFFSET_AREA ];
-
-   /* Déclaration des variables de travail */
    uint64_t l_bytesNeeded = 0, l_bytesAvailable = 0;
-
-   /* Déclaration d'une variable de travail */
    uint32_t l_privilegedArea;
 
-   /* Déclaration des variables stockant les caractéristiques de la pool */
+   /* Retrieve the characteristics of the pool */
    uint32_t l_type = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ];
    uint32_t l_size = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_CHUNK_SIZE ];
    uint32_t l_count = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_CHUNK_COUNT ];
 
-   /* Déclaration d'une variable stockant le niveau d'exécution de la tâche courante*/
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Actualisation de la variable de retour */
    p_mkObject->result = K_MK_OK;
 
-   /* Si les paramètres d'entrées sont valides */
+   /* If the input parameters are valid */
    if ( ( l_area != K_MK_NULL ) && ( l_count != 0 ) && ( l_size != 0 ) )
    {
-      /* Récupération du type de la zone où la pool sera créée*/
+      /* Retrieve the type of the area where the pool will be created */
       l_privilegedArea  = _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area );
       l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area + sizeof ( T_mkPoolArea ) - 1 );
       
-      /* Si l'argument fourni par l'utilisateur est en zone non privilégiée */
+      /* If the argument provided by the user is in a non-privileged area */
       if ( l_privilegedArea != K_MK_AREA_PROTECTED )
       {
          l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area->currentAddr );
          l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area->lastAddr );
       }
       
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }  
       
-      /* Si l'appel système a été réalisé par une tâche non privilégiée et si la pool est protégée ou son buffer en mémoire privilégiée */
+      /* If the system call was performed by a non-privileged task and if the pool is protected or its buffer is in privileged memory */
       if ( ( l_right == K_MK_MODE_THREAD ) && 
          ( ( l_privilegedArea != K_MK_AREA_UNPROTECTED ) || ( ( l_type & K_MK_AREA_PROTECTED ) == K_MK_AREA_PROTECTED ) ) )
       {
-         /* Déclenchement de la routine gérant les conflits */
+         /* Trigger the routine handling the rights errors */
          mk_handler_rightFault ( );
 
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_RIGHT;
       }
 
-      /* Sinon */
       else
       {
-         /* Si la zone mémoire peut être allouée */
+         /* If the memory area can be allocated */
          if ( l_area->currentAddr <= l_area->lastAddr )
          {
-            /* Vérification des arguments de l'utilisateur */
+            /* Check the arguments provided by the user */
             l_bytesNeeded    = ( uint64_t ) 4 * ( uint64_t ) l_size * ( uint64_t ) l_count;
             l_bytesAvailable = ( uint64_t ) ( ( ( uint8_t* ) l_area->lastAddr - ( uint8_t* ) l_area->currentAddr ) + 4 );
 
-            /* Si la zone mémoire peut être allouée */
+            /* If the memory area can be allocated */
             if ( l_bytesAvailable >= l_bytesNeeded )
             {
-               /* Allocation d'une pool dans l'espace privilégié */
+               /* Allocate a pool in the privileged space */
                l_pool = mk_pool_alloc ( &g_mkAreaPool.pool, K_MK_POOL_CLEAR );
 
-               /* Si aucune erreur ne s'est produite */
+               /* If no error occurred */
                if ( l_pool != K_MK_NULL )
                {
-                  /* Initialisation de la pool */
+                  /* Initialize the pool */
                   mk_call_initPool ( l_pool, l_area, l_type, l_size, l_count );
                }
 
-               /* Sinon */
                else
                {
-                  /* Actualisation de la variable de retour */
                   p_mkObject->result = K_MK_ERROR_MALLOC;
                }
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                p_mkObject->result = K_MK_ERROR_PARAM;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             p_mkObject->result = K_MK_ERROR_PARAM;
          }
       }
   }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Enregistrement du résultat */
+   /* Write the result */
    p_mkObject->handle = ( T_mkAddr ) l_pool;
 
-   /* Retour */
    return;
 }
-
-
-

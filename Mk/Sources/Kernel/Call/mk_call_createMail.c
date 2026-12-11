@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_createMail.c
-* @brief Définition de la fonction mk_call_createMail.
-* @date 24 août 2020
+* @brief Definition of the mk_call_createMail function.
+* @date August 24, 2020
 *
 */
 
@@ -44,19 +44,14 @@
 
 static T_mkCode mk_call_initMail ( T_mkMail* p_mkMail, uint32_t p_mkAreaType, uint32_t p_mkItemNumber, uint32_t p_mkItemSize, T_mkAddr p_mkAddr )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration des pointeurs d'items */
    T_mkMailItem* l_previousItem = K_MK_NULL, *l_newItem = K_MK_NULL;
-
-   /* Déclaration d'un compteur */
    uint32_t l_counter;
    
-   /* Initialisation des attributs de communication de la boite de messages */
+   /* Initialize the communication attributes of the message box */
    p_mkMail->unused.item = K_MK_NULL;
 
-   /* Initialisation des attribut de synchronisation de la boite de messages */
+   /* Initialize the synchronization attributes of the message box */
    p_mkMail->poster.type = K_MK_ID_MAIL | ( p_mkAreaType & K_MK_AREA_PROTECTED );
    p_mkMail->pender.type = K_MK_ID_MAIL | ( p_mkAreaType & K_MK_AREA_PROTECTED );
    p_mkMail->poster.item = K_MK_NULL;
@@ -64,66 +59,63 @@ static T_mkCode mk_call_initMail ( T_mkMail* p_mkMail, uint32_t p_mkAreaType, ui
    p_mkMail->poster.pendingList.current = K_MK_NULL;
    p_mkMail->pender.pendingList.current = K_MK_NULL;
 
-   /* Initialisation du nombre et de la taille des messages de la boite */
+   /* Initialize the number and the size of the messages of the box */
    p_mkMail->msgSize = p_mkItemSize;
    p_mkMail->msgNumber = p_mkItemNumber;
 
-   /* Initialisation de l'adresse de base de la zone de messages */
+   /* Initialize the base address of the message area */
    p_mkMail->msgAddr = p_mkAddr;
 
-   /* Initialisation de l'adresse du propriétaire de la boite */
+   /* Initialize the address of the owner of the box */
    p_mkMail->createByAddr = g_mkScheduler.currentTask->owner;
    
-   /* Vérification du nombre de messages disponibles dans la pool */
+   /* Check the number of messages available in the pool */
    if ( g_mkMailItemPool.pool.count >= p_mkItemNumber)
    {
-      /* Pour le nombre d'items devant être alloués */
+      /* For the number of items to be allocated */
       for ( l_counter = 0 ; ( l_counter < p_mkItemNumber ) && ( l_result == K_MK_OK ) ; l_counter++ )
       {
-         /* Allocation d'un item */
+         /* Allocate an item */
          l_newItem = mk_pool_alloc ( &g_mkMailItemPool.pool, K_MK_POOL_NO_CLEAR ); 
          
-         /* Si l'allocation a réussie */
+         /* If the allocation succeeded */
          if ( l_newItem != K_MK_NULL )
          {
-            /* Configuration des attributs de l'item */
+            /* Configure the attributes of the item */
             l_newItem->task = K_MK_NULL;
             l_newItem->next = K_MK_NULL;
             l_newItem->pnt = ( uint32_t* ) p_mkAddr;
                      
-            /* Si le premier item vient d'être créé */
+            /* If the first item has just been created */
             if ( l_previousItem == K_MK_NULL )
             {
-               /* Le premier item doit être enregistré dans la structure de la boite de messages */
+               /* The first item must be stored in the message box structure */
                p_mkMail->unused.item = l_newItem;
             }
 
-            /* Sinon */
             else
             {
-               /* On configure l'élément suivant du pointeur précédent */
+               /* Configure the next element of the previous pointer */
                l_previousItem->next = l_newItem;
             }
 
-            /* Enregistrement de l'adresse de l'item */
+            /* Write the address of the item */
             l_previousItem = l_newItem;
 
-            /* Actualisation de l'adresse du prochain message */
+            /* Update the address of the next message */
             p_mkAddr = ( uint32_t* ) ( ( uint32_t* ) p_mkAddr + p_mkItemSize );
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_MALLOC;
          }
       }
 
-      /* Si une erreur s'est produite */
+      /* If an error occurred */
       if ( l_result != K_MK_OK )
       {
-         /* Désallocation de la chaine d'items */
+         /* Deallocate the chain of items */
          l_previousItem = p_mkMail->unused.item;
          
          while ( l_previousItem != K_MK_NULL )
@@ -134,21 +126,17 @@ static T_mkCode mk_call_initMail ( T_mkMail* p_mkMail, uint32_t p_mkAreaType, ui
          } 
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_MALLOC;
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -160,138 +148,118 @@ static T_mkCode mk_call_initMail ( T_mkMail* p_mkMail, uint32_t p_mkAreaType, ui
 
 void mk_call_createMail ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de boite de messages */
    T_mkMail* l_mail = K_MK_NULL;
 
-   /* Déclaration d'une variable stockant l'adresse de la zone mémoire associée à la boite */
+   /* Retrieve the address of the memory area associated with the box */
    T_mkPoolArea* l_area = p_mkObject->data [ K_MK_OFFSET_AREA ];
-
-   /* Déclaration des variables de travail */
    uint64_t l_bytesNeeded = 0, l_bytesAvailable = 0;
-
-   /* Déclaration d'une variable de travail */
    uint32_t l_privilegedArea;
 
-   /* Déclaration des variables stockant les caractéristiques de la boite */
+   /* Retrieve the characteristics of the box */
    uint32_t l_type = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ];
    uint32_t l_msgSize = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_CHUNK_SIZE ];
    uint32_t l_msgNumber = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_CHUNK_COUNT ];
 
-   /* Déclaration d'une variable stockant le niveau d'exécution de la tâche courante*/
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Actualisation de la variable de retour */
    p_mkObject->result = K_MK_OK;
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( l_area != K_MK_NULL ) && ( l_msgSize != 0 ) && ( l_msgNumber != 0 ) )
    {
-      /* Récupération du type de la zone où la boite sera créée*/
+      /* Retrieve the type of the area where the box will be created */
       l_privilegedArea  = _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area );
       l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area + sizeof ( T_mkPoolArea ) - 1 );
 
-      /* Si l'argument fourni par l'utilisateur est en zone non privilégiée */
+      /* If the argument provided by the user is in a non-privileged area */
       if ( l_privilegedArea != K_MK_AREA_PROTECTED )
       {
          l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area->currentAddr );
          l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) l_area->lastAddr );
       }
       
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }      
       
-      /* Si l'appel système a été réalisé par une tâche non privilégiée et si la boite est protégée ou son buffer en mémoire privilégiée */
+      /* If the system call was performed by a non-privileged task and if the box is protected or its buffer is in privileged memory */
       if ( ( l_right == K_MK_MODE_THREAD ) && 
          ( ( l_privilegedArea != K_MK_AREA_UNPROTECTED ) || ( ( l_type & K_MK_AREA_PROTECTED ) == K_MK_AREA_PROTECTED ) ) )
       {
-         /* Déclenchement de la routine gérant les conflits */
+         /* Trigger the routine handling the rights errors */
          mk_handler_rightFault ( );
 
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_RIGHT;
       }
 
-      /* Sinon */
       else
       {
-         /* Si la zone mémoire peut être allouée */
+         /* If the memory area can be allocated */
          if ( l_area->currentAddr <= l_area->lastAddr )
          {
-            /* Vérification des arguments de l'utilisateur */
+            /* Check the arguments provided by the user */
             l_bytesNeeded    = ( uint64_t ) 4 * ( uint64_t ) l_msgSize * ( uint64_t ) l_msgNumber;
             l_bytesAvailable = ( uint64_t ) ( ( ( uint8_t* ) l_area->lastAddr - ( uint8_t* ) l_area->currentAddr ) + 4 );
 
-            /* Si la zone mémoire peut être allouée */
+            /* If the memory area can be allocated */
             if ( l_bytesAvailable >= l_bytesNeeded )
             {
-               /* Allocation d'une boite dans l'espace privilégié */
+               /* Allocate a box in the privileged space */
                l_mail = mk_pool_alloc ( &g_mkMailPool.pool, K_MK_POOL_CLEAR );
 
-               /* Si aucune erreur ne s'est produite */
+               /* If no error occurred */
                if ( l_mail != K_MK_NULL )
                {
-                  /* Initialisation de la boite de messages */
+                  /* Initialize the message box */
                   p_mkObject->result = mk_call_initMail ( l_mail, l_type, l_msgNumber, l_msgSize, l_area->currentAddr );
                   
-                  /* Si une erreur s'est produite */
+                  /* If an error occurred */
                   if ( p_mkObject->result != K_MK_OK )
                   {
-                     /* Réinitialisation de la boite de messages */
+                     /* Reset the message box */
                      _writeBytes ( ( void_t ) l_mail, 0xFF, sizeof ( T_mkMail ) );
 
-                     /* Libération de la mémoire allouée*/
+                     /* Free the allocated memory */
                      ( void ) mk_pool_free ( &g_mkMailPool.pool, ( T_mkAddr ) l_mail );
 
-                     /* Réinitialisation du résultat*/
+                     /* Reset the result */
                      l_mail = K_MK_NULL;
                   }
 
-                  /* Sinon */
                   else
                   {
-                     /* Ne rien faire */
+                     /* Do nothing */
                   }               
                }
 
-               /* Sinon */
                else
                {
-                  /* Actualisation de la variable de retour */
                   p_mkObject->result = K_MK_ERROR_MALLOC;
                }
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                p_mkObject->result = K_MK_ERROR_PARAM;
             }   
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             p_mkObject->result = K_MK_ERROR_PARAM;
          }
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Enregistrement du résultat */
+   /* Write the result */
    p_mkObject->handle = ( T_mkAddr ) l_mail;
 
-   /* Retour */
    return;
 }
-

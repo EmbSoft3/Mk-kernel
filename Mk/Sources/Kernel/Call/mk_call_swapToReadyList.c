@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_swapToReadyList.c
-* @brief Définition de la fonction mk_call_swapToReadyList.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_swapToReadyList function.
+* @date June 30, 2018
 *
 */
 
@@ -44,20 +44,17 @@
 
 void mk_call_swapToReadyList ( T_mkTask* p_mkTask, uint32_t p_mkOldPriority, uint32_t p_mkNewPriority )
 {
-   /* Suppression de la tâche de la liste des tâches prêtes à être exécutées */
+   /* Remove the task from the list of tasks ready to be executed */
    mk_list_remove ( &g_mkScheduler.readyList [ p_mkOldPriority ], p_mkTask, K_MK_LIST_TASK );
 
-   /* Si nécessaire, mise à jour du niveau de priorité courant */
+   /* If necessary, update the current priority level */
    mk_call_decreasePriority ( &g_mkScheduler.readyList [ p_mkOldPriority ], p_mkOldPriority );
 
-   /* Ajout de la tâche dans la liste des tâches prêtes à être exécutées */
+   /* Add the task to the list of tasks ready to be executed */
    mk_list_add ( &g_mkScheduler.readyList [ p_mkNewPriority ], p_mkTask );
 
-   /* Actualisation du niveau de priorité courant */
+   /* Update the current priority level */
    mk_call_increasePriority ( p_mkNewPriority );
 
-   /* Retour */
    return;
 }
-
-

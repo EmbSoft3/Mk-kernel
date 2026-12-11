@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2020 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2020-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_isProtectedTask.c
-* @brief Définition de la fonction mk_call_isProtectedTask.
-* @date 5 août 2020
+* @brief Definition of the mk_call_isProtectedTask function.
+* @date August 5, 2020
 *
 */
 
@@ -44,31 +44,25 @@
 
 uint32_t mk_call_isProtectedTask ( T_mkTask* p_mkTask, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    uint32_t l_result = K_MK_AREA_UNPROTECTED;
 
-   /* Récupération du niveau d'exécution de la tâche courante */
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Si l'appel système n'a pas été déclenché depuis une interruption et si une tâche non privilégiée tente d'agir */
-   /* sur une tâche priviligié */
+   /* If the system call was not triggered from an interrupt vector and if a non-privileged task attempts */
+   /* to act on a privileged task */
    if ( ( p_mkStatus == K_MK_ISR_NO ) && ( l_right == K_MK_MODE_THREAD ) && ( ( p_mkTask->attribute.type & K_MK_TYPE_PRIVILEGED ) == K_MK_TYPE_PRIVILEGED ) )
    {
-      /* Déclenchement de la routine gérant les conflits */
+      /* Trigger the routine handling the rights errors */
       mk_handler_rightFault ( );
 
-      /* Actualisation de la variable de retour */
       l_result = K_MK_AREA_PROTECTED;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

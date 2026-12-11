@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_createCallbackHandler.c
-* @brief Définition de la fonction mk_call_createCallbackHandler.
-* @date 6 sept. 2020
+* @brief Definition of the mk_call_createCallbackHandler function.
+* @date September 6, 2020
 *
 */
 
@@ -44,78 +44,69 @@
 
 void mk_call_createCallbackHandler ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de gestionnaire */
    T_mkCallbackHandler* l_handler = K_MK_NULL;
 
-   /* Récupération du niveau de protection du gestionnaire */
+   /* Retrieve the protection level of the handler */
    uint32_t l_areaType = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ];
 
-   /* Récupération du niveau d'exécution de la tâche courante */
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Actualisation de la variable de retour */
    p_mkObject->result = K_MK_OK;
 
-   /* Initialisation du champ d'événements */
+   /* Initialize the event field */
    p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ] = ( T_mkAddr ) l_areaType;
    p_mkObject->data [ K_MK_OFFSET_TYPE ] = ( T_mkAddr ) K_MK_ID_EVENT_MULTI;
    p_mkObject->data [ K_MK_OFFSET_PARAM_OBJECT ] = 0;
 
-   /* Création d'un champ d'événements */
+   /* Create an event field */
    mk_call_createEvent ( p_mkObject );
 
-   /* Si l'événement a été alloué */
+   /* If the event has been allocated */
    if ( p_mkObject->handle != K_MK_NULL )
    {
-      /* Allocation d'un gestionnaire dans l'espace privilégié */
+      /* Allocate a handler in the privileged space */
       l_handler = mk_pool_alloc ( &g_mkCallbackHandlerPool.pool, K_MK_POOL_CLEAR );
 
-      /* Si aucune erreur ne s'est produite */
+      /* If no error occurred */
       if ( l_handler != K_MK_NULL )
       {
-         /* Initialisation des attributs du gestionnaire de rappel */
+         /* Initialize the attributes of the callback handler */
          l_handler->type = K_MK_ID_CALLBACK_HANDLER | ( l_areaType & K_MK_AREA_PROTECTED );
          l_handler->identifier = 0;
          l_handler->event = ( T_mkEvent* ) p_mkObject->handle;
          l_handler->createByAddr = g_mkScheduler.currentTask->owner;
 
-         /* Si l'appel système a été déclenché dans un contexte privilégié */
+         /* If the system call was triggered in a privileged context */
          if ( ( l_right != K_MK_MODE_THREAD ) && ( ( l_areaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_PROTECTED ) )
          {
-            /* Ecriture de l'adresse de la boite de messages (privilégié) */
+            /* Write the address of the message box (privileged) */
             l_handler->mail = g_mkPrivilegedCallbackManager.mail;
          }
 
-         /* Sinon */
          else
          {
-            /* Ecriture de l'adresse de la boite de messages (non privilégié) */
+            /* Write the address of the message box (non-privileged) */
             l_handler->mail = g_mkUnPrivilegedCallbackManager.mail;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Libération de la mémoire allouée */
+         /* Free the allocated memory */
          ( void ) mk_pool_free ( &g_mkEventPool.pool, ( T_mkAddr ) p_mkObject->handle );
          
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_MALLOC;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Enregistrement du résultat */
+   /* Write the result */
    p_mkObject->handle = ( T_mkAddr ) l_handler;
 
-   /* Retour */
    return;
 }
-
-

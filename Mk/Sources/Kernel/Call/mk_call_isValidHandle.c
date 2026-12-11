@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_isValidHandle.c
-* @brief Définition de la fonction mk_call_isValidHandle.
-* @date 26 août 2020
+* @brief Definition of the mk_call_isValidHandle function.
+* @date August 26, 2020
 *
 */
 
@@ -44,7 +44,7 @@
 
 static uint32_t mk_call_modulo ( uint32_t p_value, uint32_t p_modulo )
 {
-   /* Détermination de la valeur du modulo */
+   /* Determine the value of the modulo */
    return ( p_value - ( ( p_value / p_modulo ) * p_modulo ) );
 }
 
@@ -56,54 +56,44 @@ static uint32_t mk_call_modulo ( uint32_t p_value, uint32_t p_modulo )
 
 T_mkCode mk_call_isValidHandle ( T_mkAddr p_mkAreaAddr, uint32_t p_mkHandleNumber, uint32_t p_mkHandleSize, T_mkAddr p_mkHandle )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_ERROR_PARAM;
-
-   /* Déclaration d'une variable de travail */
    uint32_t l_modulo;
 
-   /* Si l'adresse de l'instance est situé dans la pool */
+   /* If the address of the instance is located in the pool */
    if ( ( p_mkHandle >= p_mkAreaAddr ) &&
       ( ( uint8_t* ) p_mkHandle < ( ( uint8_t* ) p_mkAreaAddr + p_mkHandleNumber * p_mkHandleSize ) ) )
    {
-      /* Vérification de l'alignement de l'adresse */
+      /* Check the alignment of the address */
       l_modulo = mk_call_modulo ( ( uint32_t ) p_mkHandle - ( uint32_t ) p_mkAreaAddr, p_mkHandleSize );
 
-      /* Si l'adresse est alignée */
+      /* If the address is aligned */
       if ( l_modulo == 0 )
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_OK;
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si l'instance n'est pas valide */
+   /* If the instance is not valid */
    if ( l_result == K_MK_ERROR_PARAM )
    {
-      /* Déclenchement de la routine gérant les paramètres invalides */
+      /* Trigger the routine handling invalid instances */
       mk_handler_handleFault ( p_mkHandle );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
-
-

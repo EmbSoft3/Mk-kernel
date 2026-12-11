@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_getTaskAttribute.c
-* @brief Définition de la fonction mk_call_getTaskAttribute.
-* @date 22 août 2020
+* @brief Definition of the mk_call_getTaskAttribute function.
+* @date August 22, 2020
 *
 */
 
@@ -44,43 +44,36 @@
 
 void mk_call_getTaskAttribute ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the address of the task */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Déclaration d'un variable stockant l'offset de l'attribut à récupérer */
+   /* Retrieve the offset of the requested attribute */
    uint32_t l_offset = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_ARG ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Si l'offset est valide */
+      /* If the offset is valid */
       if ( ( l_offset <= K_MK_CURRENT_PRIORITY ) )
       {
-         /* Récupération de l'adresse de l'attribut demandé */
+         /* Retrieve the value of the requested attribute */
          p_mkObject->handle = ( T_mkAddr ) ( uint32_t ) ( * ( uint32_t* ) ( ( &l_task->attribute.identifier ) + l_offset ) );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-
-

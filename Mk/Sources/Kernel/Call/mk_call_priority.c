@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_priority.c
-* @brief Définition de la fonction mk_call_priority.
-* @date 7 juil. 2018
+* @brief Definition of the mk_call_priority function.
+* @date July 7, 2018
 *
 */
 
@@ -44,27 +44,26 @@
 
 static void mk_call_modifyPriority ( T_mkTask* p_mkTask, uint32_t p_mkNewPriority )
 {
-   /* Déclaration d'une variable stockant la valeur de l'ancienne priorité */
+   /* Retrieve the old priority of the task */
    uint32_t l_oldPriority = p_mkTask->attribute.priority;
 
-   /* Configuration de la nouvelle priorité */
+   /* Configure the new priority */
    p_mkTask->attribute.priority = p_mkNewPriority;
    p_mkTask->attribute.currentPriority = p_mkNewPriority;
 
-   /* Si la tâche est dans la liste des tâches prêtes à être exécutées */
+   /* If the task is in the list of tasks ready to be executed */
    if ( ( p_mkTask->attribute.state & K_MK_STATE_READY ) == K_MK_STATE_READY )
    {
-      /* Permutation de liste */
+      /* Swap the task between the ready lists */
       mk_call_swapToReadyList ( p_mkTask, l_oldPriority, p_mkNewPriority );
    }
 
-   /* Sinon, la tâche est suspendue ou temporisée */
+   /* The task is suspended or delayed */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -76,57 +75,51 @@ static void mk_call_modifyPriority ( T_mkTask* p_mkTask, uint32_t p_mkNewPriorit
 
 static void mk_call_executePriority ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable stockant l'adresse de la tâche dont la priorité doit */
-   /* être modifiée */
+   /* Retrieve the address of the task whose priority must be modified */
    T_mkTask* l_task = p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Déclaration d'une variable stockant la valeur de la nouvelle priorité */
+   /* Retrieve the new priority */
    uint32_t l_newPriority = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_PRIORITY ];
 
-   /* Déclaration d'une variable stockant le niveau de priorité maximal de l'ordonnanceur */
+   /* Retrieve the maximum priority level of the scheduler */
    uint32_t l_schedulerPriority = _mk_scheduler_priority ( );
 
-   /* Analyse des droits de la tâche qui a exécutée l'appel système */
+   /* Retrieve the execution rights */
    uint32_t l_result = mk_call_isProtectedTask ( l_task, p_mkStatus );
 
-   /* Si l'appel système peut être exécuté */
+   /* If the task has sufficient rights to perform the system call */
    if ( l_result == K_MK_AREA_UNPROTECTED )
    {
-      /* Si la tâche n'a pas subit d'héritage de priorité */
+      /* If the task has not undergone a priority inheritance */
       if ( l_task->attribute.priority == l_task->attribute.currentPriority )
       {
-         /* Modification de la priorité de la tâche */
+         /* Modify the priority of the task */
          mk_call_modifyPriority ( l_task, l_newPriority );
 
-         /* Si un changement de contexte doit être effectué */
+         /* If a context switch must be performed */
          if ( l_newPriority > l_schedulerPriority )
          {
-            /* Lancement d'un changement de contexte */
+            /* Trigger a context switch */
             mk_scheduler_pend ( p_mkStatus );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -138,42 +131,36 @@ static void mk_call_executePriority ( T_mkSVCObject* p_mkObject, uint32_t p_mkSt
 
 void mk_call_priority ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the address of the task */
    T_mkTask* l_task = p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Si la tâche dont la priorité doit être modifiée n'est pas en possession d'un mutex (permet de ne pas gérer */
-      /* le mécanisme d'héritage de priorité) et si l'état de la tâche dont la priorité doit être modifiée est */
-      /* READY, DELAYED ou SUSPENDED */
+      /* If the task whose priority must be modified does not own a mutex (this avoids handling */
+      /* the priority inheritance mechanism) and if its state is READY, DELAYED or SUSPENDED */
+      /* (a blocked task is rejected) */
       if ( ( l_task->synchro.mutex == K_MK_NULL ) && ( ( l_task->attribute.state & K_MK_STATE_READY_DELAYED_SUSPENDED ) > 0 ) &&
          ( ( l_task->attribute.state & K_MK_STATE_BLOCKED ) == 0 ) )
       {
-         /* Exécution de la séquence de modification de la priorité */
+         /* Execute the priority modification sequence */
          mk_call_executePriority ( p_mkObject, p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-

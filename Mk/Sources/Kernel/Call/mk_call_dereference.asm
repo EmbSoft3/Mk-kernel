@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2024 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2024-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file _mk_call_dereference.asm
-* @brief Déclaration des fonctions de déréférencement.
-* @date 2 mai 2024
+* @brief Declaration of the dereferencing functions.
+* @date May 2, 2024
 *
 */
 
@@ -182,6 +182,5 @@ _mk_call_poolTakeToAddr:
 .global _mk_call_poolReleaseToAddr
 _mk_call_poolReleaseToAddr:
 
-    /* Conversion implicite de l'argument R0 */
+    /* Implicit conversion of the R0 argument */
     BX LR
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_delay.c
-* @brief Définition de la fonction mk_call_delay.
-* @date 14 oct. 2018
+* @brief Definition of the mk_call_delay function.
+* @date October 14, 2018
 *
 */
 
@@ -44,27 +44,26 @@
 
 static void mk_call_executeDelay ( T_mkTask* p_mkTask, uint32_t p_mkTick, uint32_t p_mkWakeTime, uint32_t p_mkStatus )
 {
-   /* Configuration des attributs de la temporisation */
+   /* Configure the delay attributes */
    p_mkTask->tick.count = p_mkTick;
    p_mkTask->tick.timeout = p_mkWakeTime;
    p_mkTask->tick.refTime = p_mkWakeTime;
 
-   /* Configuration des attributs de la tâche */
+   /* Configure the task attributes */
    p_mkTask->attribute.state = K_MK_STATE_DELAYED;
 
-   /* Suppression de la tâche courante de la liste des tâches prêtes à être exécutées */
+   /* Remove the current task from the list of tasks ready to be executed */
    mk_list_remove ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask, K_MK_LIST_TASK );
 
-   /* Modification du niveau de priorité si nécessaire */
+   /* Update the priority level if necessary */
    mk_call_decreasePriority ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask->attribute.currentPriority );
 
-   /* Ajout de la tâche courante dans la liste des tâches temporisées */
+   /* Add the current task to the list of delayed tasks */
    mk_list_addTimeout ( &g_mkScheduler.delayList, p_mkTask );
 
-   /* Déclenchement d'un changement de contexte */
+   /* Trigger a context switch */
    mk_scheduler_pend ( p_mkStatus );
 
-   /* Retour */
    return;
 }
 
@@ -76,68 +75,61 @@ static void mk_call_executeDelay ( T_mkTask* p_mkTask, uint32_t p_mkTick, uint32
 
 void mk_call_delay ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the address of the current task */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_CURRENT ];
 
-   /* Déclaration d'une variable stockant le tick de réveil de la tâche */
+   /* Determine the wake-up tick of the task */
    uint32_t l_wakeTime = g_mkScheduler.currentTask->tick.refTime + ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TICK ];
 
-      /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Si la valeur du timeout ne se situe pas dans un autre espace borné */
+      /* If the timeout value is not located in another bounded space */
       if ( ( l_wakeTime > g_mkScheduler.currentTask->tick.refTime ) )
       {
-         /* Si le timeout demandé est dépassé */
+         /* If the requested timeout is exceeded */
          if ( ( g_mkScheduler.tickRegister < g_mkScheduler.currentTask->tick.refTime ) || ( g_mkScheduler.tickRegister >= l_wakeTime ) )
          {
-            /* La tâche ne doit pas être temporisée */
-            /* Actualisation du tick de référence */
+            /* The task must not be delayed */
+            /* Update the reference tick */
             l_task->tick.refTime = g_mkScheduler.tickRegister;
          }
 
-         /* Sinon */
          else
          {
-            /* Exécution de la séquence de temporisation */
+            /* Execute the delay sequence */
             mk_call_executeDelay ( p_mkObject->data [ K_MK_OFFSET_TASK_CURRENT ], ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TICK ],
                                  l_wakeTime, p_mkStatus );
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Si le timeout demandé est dépassé */
+         /* If the requested timeout is exceeded */
          if ( ( g_mkScheduler.tickRegister < g_mkScheduler.currentTask->tick.refTime ) && ( g_mkScheduler.tickRegister >= l_wakeTime ) )
          {
-            /* La tâche ne doit pas être temporisée */
-            /* Actualisation du tick de référence */
+            /* The task must not be delayed */
+            /* Update the reference tick */
             l_task->tick.refTime = g_mkScheduler.tickRegister;
          }
 
-         /* Sinon */
          else
          {
-            /* Exécution de la séquence de temporisation */
+            /* Execute the delay sequence */
             mk_call_executeDelay ( p_mkObject->data [ K_MK_OFFSET_TASK_CURRENT ], ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TICK ],
                                  l_wakeTime, p_mkStatus );
          }
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-

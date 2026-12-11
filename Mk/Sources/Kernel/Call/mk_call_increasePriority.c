@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_increasePriority.c
-* @brief Définition de la fonction mk_call_increasePriority.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_increasePriority function.
+* @date June 30, 2018
 *
 */
 
@@ -44,11 +44,8 @@
 
 void mk_call_increasePriority ( uint32_t p_mkPriority )
 {
-   /* Actualisation du registre de priorité de l'ordonnanceur */
+   /* Update the priority register of the scheduler */
    g_mkScheduler.priorityRegister |= ( uint32_t ) ( 1 << ( p_mkPriority - 1 ) );
 
-   /* Retour */
    return;
 }
-
-

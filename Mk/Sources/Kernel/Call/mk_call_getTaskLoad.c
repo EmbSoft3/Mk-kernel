@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_getTaskLoad.c
-* @brief Définition de la fonction mk_call_getTaskLoad.
-* @date 19 nov. 2026
+* @brief Definition of the mk_call_getTaskLoad function.
+* @date November 19, 2026
 *
 */
 
@@ -44,52 +44,46 @@
 
 void mk_call_getTaskLoad ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the address of the task */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Initialisation du résultat */
+   /* Initialize the result */
    p_mkObject->handle = ( T_mkAddr ) ( uint32_t ) 0;
 
-   /* Si le taux de charge de la tâche de repos est demandé */
+   /* If the CPU load of the idle task is requested */
+   /* The idle task is not in the task pool. It is handled separately so that the address check below does not reject it */
    if ( l_task == &g_mkScheduler.idle )
    {
-      /* Réinitialisation de la variable de retour */
+      /* Reset the return variable */
       p_mkObject->result = K_MK_OK;
    }
 
-   /* Sinon */
    else
    {
-      /* Vérification de la validité de l'adresse */
+      /* Check the validity of the address */
       p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                    sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
    }
 
-   /* Si l'instance est valide */
+   /* If the instance is valid */
    if ( p_mkObject->result == K_MK_OK )
    {
-      /* Si le taux de charge peut être calculé */
+      /* If the CPU load can be computed */
       if ( g_mkScheduler.load.usTickRegisterLastSum != 0 )
       {
-         /* Détermination du taux de charge CPU de la tâche */
          p_mkObject->handle = ( T_mkAddr ) ( uint32_t ) ( ( l_task->load.lastValue * 100 ) / ( g_mkScheduler.load.usTickRegisterLastSum ) );
-      } 
-      
-      /* Sinon */
+      }
+
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-

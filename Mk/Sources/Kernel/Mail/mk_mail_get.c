@@ -132,7 +132,7 @@ uint32_t mk_mail_get ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPender, T_mkMail
    if ( ( p_mkStatus == K_MK_ISR_NO ) && ( l_area != K_MK_AREA_UNPROTECTED ) &&
          ( ( p_mkTask->attribute.type & K_MK_TYPE_PRIVILEGED ) == K_MK_TYPE_DEFAULT ) )
    {
-      /* Trigger the rights handling routine */
+      /* Trigger the routine handling the rights errors */
       mk_handler_rightFault ( );
 
       l_result = K_MK_SYNC_RIGHT;

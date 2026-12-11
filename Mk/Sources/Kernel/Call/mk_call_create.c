@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2020 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2020-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_create.c
-* @brief Définition de la fonction mk_call_create.
-* @date 29 août 2020
+* @brief Definition of the mk_call_create function.
+* @date August 29, 2020
 *
 */
 
@@ -44,68 +44,58 @@
 
 void mk_call_create ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Si une nouvelle tâche doit être créée */
+   /* If a new task must be created */
    if ( p_mkObject->type == K_MK_SYSCALL_CREATE_TASK_FUNCTION )
    {
-      /* Création de la nouvelle tâche */
       mk_call_createTask ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si un nouveau gestionnaire d'allocation doit être créée */
+   /* Else if a new allocation manager must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_POOL_FUNCTION )
    {
-      /* Création d'un nouveau gestionnaire d'allocation */
       mk_call_createPool ( p_mkObject );
    }
 
-   /* Sinon si une nouvelle boite de messages doit être créée */
+   /* Else if a new message box must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_MAIL_FUNCTION )
    {
-      /* Création d'une nouvelle boite de messages */
       mk_call_createMail ( p_mkObject );
    }
 
-   /* Sinon si un nouveau champ d'événements doit être créée */
+   /* Else if a new event field must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_EVENT_FUNCTION )
    {
-      /* Création d'un nouveau champ d'événements */
       mk_call_createEvent ( p_mkObject );
    }
 
-   /* Sinon si un nouveau mutex doit être créée */
+   /* Else if a new mutex must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_MUTEX_FUNCTION )
    {
-      /* Création d'une nouveau mutex */
       mk_call_createMutex ( p_mkObject );
    }
 
-   /* Sinon si un nouveau sémaphore doit être créée */
+   /* Else if a new semaphore must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_SEMAPHORE_FUNCTION )
    {
-      /* Création d'un nouveau sémaphore */
       mk_call_createSemaphore ( p_mkObject );
    }
 
-   /* Sinon si une nouvelle fonction de rappel doit être créée */
+   /* Else if a new callback function must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_CALLBACK_FUNCTION )
    {
-      /* Création d'une nouvelle fonction de rappel */
       mk_call_createCallbackFunction ( p_mkObject );
    }
 
-   /* Sinon si un nouveau gestionnaire de rappel doit être créée */
+   /* Else if a new callback handler must be created */
    else if ( p_mkObject->type == K_MK_SYSCALL_CREATE_CALLBACK_HANDLER_FUNCTION )
    {
-      /* Création d'une nouveau gestionnaire de rappel */
       mk_call_createCallbackHandler ( p_mkObject );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }

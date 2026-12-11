@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_handleTask.c
-* @brief Définition de la fonction mk_call_handleTask.
-* @date 29 août 2020
+* @brief Definition of the mk_call_handleTask function.
+* @date August 29, 2020
 *
 */
 
@@ -44,82 +44,70 @@
 
 void mk_call_handleTask ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Si un changement de contexte doit être effectué */
+   /* If a context switch must be performed */
    if ( p_mkObject->type == K_MK_SYSCALL_YIELD_FUNCTION )
    {
-      /* Déclenchement d'un changement de contexte */
       mk_call_yield ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si une tâche doit être temporisée */
+   /* Else if a task must be delayed */
    else if ( p_mkObject->type == K_MK_SYSCALL_SLEEP_FUNCTION )
    {
-      /* Temporisation de la tâche courante */
       mk_call_sleep ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si un attribut d'une tâche doit être renvoyé */
+   /* Else if an attribute of a task must be returned */
    else if ( p_mkObject->type == K_MK_SYSCALL_GET_FUNCTION )
    {
-      /* Récupération d'un attribut d'une tâche */
       mk_call_getTaskAttribute ( p_mkObject );
    }
 
-   /* Sinon si le taux de charge CPU d'une tâche doit être renvoyée */
+   /* Else if the CPU load of a task must be returned */
    else if ( p_mkObject->type == K_MK_SYSCALL_GET_LOAD_FUNCTION )
    {
-      /* Récupération du taux de charge CPU de la tâche */
       mk_call_getTaskLoad ( p_mkObject );
    }
 
-   /* Sinon si un l'instance d'une tâche doit être renvoyée */
+   /* Else if the instance of a task must be returned */
    else if ( p_mkObject->type == K_MK_SYSCALL_GET_HANDLE_FUNCTION )
    {
-      /* Récupération de l'instance d'une tâche en fonction de son identifiant */
       mk_call_getTaskHandle ( p_mkObject );
    }
 
-   /* Sinon si une tâche doit être relancée */
+   /* Else if a task must be resumed */
    else if ( p_mkObject->type == K_MK_SYSCALL_RESUME_FUNCTION )
    {
-      /* Réveil d'une tâche suspendue */
       mk_call_resume ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si une tâche doit être suspendue */
+   /* Else if a task must be suspended */
    else if ( p_mkObject->type == K_MK_SYSCALL_SUSPEND_FUNCTION )
    {
-      /* Arrêt de la tâche */
       mk_call_suspend ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si une tâche doit être temporisée */
+   /* Else if a task must be delayed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELAY_FUNCTION )
    {
-      /* Temporisation de la tâche courante */
       mk_call_delay ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si la priorité d'une tâche soit être modifiée */
+   /* Else if the priority of a task must be modified */
    else if ( p_mkObject->type == K_MK_SYSCALL_PRIORITY_FUNCTION )
    {
-      /* Modification de la priorité de la tâche */
       mk_call_priority ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon si tâche doit être terminée */
+   /* Else if a task must be terminated */
    else if ( p_mkObject->type == K_MK_SYSCALL_TERMINATE_FUNCTION )
    {
-      /* Destruction de la tâche */
       mk_call_terminate ( p_mkObject, p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }

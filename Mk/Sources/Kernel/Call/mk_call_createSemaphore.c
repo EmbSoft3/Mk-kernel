@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_createSemaphore.c
-* @brief Définition de la fonction mk_call_createSemaphore.
-* @date 26 août 2020
+* @brief Definition of the mk_call_createSemaphore function.
+* @date August 26, 2020
 *
 */
 
@@ -44,43 +44,39 @@
 
 void mk_call_createSemaphore ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de sémaphore */
    T_mkSemaphore* l_semaphore = K_MK_NULL;
 
-   /* Déclaration des variables stockant les caractéristiques du sémaphore */
+   /* Retrieve the characteristics of the semaphore */
    uint32_t l_areaType = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ];
    uint32_t l_initialToken = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_INITIAL_TOKEN_NUMBER ];
    uint32_t l_currentToken = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TOKEN_NUMBER ];
 
-   /* Déclaration d'une variable stockant le niveau d'exécution de la tâche courante*/
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Actualisation de la variable de retour */
    p_mkObject->result = K_MK_OK;
 
-   /* Si une tâche non privilégiée tente de créer un sémaphore protégé */
+   /* If a non-privileged task attempts to create a protected semaphore */
    if ( ( l_right == K_MK_MODE_THREAD ) && ( ( l_areaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_PROTECTED ) )
    {
-      /* Déclenchement de la routine gérant les conflits */
+      /* Trigger the routine handling the rights errors */
       mk_handler_rightFault ( );
 
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_RIGHT;
    }
 
-   /* Sinon*/
    else
    {
-      /* Si les paramètre d'entrées sont valides */
+      /* If the input parameters are valid */
       if ( ( l_currentToken != 0 ) && ( l_initialToken <= l_currentToken ) )
       {
-         /* Allocation d'un sémaphore dans l'espace privilégié */
+         /* Allocate a semaphore in the privileged space */
          l_semaphore = mk_pool_alloc ( &g_mkSemaphorePool.pool, K_MK_POOL_CLEAR );
 
-         /* Si aucune erreur ne s'est produite */
+         /* If no error occurred */
          if ( l_semaphore != K_MK_NULL )
          {
-            /* Initialisation des attributs du sémaphore */
+            /* Initialize the attributes of the semaphore */
             l_semaphore->type = K_MK_ID_SEMAPHORE | ( l_areaType & K_MK_AREA_PROTECTED );
             l_semaphore->token = l_initialToken;
             l_semaphore->tokenNumber = l_currentToken;
@@ -88,26 +84,20 @@ void mk_call_createSemaphore ( T_mkSVCObject* p_mkObject )
             l_semaphore->createByAddr = g_mkScheduler.currentTask->owner;
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             p_mkObject->result = K_MK_ERROR_MALLOC;
          }
       }
       
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Enregistrement du résultat */
+   /* Write the result */
    p_mkObject->handle = ( T_mkAddr ) l_semaphore;
 
-   /* Retour */
    return;
 }
-

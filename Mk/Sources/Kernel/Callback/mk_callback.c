@@ -60,7 +60,7 @@ void mk_callback ( T_mkAddr p_mkParam )
       /* If no error occurred */
       if ( l_result == K_MK_OK )
       {
-         /* Determine the validity of the instances */
+         /* Check the validity of the instances */
          l_localResult = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkCallbackFunctionPool.callback [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS,
                                       sizeof ( T_mkCallback ), ( T_mkAddr ) l_message.callback );
 

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_block.c
-* @brief Définition de la fonction mk_call_block.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_block function.
+* @date June 30, 2018
 *
 */
 
@@ -44,75 +44,68 @@
 
 void mk_call_block ( T_mkSVCObject* p_mkObject, uint32_t p_mkType, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable stockant le prochain état de la tâche */
+   /* Retrieve the next task state */
    uint32_t l_state = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_NEXT_STATE ];
 
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the current task pointer */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_CURRENT ];
+   
+   /* This function is executed when a task fails to obtain a synchronization object. */
+   /* It results in blocking, which may be timed or not. */
+   /* This function must not be executed from an interrupt vector. */
 
-   /* Cette fonction est exécutée lorsqu'une tâche n'a pas réussi à obtenir un objet de synchronisation. */
-   /* Elle aboutit à un blocage pouvant être temporisé ou non. */
-   /* Cette fonction ne doit pas être exécutée depuis un vecteur d'interruption. */
-
-   /* Actualisation du statut de la tâche courante */
+   /* Update the state of the current task */
    l_task->attribute.state = K_MK_STATE_BLOCKED;
 
-   /* Enregistrement de l'adresse de l'objet de synchronisation */
+   /* Write the address of the synchronization object */
    l_task->synchro.object = p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ];
 
-   /* Configuration des attributs de la temporisation */
+   /* Configure the timeout attributes */
    l_task->tick.count = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TICK ];
    l_task->tick.timeout = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TIMEOUT ];
 
-   /* Suppression de la tâche courante de la liste des tâches prêtes à être exécutée */
+   /* Remove the current task from the list of tasks ready to be executed */
    mk_list_remove ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task, K_MK_LIST_TASK );
 
-   /* Modification du niveau de priorité si nécessaire */
+   /* Modify the priority level if necessary */
    mk_call_decreasePriority ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task->attribute.currentPriority );
 
-   /* Ajout de la tâche courante dans la liste des tâches bloquée */
+   /* Add the current task to the list of blocked tasks */
    mk_list_addPriority ( ( T_mkList* ) ( ( T_mkAddr* ) l_task->synchro.object + 3 ), l_task );
 
-   /* Si l'objet de synchronisation est une boite de messages et si la tâche doit être */
-   /* suspendue suite à la transmission du message */
+   /* If the synchronization object is a mailbox and if the task must be */
+   /* suspended following the message transmission */
    if ( ( p_mkType == K_MK_ID_MAIL ) && ( l_state == K_MK_STATE_SUSPENDED ) )
    {
-      /* Actualisation du statut de la tâche courante */
+      /* Update the state of the current task */
       l_task->attribute.state |= K_MK_STATE_SUSPENDED;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si la tâche est bloquée pour une durée précise */
+   /* If the task is blocked for a specific duration */
    if ( l_task->tick.count != K_MK_TASK_WAIT_FOREVER )
    {
-      /* Actualisation du statut de la tâche courante */
+      /* Update the state of the current task */
       l_task->attribute.state |= K_MK_STATE_DELAYED;
 
-      /* Ajout de la tâche courante dans la liste des tâches temporisées */
+      /* Add the current task to the list of delayed tasks */
       mk_list_addTimeout ( &g_mkScheduler.delayList, l_task );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si l'objet de synchronisation est un mutex, un héritage de priorité peut être nécessaire */
+   /* If the synchronization object is a mutex, priority inheritance may be necessary */
    mk_call_inherit ( l_task );
 
-   /* Déclenchement d'un changement de contexte sans condition */
+   /* Trigger a context switch */
    mk_scheduler_pend ( p_mkStatus );
 
-   /* Retour */
    return;
 }
-
-
-
-

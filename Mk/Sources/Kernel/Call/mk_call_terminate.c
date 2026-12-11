@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_terminate.c
-* @brief Définition de la fonction mk_call_terminate.
-* @date 8 juil. 2018
+* @brief Definition of the mk_call_terminate function.
+* @date July 8, 2018
 *
 */
 
@@ -44,39 +44,34 @@
 
 static T_mkCode mk_call_free ( T_mkTask* p_mkTask )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK, l_return = K_MK_OK;
 
-   /* Si la stack a été allouée dynamiquement */
+   /* If the stack has been dynamically allocated */
    if ( p_mkTask->pool != K_MK_NULL )
    {
-      /* Libération de la stack */
+      /* Free the stack */
       l_return = mk_pool_free ( p_mkTask->pool, p_mkTask->stack.end );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Libération de la tâche */
+   /* Free the task */
    l_result = mk_pool_free ( &g_mkTaskPool.pool, ( T_mkAddr ) p_mkTask );
 
-   /* Analyse des résultats */
+   /* If an error occurred */
    if ( l_return != K_MK_OK )
    {
-      /* Actualisation de la variable de retour */
       l_result = K_MK_ERROR_MALLOC;
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -88,50 +83,45 @@ static T_mkCode mk_call_free ( T_mkTask* p_mkTask )
 
 static void mk_call_unblockMutex ( T_mkMutex* p_mkMutex, T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable de retour */
    uint32_t l_syncResult;
 
-   /* Libération de l'objet de synchronisation */
+   /* Release the synchronization object */
    l_syncResult = mk_mutex_unlock ( K_MK_NULL, p_mkMutex, K_MK_NULL, K_MK_NULL, 0 );
 
-   /* Si aucune erreur ne s'est produite */
+   /* If no error occurred */
    if ( l_syncResult == K_MK_SYNC_OK )
    {
-      /* Si une tâche est en attente du mutex */
+      /* If a task is waiting for the mutex */
       if ( p_mkMutex->pendingList.current != K_MK_NULL )
       {
-         /* Synchronisation du mutex */
+         /* Synchronize the mutex */
          l_syncResult = mk_mutex_lock ( p_mkMutex->pendingList.current, p_mkMutex, K_MK_NULL, K_MK_NULL, 0 );
 
-         /* Si la tâche bloquée est synchronisée */
+         /* If the blocked task is synchronized */
          if ( l_syncResult == K_MK_SYNC_OK )
          {
-            /* Réveil de la tâche bloquée */
+            /* Wake up the blocked task */
             mk_call_wakeTask ( &p_mkMutex->pendingList, p_mkMutex->pendingList.current, p_mkStatus );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Appel du gestionnaire d'erreur */
+      /* Execute the error handler */
       mk_handler_kernelFault ( K_MK_ERROR_SYNC2, p_mkObject, p_mkStatus );
    }
 
-   /* Retour */
    return;
 }
 
@@ -143,108 +133,98 @@ static void mk_call_unblockMutex ( T_mkMutex* p_mkMutex, T_mkSVCObject* p_mkObje
 
 static T_mkCode mk_call_remove ( T_mkTask* p_mkTask, T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration d'un pointeur de liste */
    T_mkList* l_list = K_MK_NULL;
-
-   /* Déclaration d'un pointeur de mutex */
    T_mkMutex* l_mutex = ( T_mkMutex* ) p_mkTask->synchro.mutex;
 
-   /* Si la tâche qui doit être détruite est propriétaire d'un mutex */
+   /* If the task to be deleted is the owner of a mutex */
    if ( ( l_mutex != K_MK_NULL ) && ( p_mkTask == l_mutex->owner ) )
    {
-      /* La tâche ne peut pas possèder plus d'un mutex à la fois (pas d'imbrication). */
-      /* Il n'est pas nécessaire de gérer le mécanisme d'héritage de priorité car c'est la tâche qui possède le mutex */
-      /* qui hérite de la priorité des tâches en attente de l'objet. */
-      /* Le but de cette fonction est de détruire cette tâche. */
+      /* The task cannot own more than one mutex at a time (no nesting). */
+      /* It is not necessary to manage the priority inheritance mechanism because the task that owns the mutex */
+      /* inherits the priority of the tasks waiting for the object. */
+      /* The purpose of this function is to delete this task. */
 
-      /* Cependant, il faut débloquer la prochaine tâche en attente de l'objet */
+      /* However, the next task waiting for the object must be unblocked */
       mk_call_unblockMutex ( l_mutex, p_mkObject, p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si la tâche est bloquée */
+   /* If the task is blocked */
    if ( ( p_mkTask->attribute.state & K_MK_STATE_BLOCKED ) == K_MK_STATE_BLOCKED )
    {
-      /* Une tâche peut se retrouver bloquée suite aux appels systèmes suivants : */
+      /* A task can become blocked following the system calls below: */
       /* Type T_mkEvent : mk_event_wait (mk_event_modify) */
       /* Type T_mkMutex : mk_mutex_take (mk_mutex_lock) */
       /* Type T_mkSemaphore : mk_semaphore_take (mk_semaphore_lock) */
       /* Type T_mkPool : mk_pool_allocSafe (mk_pool_take) */
       /* Type T_mkMail : mk_mail_post (mk_mail_set), mk_mail_pend (mk_mail_get) */
 
-      /* Si la tâche est bloquée, il n'y a pas d'action particulière à réaliser. */
-      /* Il est juste nécessaire de retirer la tâche de la liste des tâches bloquées. */
-      /* Lors du blocage, le paramètre 'objet' est actualisé avec l'adresse de l'objet de synchronisation par la fonction. */
-      /* mk_call_block. */
+      /* If the task is blocked, there is no special action to perform. */
+      /* It is only necessary to remove the task from the list of blocked tasks. */
+      /* During blocking, the 'object' parameter is updated with the address of the synchronization object by the */
+      /* mk_call_block function. */
 
-      /* Récupération de l'adresse de la liste des tâches bloquées */
+      /* Retrieve the address of the list of blocked tasks */
       l_list = ( T_mkList* ) ( ( T_mkAddr* ) p_mkTask->synchro.object + 3 );
 
-      /* Suppression de la tâche de la liste des tâches bloquées */
+      /* Remove the task from the list of blocked tasks */
       mk_list_remove ( l_list, p_mkTask, K_MK_LIST_SYNC );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si la tâche est temporisée */
+   /* If the task is delayed */
    if ( ( p_mkTask->attribute.state & K_MK_STATE_DELAYED ) == K_MK_STATE_DELAYED )
    {
-      /* Suppression de la tâche de la liste des tâches temporisées */
+      /* Remove the task from the list of delayed tasks */
       mk_list_remove ( &g_mkScheduler.delayList, p_mkTask, K_MK_LIST_TASK );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Pour les objets de type T_mkMail et T_mkEvent, il n'y a pas d'action particulière à réaliser. */
-   /* Pour les objets de type T_mkPool et T_mkSemaphore, les tokens réservés ou les blocs de mémoire alloués par la tâche */
-   /* à détruire sont perdus et ne peuvent pas être récupérés. */
+   /* For T_mkMail and T_mkEvent objects, there is no special action to perform. */
+   /* For T_mkPool and T_mkSemaphore objects, the reserved tokens or memory blocks allocated by the task */
+   /* to be deleted are lost and cannot be recovered. */
 
-   /* Si la tâche est dans la liste des tâches prêtes à être exécutée */
+   /* If the task is in the list of tasks ready to be executed */
    if ( p_mkTask->attribute.state == K_MK_STATE_READY )
    {
-      /* Suppression de la tâche de la liste des tâches prêtes à être exécutées */
+      /* Remove the task from the list of tasks ready to be executed */
       mk_list_remove ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask, K_MK_LIST_TASK );
 
-      /* Mise à jour du niveau de priorité courant */
+      /* Update the current priority level */
       mk_call_decreasePriority ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask->attribute.currentPriority );
    }
 
-   /* Sinon si la tâche est dans l'état suspendu */
+   /* Else if the task is in the suspended state */
    else if ( p_mkTask->attribute.state == K_MK_STATE_SUSPENDED )
    {
-      /* Suppression de la tâche de la liste des tâches suspendues */
+      /* Remove the task from the list of suspended tasks */
       mk_list_remove ( &g_mkScheduler.suspendList, p_mkTask, K_MK_LIST_TASK );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Actualisation de l'état de la tâche */
+   /* Update the state of the task */
    p_mkTask->attribute.state = K_MK_STATE_DELETED;
 
-   /* Désallocation de la mémoire dynamique */
+   /* Deallocate the dynamic memory */
    l_result = mk_call_free ( p_mkTask );
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -256,40 +236,36 @@ static T_mkCode mk_call_remove ( T_mkTask* p_mkTask, T_mkSVCObject* p_mkObject, 
 
 static void mk_call_executeTerminate ( T_mkSVCObject* p_mkObject, T_mkTask* p_mkTask, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable de retour */
    T_mkCode l_result;
 
-   /* Destruction de la tâche */
+   /* Delete the task */
    l_result = mk_call_remove ( p_mkTask, p_mkObject, p_mkStatus );
 
-   /* Si la destruction n'a pas réussie */
+   /* If the deletion failed */
    if ( l_result != K_MK_OK )
    {
-      /* Appel du gestionnaire d'erreur */
+      /* Execute the error handler */
       mk_handler_kernelFault ( K_MK_ERROR_TERMINATE, p_mkObject, p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Décrémentation du nombre de tâches vivantes */
+      /* Decrement the number of alive tasks */
       g_mkScheduler.taskCounter--;
 
-      /* Si un changement de contexte doit être effectué */
+      /* If a context switch must be performed */
       if ( p_mkTask == g_mkScheduler.currentTask )
       {
-         /* Lancement d'un changement de contexte */
+         /* Trigger a context switch */
          mk_scheduler_pend ( p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Retour */
    return;
 }
 
@@ -301,42 +277,35 @@ static void mk_call_executeTerminate ( T_mkSVCObject* p_mkObject, T_mkTask* p_mk
 
 void mk_call_terminate ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'un pointeur de tâche */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Analyse des droits de la tâche qui a exécutée l'appel système */
+      /* Analyze the rights of the task that executed the system call */
       uint32_t l_right = mk_call_isProtectedTask ( l_task, p_mkStatus );
 
-      /* Si l'appel système peut être exécutée */
+      /* If the system call can be executed */
       if ( l_right == K_MK_AREA_UNPROTECTED )
       {
-         /* Exécution de la séquence de destruction de la tâche */
+         /* Execute the task deletion sequence */
          mk_call_executeTerminate ( p_mkObject, l_task, p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-
-

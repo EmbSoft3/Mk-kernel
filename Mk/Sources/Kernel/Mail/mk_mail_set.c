@@ -130,7 +130,7 @@ uint32_t mk_mail_set ( T_mkTask* p_mkTask, T_mkMailSynchro* p_mkPoster, T_mkMail
 
    if ( ( p_mkStatus == K_MK_ISR_NO ) && ( l_right == K_MK_MODE_THREAD ) && ( l_area != K_MK_AREA_UNPROTECTED ) )
    {
-      /* Trigger the rights handling routine */
+      /* Trigger the routine handling the rights errors */
       mk_handler_rightFault ( );
 
       l_result = K_MK_SYNC_RIGHT;

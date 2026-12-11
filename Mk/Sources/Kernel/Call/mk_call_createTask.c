@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_create.c
-* @brief Définition de la fonction mk_call_create.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_createTask function.
+* @date June 30, 2018
 *
 */
 
@@ -44,52 +44,50 @@
 
 static void mk_call_checkRight ( T_mkSVCObject* p_mkObject, T_mkTask* p_mkTask, uint32_t p_mkStatus )
 {
-   /* Cette fonction peut être exécutée depuis un vecteur d'interruption ou depuis une tâche en cours d'éxécution */
-   /* Le contrôle du type privilégié s'effectue de la manière suivante : */
+   /* This function can be executed from an interrupt vector or from a running task */
+   /* The privileged type is checked as follows: */
 
-   /* Si cette fonction est exécutée depuis un vecteur d'interruption, alors le type privilégié est transmis à la */
-   /* nouvelle tâche sans condition */
+   /* If this function is executed from an interrupt vector, the privileged type is transmitted to the */
+   /* new task unconditionally */
 
-   /* Sinon, le noyau attribue le type privilégié à la nouvelle tâche uniquement si la tâche courante est de type */
-   /* privilégié */
+   /* Otherwise, the kernel assigns the privileged type to the new task only if the current task is of */
+   /* privileged type */
 
-   /* La table de vérité est la suivante, avec "TACHE_COURANTE", le droit de la tâche créatrice, "TACHE_NOUVELLE", le */
-   /* droit demandé pour la nouvelle tâche, "RESULTAT", le droit attribué à la nouvelle tâche. */
+   /* The truth table is as follows, with "CURRENT_TASK", the right of the creating task, "NEW_TASK", the */
+   /* right requested for the new task, "RESULT", the right assigned to the new task. */
 
-   /* |  TACHE_COURANTE   |   ISR   |   TACHE_NOUVELLE   |      RESULTAT       | */
+   /* |   CURRENT_TASK    |   ISR   |      NEW_TASK      |       RESULT        | */
 
-   /* |  NON_PRIVILEGIE   |   NON   |   NON_PRIVILEGIE   |   NON_PRIVILEGIE    | */
-   /* |  NON_PRIVILEGIE   |   NON   |     PRIVILEGIE     |   NON_PRIVILEGIE    | */
-   /* |    PRIVILEGIE     |   NON   |   NON_PRIVILEGIE   |   NON_PRIVILEGIE    | */
-   /* |    PRIVILEGIE     |   NON   |     PRIVILEGIE     |     PRIVILEGIE      | */
+   /* |  NON_PRIVILEGED   |   NO    |   NON_PRIVILEGED   |   NON_PRIVILEGED    | */
+   /* |  NON_PRIVILEGED   |   NO    |     PRIVILEGED     |   NON_PRIVILEGED    | */
+   /* |    PRIVILEGED     |   NO    |   NON_PRIVILEGED   |   NON_PRIVILEGED    | */
+   /* |    PRIVILEGED     |   NO    |     PRIVILEGED     |     PRIVILEGED      | */
 
-   /* |  NON_PRIVILEGIE   |   OUI   |   NON_PRIVILEGIE   |   NON_PRIVILEGIE    | */
-   /* |  NON_PRIVILEGIE   |   OUI   |     PRIVILEGIE     |     PRIVILEGIE      | */
-   /* |    PRIVILEGIE     |   OUI   |   NON_PRIVILEGIE   |   NON_PRIVILEGIE    | */
-   /* |    PRIVILEGIE     |   OUI   |     PRIVILEGIE     |     PRIVILEGIE      | */
+   /* |  NON_PRIVILEGED   |   YES   |   NON_PRIVILEGED   |   NON_PRIVILEGED    | */
+   /* |  NON_PRIVILEGED   |   YES   |     PRIVILEGED     |     PRIVILEGED      | */
+   /* |    PRIVILEGED     |   YES   |   NON_PRIVILEGED   |   NON_PRIVILEGED    | */
+   /* |    PRIVILEGED     |   YES   |     PRIVILEGED     |     PRIVILEGED      | */
 
 
-   /* Récupération du niveau d'exécution de la tâche courante */
+   /* Retrieve the execution level of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Actualisation du type de la tâche */
+   /* Update the type of the task */
    p_mkTask->attribute.type = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TYPE ];
 
-   /* Si l'appel système n'a pas été déclenché par une interruption et si une tâche non privilégiée tente de créer */
-   /* une tâche priviligiée */
+   /* If the system call was not triggered from an interrupt vector and if a non-privileged task attempts to create */
+   /* a privileged task */
    if ( ( p_mkStatus == K_MK_ISR_NO ) && ( l_right == K_MK_MODE_THREAD ) )
    {
-      /* Suppression du droit priviligié */
+      /* Remove the privileged right */
       p_mkTask->attribute.type &= ( uint32_t ) ( ~K_MK_TYPE_PRIVILEGED );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -101,123 +99,105 @@ static void mk_call_checkRight ( T_mkSVCObject* p_mkObject, T_mkTask* p_mkTask, 
 
 static T_mkCode mk_call_createStack ( T_mkTask* p_mkTask, uint32_t p_mkType, uint32_t* p_mkStackAddr, uint32_t p_mkStackSize, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result = K_MK_OK;
-
-   /* Déclaration d'un pointeur de pool */
    T_mkPool* l_pool = ( T_mkPool* ) ( p_mkStackAddr );
-
-   /* Déclaration des variables de travail */
    uint32_t l_privilegedArea = 0, l_right = 0;
    uint64_t l_startAddr = 0, l_lastAddr = 0;
 
-   /* Récupération du niveau d'exécution de la tâche courante*/
+   /* Retrieve the execution level of the current task */
    l_right = _mk_scheduler_privileged ( );
 
-   /* Si la stack doit être allouée dynamiquement */
+   /* If the stack must be allocated dynamically */
    if ( ( p_mkType & K_MK_TYPE_DYNAMIC ) == K_MK_TYPE_DYNAMIC )
    {
-      /* Si une tâche non privilégiée tente d'accéder à une pool protégée */
+      /* If a non-privileged task attempts to access a protected pool */
       if ( ( p_mkStatus == K_MK_ISR_NO ) && 
            ( l_right == K_MK_MODE_THREAD ) && ( ( l_pool->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_PROTECTED ) )
       {
-         /* Déclenchement de la routine gérant les erreurs de droits */
+         /* Trigger the routine handling the rights errors */
          mk_handler_rightFault ( );
 
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_RIGHT;
       }
 
-      /* Sinon */
       else
       {
-         /* Récupération de l'adresse de la stack */
+         /* Retrieve the address of the stack */
          p_mkStackAddr = mk_pool_alloc ( l_pool, K_MK_POOL_NO_CLEAR );
 
-         /* Si l'allocation dynamique a réussi */
+         /* If the dynamic allocation succeeded */
          if ( p_mkStackAddr != K_MK_NULL )
          {
-            /* Enregistrement de l'adresse de la pool */
+            /* Write the address of the pool */
             p_mkTask->pool = l_pool;
 
-            /* Initialisation de la stack */
+            /* Initialize the stack */
             l_result = mk_stack_create ( ( T_mkStack* ) &p_mkTask->stack, p_mkType & K_MK_TYPE_FLOATING , p_mkStackAddr, l_pool->size );
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_MALLOC;
          }
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Si les paramètres sont valides */
+      /* If the parameters are valid */
       if ( ( p_mkStackAddr != K_MK_NULL ) && ( p_mkStackSize != 0 ) )
       {
-         /* Détermination des adresses de début et de fin de la stack*/
+         /* Determine the start and end addresses of the stack */
          l_startAddr = ( uint64_t ) ( uint32_t ) p_mkStackAddr;
          l_lastAddr = l_startAddr + 4 * ( ( uint64_t ) p_mkStackSize - 1 );
 
-         /* Si la taille de stack ne provoque pas un débordement de l'espace mémoire */
+         /* If the stack size does not cause an overflow of the memory space */
          if ( l_lastAddr < 0x100000000 )
          {
-            /* Récupération du type de la zone où la stack sera créée */
+            /* Retrieve the type of the area where the stack will be created */
             l_privilegedArea  = _mk_memory_isPrivilegedArea ( ( uint8_t* ) p_mkStackAddr );
             l_privilegedArea |= _mk_memory_isPrivilegedArea ( ( uint8_t* ) p_mkStackAddr + ( p_mkStackSize << 2 ) - 1 );
             
-            /* Si une tâche non privilégiée tente d'accéder à une zone privilégiée */
+            /* If a non-privileged task attempts to access a privileged area */
             if ( ( p_mkStatus == K_MK_ISR_NO ) && ( l_right == K_MK_MODE_THREAD ) && ( l_privilegedArea == K_MK_AREA_PROTECTED ) )
             {
-               /* Déclenchement de la routine gérant les erreurs de droits */
+               /* Trigger the routine handling the rights errors */
                mk_handler_rightFault ( );
 
-               /* Actualisation de la variable de retour */
                l_result = K_MK_ERROR_RIGHT;
             }
 
-            /* Sinon */
             else
             {
-               /* Initialisation de la stack */
+               /* Initialize the stack */
                l_result = mk_stack_create ( ( T_mkStack* ) &p_mkTask->stack, p_mkType & K_MK_TYPE_FLOATING , p_mkStackAddr, p_mkStackSize );
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_PARAM;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }      
    }
 
-   /* Si une erreur s'est produite */
+   /* If an error occurred */
    if ( l_result != K_MK_OK )
    {
-      /* Libération de la mémoire allouée par la tâche */
+      /* Free the memory allocated by the task */
       ( void ) mk_pool_free ( ( T_mkPool* ) &g_mkTaskPool.pool, ( T_mkAddr ) p_mkTask );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -229,131 +209,126 @@ static T_mkCode mk_call_createStack ( T_mkTask* p_mkTask, uint32_t p_mkType, uin
 
 static void mk_call_executeCreate ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable de retour */
    T_mkCode l_result;
 
-   /* Déclaration d'une variable stockant le niveau de priorité maximal de l'ordonnanceur */
+   /* Retrieve the maximum priority level of the scheduler */
    uint32_t l_priority = _mk_scheduler_priority ( );
 
-   /* Allocation d'une nouvelle tâche */
+   /* Allocate a new task */
    T_mkTask* l_task = mk_pool_alloc ( &g_mkTaskPool.pool, K_MK_POOL_CLEAR );
 
-   /* Si la tâche a été allouée */
+   /* If the task has been allocated */
    if ( l_task != K_MK_NULL )
    {
-      /* Recopie des attibuts de la tâche */
+      /* Copy the attributes of the task */
       l_task->attribute.identifier = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_ID ];
       l_task->attribute.priority = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_PRIORITY ];
       l_task->attribute.currentPriority = l_task->attribute.priority;
       l_task->attribute.state = K_MK_STATE_READY;
 
-      /* Recopie des attributs de la routine */
+      /* Copy the attributes of the routine */
       l_task->function.address = ( T_mkAddress ) _mk_call_addrToFunc ( p_mkObject->data [ K_MK_OFFSET_FUNCTION ] );
       l_task->function.argument = ( T_mkAddr ) p_mkObject->data [ K_MK_OFFSET_ARG ];
 
-      /* Configuration du pointeur d'objet */
+      /* Configure the object pointers */
       l_task->synchro.object  = K_MK_NULL;
       l_task->synchro.mutex   = K_MK_NULL;
       l_task->synchro.message = K_MK_NULL;
       l_task->synchro.event   = 0;
 
-      /* Initialisation du pointeur de pool */
+      /* Initialize the pool pointer */
       l_task->pool = K_MK_NULL;
 
-      /* Si la tâche courante possède un propriétaire et si l'appel système n'a pas été réalisé */
-      /* depuis un vecteur d'interruption */
+      /* If the current task has an owner and if the system call was not performed */
+      /* from an interrupt vector */
       if ( ( g_mkScheduler.currentTask->owner != K_MK_NULL ) && ( p_mkStatus == K_MK_ISR_NO ) )
       {
-         /* La nouvelle tâche doit possèder le même propriétaire que la tâche créatrice */
+         /* The new task must have the same owner as the creating task */
          l_task->owner = ( T_mkAddr ) g_mkScheduler.currentTask->owner;
       }
 
-      /* Sinon */
       else
       {
-         /* Configuration du propriétaire de la tâche */
+         /* Configure the owner of the task */
          l_task->owner = ( T_mkAddr ) p_mkObject->data [ K_MK_OFFSET_OWNER ];
       }
 
-      /* Configuration des pointeurs de liste "next" */
+      /* Configure the "next" list pointers */
       l_task->next [ K_MK_LIST_TASK ] = l_task;
       l_task->next [ K_MK_LIST_SYNC ] = l_task;
 
-      /* Configuration des pointeurs de liste "previous" */
+      /* Configure the "previous" list pointers */
       l_task->previous [ K_MK_LIST_TASK ] = l_task;
       l_task->previous [ K_MK_LIST_SYNC ] = l_task;
 
-      /* Configuration des données temporelles */
+      /* Configure the timing data */
       l_task->tick.count = 0;
       l_task->tick.timeout = 0;
       l_task->tick.refTime = g_mkScheduler.tickRegister;
 
-      /* Configuration des données de charge */
+      /* Configure the load data */
       l_task->load.value = 0;
       l_task->load.lastValue = 0;
 
-      /* Configuration des droits de la tâche */
+      /* Configure the rights of the task */
       mk_call_checkRight ( p_mkObject, l_task, p_mkStatus );
 
-      /* Configuration de la stack */
+      /* Configure the stack */
       l_result = mk_call_createStack ( l_task, l_task->attribute.type, p_mkObject->data [ K_MK_OFFSET_STACK_BUF ],
                                        ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_STACK_SIZE ], p_mkStatus );
 
-      /* Si la configuration de stack a réussi */
+      /* If the stack configuration succeeded */
       if ( l_result == K_MK_OK )
       {
-         /* Configuration du pointeur SVC */
+         /* Configure the SVC pointer */
          l_task->svc = l_task->stack.base - ( K_MK_SVC_OBJECT_FULL_SIZE >> 2 );
 
-         /* Initialisation du contexte de la tâche */
-         /* Le contexte peut être de deux types (flottant, non flottant). */
+         /* Initialize the context of the task */
+         /* The context can be of two types (floating, non-floating). */
          _mk_scheduler_create ( l_task, l_task->attribute.type );
 
-         /* Ajout de la tâche dans la liste ready */
+         /* Add the task to the ready list */
          mk_list_add ( &g_mkScheduler.readyList [ l_task->attribute.priority ], l_task );
 
-         /* Actualisation du registre de priorité de l'ordonnanceur */
+         /* Update the priority register of the scheduler */
          g_mkScheduler.priorityRegister |= ( uint32_t ) ( 1 << ( l_task->attribute.priority - 1 ) );
 
-         /* Incrémentation du nombre de tâche active */
+         /* Increment the number of active tasks */
          g_mkScheduler.taskCounter++;
 
-         /* Enregistrement de l'adresse de la tâche allouée */
+         /* Write the address of the allocated task */
          p_mkObject->handle = ( T_mkAddr ) l_task;
 
-         /* Si le noyau est activé, et si un changement de contexte doit être effectué */
+         /* If the kernel is started and if a context switch must be performed */
          if ( ( g_mkScheduler.statusRegister.started == 1 ) && ( l_priority < l_task->attribute.priority ) )
          {
-            /* Déclenchement d'un changement de contexte */
+            /* Trigger a context switch */
             mk_scheduler_pend ( p_mkStatus );
          }
 
-         /* Sinon */
          else
          {
-            /* Ne rien faire */
+            /* Do nothing */
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Enregistrement de l'adresse de la tâche allouée */
+         /* Reset the address of the task (the stack creation failed) */
          p_mkObject->handle = K_MK_NULL;
 
-         /* Appel du gestionnaire d'erreur */
+         /* Execute the error handler */
          mk_handler_kernelFault ( K_MK_ERROR_ALLOC_STACK, p_mkObject, p_mkStatus );
       }
    }
 
-   /* Sinon, il n'y a plus de mémoire disponible pour la création de la nouvelle tâche */
+   /* No memory is available anymore for the creation of the new task */
    else
    {
-      /* Appel du gestionnaire d'erreur */
+      /* Execute the error handler */
       mk_handler_kernelFault ( K_MK_ERROR_ALLOC_TASK, p_mkObject, p_mkStatus );
    }
 
-   /* Retour */
    return;
 }
 
@@ -365,77 +340,65 @@ static void mk_call_executeCreate ( T_mkSVCObject* p_mkObject, uint32_t p_mkStat
 
 void mk_call_createTask ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable indiquant si de la mémoire est disponible dans la pool des tâches */
    T_mkAddr l_task;
-
-   /* Déclaration d'une variable indiquant si de la mémoire est disponible dans la pool des stack */
    T_mkAddr l_stack = K_MK_NOT_NULL;
 
-   /* Déclaration d'une variable stockant l'adresse de la 'pool' associée à la tâche */
+   /* Retrieve the address of the pool associated with the task */
    T_mkPool* l_pool = p_mkObject->data [ K_MK_OFFSET_STACK_BUF ];
 
-   /* Déclaration d'une variable stockant le type de la tâche */
+   /* Retrieve the type of the task */
    uint32_t l_type = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TYPE ];
 
-   /* Actualisation de la variable de retour */
    p_mkObject->result = K_MK_OK;
 
-   /* Si la stack doit être allouée dynamiquement */
+   /* If the stack must be allocated dynamically */
    if ( ( l_pool != K_MK_NULL ) && ( l_type & K_MK_TYPE_DYNAMIC ) == K_MK_TYPE_DYNAMIC )
    {
-      /* Vérification de la validité de l'instance */
+      /* Check the validity of the address */
       p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkAreaPool.poolArea [ 0 ], 
          K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS, sizeof ( T_mkPool ), ( T_mkAddr ) l_pool );
       
-      /* Si la pool spécifiée par l'utilisateur est valide */
+      /* If the pool specified by the user is valid */
       if ( p_mkObject->result == K_MK_OK )
       {
-         /* Analyse de la quantité de mémoire disponible dans la pool de stack */
+         /* Analyze the amount of memory available in the stack pool */
          l_stack = mk_pool_available ( l_pool );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Si la pool spécifiée par l'utilisateur est valide */
+   /* If the pool specified by the user is valid */
    if ( p_mkObject->result == K_MK_OK )
    {
-      /* Analyse de la quantité de mémoire disponible dans la pool des tâches */
+      /* Analyze the amount of memory available in the task pool */
       l_task = mk_pool_available ( &g_mkTaskPool.pool );
 
-      /* Si une tâche peut être allouée dynamiquement */
+      /* If a task can be allocated dynamically */
       if ( ( l_task != K_MK_NULL ) && ( l_stack != K_MK_NULL ) )
       {
-         /* Exécution de la séquence de création de la tâche */
+         /* Execute the task creation sequence */
          mk_call_executeCreate ( p_mkObject, p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_MALLOC;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }   
 
-   /* Retour */
    return;
 }
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_sleep.c
-* @brief Définition de la fonction mk_call_sleep.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_sleep function.
+* @date June 30, 2018
 *
 */
 
@@ -44,45 +44,40 @@
 
 void mk_call_sleep ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une tâche */
+   /* Retrieve the address of the current task */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_CURRENT ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Configuration des attributs de la temporisation */
+      /* Configure the delay attributes */
       l_task->tick.count = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_TICK ];
       l_task->tick.timeout = ( uint32_t ) ( g_mkScheduler.tickRegister + l_task->tick.count );
 
-      /* Configuration des attributs de la tâche */
+      /* Configure the task attributes */
       l_task->attribute.state = K_MK_STATE_DELAYED;
 
-      /* Suppression de la tâche courante de la liste des tâches prêtes à être exécutées */
+      /* Remove the current task from the list of tasks ready to be executed */
       mk_list_remove ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task, K_MK_LIST_TASK );
 
-      /* Modification du niveau de priorité si nécessaire */
+      /* Update the priority level if necessary */
       mk_call_decreasePriority ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task->attribute.currentPriority );
 
-      /* Ajout de la tâche courante dans la liste des tâches temporisées */
+      /* Add the current task to the list of delayed tasks */
       mk_list_addTimeout ( &g_mkScheduler.delayList, l_task );
 
-      /* Déclenchement d'un changement de contexte */
+      /* Trigger a context switch */
       mk_scheduler_pend ( p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-
-

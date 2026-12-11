@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_createCallbackFunction.c
-* @brief Définition de la fonction mk_call_createCallbackFunction.
-* @date 6 sept. 2020
+* @brief Definition of the mk_call_createCallbackFunction function.
+* @date September 6, 2020
 *
 */
 
@@ -44,103 +44,85 @@
 
 void mk_call_createCallbackFunction ( T_mkSVCObject* p_mkObject )
 {
-   /* Déclaration d'un pointeur de fonction */
    T_mkCallback* l_callback = K_MK_NULL;
-
-   /* Déclaration d'une variable stockant l'indice de la fonction de rappel */
    uint32_t l_index;
-
-   /* Récupération du niveau de protection de la fonction de rappel */
+   
+   /* Retrieve the callback function protection level */
    uint32_t l_areaType = ( uint32_t ) p_mkObject->data [ K_MK_OFFSET_AREA_TYPE ];
-
-   /* Récupération de l'adresse du gestionnaire */
+   
+   /* Retrieve the handler address */
    T_mkCallbackHandler* l_handler = ( T_mkCallbackHandler* ) p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ];
-
-   /* Récupération de l'adresse de la fonction */
+   /* Retrieve the function address */
    T_mkCallbackFunction l_function = ( T_mkCallbackFunction ) _mk_call_addrToCallback ( p_mkObject->data [ K_MK_OFFSET_FUNCTION ] );
-
-   /* Récupération du niveau d'exécution de la tâche courante */
+   
+   /* Retrieve the execution rights of the current task */
    uint32_t l_right = _mk_scheduler_privileged ( );
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkCallbackHandlerPool.handler [ 0 ],
                                                 K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS, sizeof ( T_mkCallbackHandler), ( T_mkAddr ) l_handler );
 
-   /* Si les paramètres sont valides */
+   /* If the parameters are valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_handler->createByAddr != K_MK_INVALID_HANDLE ) && ( l_function != K_MK_NULL ) )
    {
-      /* Récupération de l'index de la nouvelle fonction de rappel */
+      /* Retrieve the index of the new callback function */
       l_index = _clearLeadingZero ( ( uint32_t ) ( ~ ( l_handler->identifier | K_MK_EVENT_AND | K_MK_EVENT_CLEAR ) ) );
 
-      /* Si le nombre maximal de fonctions de rappel n'a pas été alloué */
+      /* If the maximum number of callback functions has not been allocated */
       if ( l_index != 0 )
       {
-         /* Si la tâche possède un niveau de droits suffisants pour exécuter l'appel système  */
-         if ( ( l_right != K_MK_MODE_THREAD ) || ( ( l_right == K_MK_MODE_THREAD ) && 
+         /* If the task has sufficient rights to execute the system call */
+         if ( ( l_right != K_MK_MODE_THREAD ) || ( ( l_right == K_MK_MODE_THREAD ) &&
             ( ( l_handler->type & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) && ( ( l_areaType & K_MK_AREA_PROTECTED ) == K_MK_AREA_UNPROTECTED ) ) )
          {
-            /* Allocation d'une fonction de rappel dans l'espace privilégié */
+            /* Allocate a callback function in the privileged area */
             l_callback = mk_pool_alloc ( &g_mkCallbackFunctionPool.pool, K_MK_POOL_CLEAR );
 
-            /* Si aucune erreur ne s'est produite */
+            /* If no error occurred */
             if ( l_callback != K_MK_NULL )
             {
-               /* Configuration du type de la fonction de rappel */
+               /* Configure the type of the callback function */
                l_callback->type = K_MK_ID_CALLBACK_FUNCTION | ( l_areaType & K_MK_AREA_PROTECTED );
-
-               /* Ecriture de l'adresse du propriétaire de l'objet */
+               /* Write the address of the object owner */
                l_callback->createByAddr = g_mkScheduler.currentTask->owner;
-
-               /* Ecriture de l'adresse de la fonction de rappel */
+               /* Write the address of the callback function */
                l_callback->addr = _mk_call_callbackToAddr ( l_function );
-
-               /* Ecriture de l'adresse du gestionnaire de rappel */
+               /* Write the address of the callback handler */
                l_callback->handler = l_handler;
-
-               /* Attribution de l'identifiant à la fonction de rappel */
+               /* Assign the identifier to the callback function */
                l_callback->identifier = ( uint32_t ) ( 1 << ( l_index - 1 ) );
-
-               /* Actualisation du registre d'identification du gestionnaire */
+               /* Update the identification register of the handler */
                l_handler->identifier |= ( uint32_t ) ( 1 << ( l_index - 1 ) );
             }
 
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                p_mkObject->result = K_MK_ERROR_MALLOC;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Déclenchement de la routine gérant les conflits */
+            /* Trigger the routine handling the rights errors */
             mk_handler_rightFault ( );
-            
-            /* Actualisation de la variable de retour */
+
             p_mkObject->result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_MALLOC;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Enregistrement du résultat */
+   /* Write the result */
    p_mkObject->handle = ( T_mkAddr ) l_callback;
 
-   /* Retour */
    return;
 }

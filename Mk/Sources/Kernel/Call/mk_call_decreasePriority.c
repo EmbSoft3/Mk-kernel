@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_decreasePriority.c
-* @brief Définition de la fonction mk_call_decreasePriority.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_decreasePriority function.
+* @date June 30, 2018
 *
 */
 
@@ -44,21 +44,17 @@
 
 void mk_call_decreasePriority ( T_mkList* p_mkList, uint32_t p_mkPriority )
 {
-   /* Si la liste est vide */
+   /* If the list is empty */
    if ( p_mkList->current == K_MK_NULL )
    {
-      /* Actualisation du registre de priorité de l'ordonnanceur */
+      /* Update the priority register of the scheduler */
       g_mkScheduler.priorityRegister &= ( uint32_t ) ( ~ ( 1 << ( p_mkPriority - 1 ) ) );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-

@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_yield.c
-* @brief Définition de la fonction mk_call_yield.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_yield function.
+* @date June 30, 2018
 *
 */
 
@@ -44,32 +44,26 @@
 
 void mk_call_yield ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable stockant l'adresse de la tâche courante */
    T_mkTask* l_task = p_mkObject->data[ K_MK_OFFSET_TASK_CURRENT ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Actualisation de la valeur du pointeur courant */
+      /* Update the value of the current pointer */
       mk_list_switch ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task );
 
-      /* Déclenchement d'un changement de contexte */
+      /* Trigger a context switch */
       mk_scheduler_pend ( p_mkStatus );
    }
    
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }
-
-

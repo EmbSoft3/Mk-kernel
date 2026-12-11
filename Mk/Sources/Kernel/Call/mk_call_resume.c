@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_resume.c
-* @brief Définition de la fonction mk_call_resume.
-* @date 6 juil. 2018
+* @brief Definition of the mk_call_resume function.
+* @date July 6, 2018
 *
 */
 
@@ -44,48 +44,45 @@
 
 static void mk_call_executeResume ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'une variable stockant l'adresse de la tâche à relancer */
+   /* Retrieve the address of the task to resume */
    T_mkTask* l_task = p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Analyse des droits de la tâche qui a exécutée l'appel système */
+   /* Retrieve the execution rights */
    uint32_t l_result = mk_call_isProtectedTask ( l_task, p_mkStatus );
 
-   /* Si l'appel système peut être exécutée */
+   /* If the task has sufficient rights to perform the system call */
    if ( l_result == K_MK_AREA_UNPROTECTED )
    {
-      /* Configuration de l'état de la tâche */
+      /* Configure the state of the task */
       l_task->attribute.state = K_MK_STATE_READY;
 
-      /* Suppression de la tâche de la liste des tâches suspendues */
+      /* Remove the task from the list of suspended tasks */
       mk_list_remove ( &g_mkScheduler.suspendList, l_task, K_MK_LIST_TASK );
 
-      /* Ajout de la tâche dans la liste des tâches prêtes à être exécutées */
+      /* Add the task to the list of tasks ready to be executed */
       mk_list_add ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task );
 
-      /* Actualisation du niveau de priorité courant */
+      /* Update the current priority level */
       mk_call_increasePriority ( l_task->attribute.currentPriority );
 
-      /* Si un changement de contexte est nécessaire */
+      /* If a context switch is required */
       if ( l_task->attribute.currentPriority > g_mkScheduler.currentTask->attribute.currentPriority )
       {
-         /* Lançement d'un changement de contexte */
+         /* Trigger a context switch */
          mk_scheduler_pend ( p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Ne rien faire */
+         /* Do nothing */
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
 
@@ -97,38 +94,33 @@ static void mk_call_executeResume ( T_mkSVCObject* p_mkObject, uint32_t p_mkStat
 
 void mk_call_resume ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Déclaration d'un pointeur de tâche */
+   /* Retrieve the address of the task */
    T_mkTask* l_task = ( T_mkTask* ) p_mkObject->data [ K_MK_OFFSET_TASK_HANDLE ];
 
-   /* Vérification de l'alignement de l'adresse */
+   /* Check the validity of the address */
    p_mkObject->result = mk_call_isValidHandle ( ( T_mkAddr ) &g_mkTaskPool.task [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_TASKS,
                                                 sizeof ( T_mkTask ), ( T_mkAddr ) l_task );
 
-   /* Si la tâche est valide */
+   /* If the task is valid */
    if ( ( p_mkObject->result == K_MK_OK ) && ( l_task->attribute.state != K_MK_STATE_DELETED ) )
    {
-      /* Si la tâche à redémarrer est dans l'état suspendu */
+      /* If the task to resume is in the suspended state */
       if ( l_task->attribute.state == K_MK_STATE_SUSPENDED )
       {
-         /* Exécution de la séquence de redémarrage d'une tâche */
+         /* Execute the task resume sequence */
          mk_call_executeResume ( p_mkObject, p_mkStatus );
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          p_mkObject->result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Actualisation de la variable de retour */
       p_mkObject->result = K_MK_ERROR_PARAM;
    }
 
-   /* Retour */
    return;
 }

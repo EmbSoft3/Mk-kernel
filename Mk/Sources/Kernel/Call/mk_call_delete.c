@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_delete.c
-* @brief Définition de la fonction mk_call_delete.
-* @date 29 août 2020
+* @brief Definition of the mk_call_delete function.
+* @date August 29, 2020
 *
 */
 
@@ -44,26 +44,24 @@
 
 static void mk_call_wakeFromBlockedList ( T_mkAddr p_mkHandle, uint32_t p_mkStatus )
 {
-   /* Déclaration d'un pointeur de tâches*/
    T_mkTask* l_task;
 
-   /* Récupération de l'adresse de la liste des tâches bloquées */
+   /* Retrieve the address of the list of blocked tasks */
    T_mkList* l_list = ( T_mkList* ) ( ( T_mkAddr* ) p_mkHandle + 3 );
 
-   /* Tant qu'une tâche est présente dans la liste */
+   /* While a task is present in the list */
    while ( l_list->current != K_MK_NULL )
    {
-      /* Récupération de l'adresse de la tâche courante */
+      /* Retrieve the address of the current task */
       l_task = l_list->current;
 
-      /* Mise à jour des objets de synchronisation */
+      /* Update the synchronization objects */
       l_task->synchro.object = K_MK_INVALID_HANDLE;
 
-      /* Réveil de la tâche bloquée */
+      /* Wake up the blocked task */
       mk_call_wakeTask ( l_list, l_task, p_mkStatus );
    }
 
-   /* Retour */
    return;
 }
 
@@ -75,75 +73,65 @@ static void mk_call_wakeFromBlockedList ( T_mkAddr p_mkHandle, uint32_t p_mkStat
 
 static T_mkCode mk_call_deleteObject ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint32_t p_mkNumberOfObject, uint32_t p_mkObjectSize, T_mkAddr p_mkHandle, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration de variables stockant le type de l'objet de synchronisation */
    uint32_t l_type;
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    l_result = mk_call_isValidHandle ( p_mkArea, p_mkNumberOfObject, p_mkObjectSize, p_mkHandle );
 
-   /* Si le sémaphore est valide */
+   /* If the instance is valid */
    if ( l_result == K_MK_OK )
    {
-      /* Récupération du type de l'objet de synchronisation */
+      /* Retrieve the type of the synchronization object */
       l_type = mk_call_type ( p_mkHandle );
 
-      /* Si l'objet de synchronisation n'a pas été détruit */
+      /* If the synchronization object has not been destroyed */
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkHandle + 1 ) ) != K_MK_INVALID_HANDLE )
       {
-         /* Analyse des droits de la tâche qui a exécutée l'appel système */
+         /* Retrieve the execution rights */
          l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
-         /* Si l'appel système peut être exécutée */
+         /* If the task has sufficient rights to perform the system call */
          if ( l_type == K_MK_AREA_UNPROTECTED )
          {
-            /* Désallocation de l'objet de synchronisation */
+            /* Deallocate the synchronization object */
             l_result = mk_pool_free ( p_mkPool, p_mkHandle );
 
-            /* Si aucune erreur ne s'est produite */
+            /* If no error occurred */
             if ( l_result == K_MK_OK )
             {
-               /* Réveil des tâches bloquées*/
+               /* Wake up the blocked tasks */
                mk_call_wakeFromBlockedList ( ( T_mkAddr ) p_mkHandle, p_mkStatus );
                
-               /* Réinitialisation de l'objet */
-               /* Le premier mot ne doit pas être effacé car la pool a écrit */
-               /* l'adresse du prochain bloc à l'intérieur */
+               /* Reset the object */
+               /* The first word must not be erased because the pool has written */
+               /* the address of the next block inside it */
                _writeBytes ( ( void_t ) ( ( uint32_t* ) p_mkHandle + 1 ), 0xFF, p_mkObjectSize - 4 );
             }
 
-            /* Sinon */
             else
             {
-               /* Ne rien faire */
+               /* Do nothing */
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -155,34 +143,29 @@ static T_mkCode mk_call_deleteObject ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, ui
 
 static T_mkCode mk_call_deleteMail ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint32_t p_mkNumberOfObject, uint32_t p_mkObjectSize, T_mkMail* p_mkMail, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration de variables stockant le type de l'objet de synchronisation */
    uint32_t l_type;
-
-   /* Déclaration des pointeurs d'items */
    T_mkMailItem* l_previousItem = K_MK_NULL, *l_currentItem = K_MK_NULL;
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    l_result = mk_call_isValidHandle ( p_mkArea, p_mkNumberOfObject, p_mkObjectSize, ( T_mkAddr ) p_mkMail );
 
-   /* Si le sémaphore est valide */
+   /* If the message box is valid */
    if ( l_result == K_MK_OK )
    {
-      /* Si l'objet de synchronisation n'a pas été détruit */
+      /* If the synchronization object has not been destroyed */
       if ( p_mkMail->createByAddr != K_MK_INVALID_HANDLE )
       {
-         /* Récupération du type de l'objet de synchronisation */
+         /* Retrieve the type of the synchronization object */
          l_type = mk_call_type ( ( T_mkAddr ) p_mkMail );
          
-         /* Analyse des droits de la tâche qui a exécutée l'appel système */
+         /* Retrieve the execution rights */
          l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
-         /* Si l'appel système peut être exécutée */
+         /* If the task has sufficient rights to perform the system call */
          if ( l_type == K_MK_AREA_UNPROTECTED )
          {
-            /* Désallocation de la chaine d'items non utilisés */
+            /* Deallocate the chain of unused items */
             l_previousItem = p_mkMail->unused.item;
             
             while ( l_previousItem != K_MK_NULL )
@@ -192,7 +175,7 @@ static T_mkCode mk_call_deleteMail ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint
                l_previousItem = l_currentItem;
             } 
 
-            /* Désallocation de la chaine d'items utilisés */
+            /* Deallocate the chain of used items */
             l_previousItem = p_mkMail->poster.item;
             
             while ( l_previousItem != K_MK_NULL )
@@ -202,52 +185,45 @@ static T_mkCode mk_call_deleteMail ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint
                l_previousItem = l_currentItem;
             } 
             
-            /* Désallocation de l'objet de synchronisation */
+            /* Deallocate the synchronization object */
             l_result = mk_pool_free ( p_mkPool, ( T_mkAddr ) p_mkMail );
 
-            /* Si aucune erreur ne s'est produite */
+            /* If no error occurred */
             if ( l_result == K_MK_OK )
             {
-               /* Réveil des tâches bloquées */
+               /* Wake up the blocked tasks */
                mk_call_wakeFromBlockedList ( ( T_mkAddr ) &p_mkMail->poster, p_mkStatus );
                mk_call_wakeFromBlockedList ( ( T_mkAddr ) &p_mkMail->pender, p_mkStatus );
                
-               /* Réinitialisation de l'objet */
-               /* Le premier mot ne doit pas être effacé car la pool a écrit */
-               /* l'adresse du prochain bloc à l'intérieur */
+               /* Reset the object */
+               /* The first word must not be erased because the pool has written */
+               /* the address of the next block inside it */
                _writeBytes ( ( void_t ) ( ( uint32_t* ) p_mkMail + 1 ), 0xFF, p_mkObjectSize - 4 );
             }
 
-            /* Sinon */
             else
             {
-               /* Ne rien faire */
+               /* Do nothing */
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -259,97 +235,84 @@ static T_mkCode mk_call_deleteMail ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint
 
 static T_mkCode mk_call_deleteCallbackHandler ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint32_t p_mkNumberOfObject, uint32_t p_mkObjectSize, T_mkCallbackHandler* p_mkHandler, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration de variables stockant le type de l'objet de synchronisation */
    uint32_t l_type;
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    l_result = mk_call_isValidHandle ( p_mkArea, p_mkNumberOfObject, p_mkObjectSize, ( T_mkAddr ) p_mkHandler );
 
-   /* Si le sémaphore est valide */
+   /* If the callback handler is valid */
    if ( l_result == K_MK_OK )
    {
-      /* Récupération du type de l'objet de synchronisation */
+      /* Retrieve the type of the synchronization object */
       l_type = mk_call_type ( ( T_mkAddr ) p_mkHandler );
 
-      /* Si l'objet de synchronisation n'a pas été détruit */
+      /* If the synchronization object has not been destroyed */
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkHandler + 1 ) ) != K_MK_INVALID_HANDLE )
       {
-         /* Analyse des droits de la tâche qui a exécutée l'appel système */
+         /* Retrieve the execution rights */
          l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
-         /* Si l'appel système peut être exécutée */
+         /* If the task has sufficient rights to perform the system call */
          if ( l_type == K_MK_AREA_UNPROTECTED )
          {
-            /* Si plus aucune fonction de rappel n'est référencée dans le gestionnaire */
+            /* If no callback function is referenced in the handler anymore */
             if ( p_mkHandler->identifier == 0 )
             {
-               /* Destruction du champ d'événements du gestionnaire de rappel */
+               /* Destroy the event field of the callback handler */
                l_result = mk_call_deleteObject ( &g_mkEventPool.pool, ( T_mkAddr ) &g_mkEventPool.event [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS,
                                        sizeof ( T_mkEvent ), ( T_mkAddr ) p_mkHandler->event, p_mkStatus );
                
-               /* Si aucune erreur ne s'est produite */
+               /* If no error occurred */
                if ( l_result == K_MK_OK )
                {
-                  /* Désallocation de l'objet de synchronisation */
+                  /* Deallocate the synchronization object */
                   l_result = mk_pool_free ( p_mkPool, ( T_mkAddr ) p_mkHandler );
                }
 
-               /* Sinon */
                else
                {
-                  /* Ne rien faire */
+                  /* Do nothing */
                }
             
-               /* Si aucune erreur ne s'est produite */
+               /* If no error occurred */
                if ( l_result == K_MK_OK )
                {
-                  /* Réinitialisation de l'objet */
-                  /* Le premier mot ne doit pas être effacé car la pool a écrit */
-                  /* l'adresse du prochain bloc à l'intérieur */
+                  /* Reset the object */
+                  /* The first word must not be erased because the pool has written */
+                  /* the address of the next block inside it */
                   _writeBytes ( ( void_t ) ( ( uint32_t* ) p_mkHandler + 1 ), 0xFF, p_mkObjectSize - 4 );
                }
 
-               /* Sinon */
                else
                {
-                  /* Ne rien faire */
+                  /* Do nothing */
                }
             }
             
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = K_MK_ERROR_PARAM;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -361,89 +324,74 @@ static T_mkCode mk_call_deleteCallbackHandler ( T_mkPool* p_mkPool, T_mkAddr p_m
 
 static T_mkCode mk_call_deleteCallbackFunction ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint32_t p_mkNumberOfObject, uint32_t p_mkObjectSize, T_mkCallback* p_mkFunction, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration d'un variable stockant l'adresse d'un gestionnaire de rappel */
    T_mkCallbackHandler* l_handler = K_MK_NULL;
-
-   /* Déclaration d'une variable stockant la nouvelle valeur du champ identifiant les fonctions */
-   /* de rappels référencées dans un gestionnaire */
    uint32_t l_fieldId = 0;
-
-   /* Déclaration de variables stockant le type de l'objet de synchronisation */
    uint32_t l_type;
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    l_result = mk_call_isValidHandle ( p_mkArea, p_mkNumberOfObject, p_mkObjectSize, ( T_mkAddr ) p_mkFunction );
 
-   /* Si le sémaphore est valide */
+   /* If the callback function is valid */
    if ( l_result == K_MK_OK )
    {
-      /* Récupération du type de l'objet de synchronisation */
+      /* Retrieve the type of the synchronization object */
       l_type = mk_call_type ( ( T_mkAddr ) p_mkFunction );
 
-      /* Si l'objet de synchronisation n'a pas été détruit */
+      /* If the synchronization object has not been destroyed */
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkFunction + 1 ) ) != K_MK_INVALID_HANDLE )
       {
-         /* Analyse des droits de la tâche qui a exécutée l'appel système */
+         /* Retrieve the execution rights */
          l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
-         /* Si l'appel système peut être exécutée */
+         /* If the task has sufficient rights to perform the system call */
          if ( l_type == K_MK_AREA_UNPROTECTED )
          {
-            /* Récupération de l'adresse du gestionnaire de rappel */
+            /* Retrieve the address of the callback handler */
             l_handler = p_mkFunction->handler;
 
-            /* Détermination de la nouvelle valeur du champ identifiant les fonctions */
-            /* de rappels référencées dans un gestionnaire */
+            /* Determine the new value of the field identifying the callback functions */
+            /* referenced in a handler */
             l_fieldId = ( uint32_t ) ( l_handler->identifier & ( ~ p_mkFunction->identifier ) );
 
-            /* Désallocation de l'objet de synchronisation */
+            /* Deallocate the synchronization object */
             l_result = mk_pool_free ( p_mkPool, ( T_mkAddr ) p_mkFunction );
          
-            /* Si aucune erreur ne s'est produite */
+            /* If no error occurred */
             if ( l_result == K_MK_OK )
             {
-               /* Actualisation du registre d'identification du gestionnaire */
+               /* Update the identification register of the handler */
                l_handler->identifier = l_fieldId;
                
-               /* Réinitialisation de l'objet */
-               /* Le premier mot ne doit pas être effacé car la pool a écrit */
-               /* l'adresse du prochain bloc à l'intérieur */
+               /* Reset the object */
+               /* The first word must not be erased because the pool has written */
+               /* the address of the next block inside it */
                _writeBytes ( ( void_t ) ( ( uint32_t* ) p_mkFunction + 1 ), 0xFF, p_mkObjectSize - 4 );
             }
 
-            /* Sinon */
             else
             {
-               /* Ne rien faire */
+               /* Do nothing */
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -455,83 +403,71 @@ static T_mkCode mk_call_deleteCallbackFunction ( T_mkPool* p_mkPool, T_mkAddr p_
 
 static T_mkCode mk_call_deleteMutex ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uint32_t p_mkNumberOfObject, uint32_t p_mkObjectSize, T_mkMutex* p_mkMutex, uint32_t p_mkStatus )
 {
-   /* Déclaration de la variable de retour */
    T_mkCode l_result;
-
-   /* Déclaration de variables stockant le type de l'objet de synchronisation */
    uint32_t l_type;
 
-   /* Vérification de la validité de l'instance */
+   /* Check the validity of the address */
    l_result = mk_call_isValidHandle ( p_mkArea, p_mkNumberOfObject, p_mkObjectSize, ( T_mkAddr ) p_mkMutex );
 
-   /* Si le sémaphore est valide */
+   /* If the mutex is valid */
    if ( l_result == K_MK_OK )
    {
-      /* Récupération du type de l'objet de synchronisation */
+      /* Retrieve the type of the synchronization object */
       l_type = mk_call_type ( ( T_mkAddr ) p_mkMutex );
 
-      /* Si l'objet de synchronisation n'a pas été détruit */
+      /* If the synchronization object has not been destroyed */
       if ( ( T_mkAddr ) ( * ( ( uint32_t* ) p_mkMutex + 1 ) ) != K_MK_INVALID_HANDLE )
       {
-         /* Analyse des droits de la tâche qui a exécutée l'appel système */
+         /* Retrieve the execution rights */
          l_type = mk_call_isProtectedObject ( l_type, p_mkStatus );
 
-         /* Si l'appel système peut être exécutée */
+         /* If the task has sufficient rights to perform the system call */
          if ( l_type == K_MK_AREA_UNPROTECTED )
          {
-            /* Si le mutex n'est pas verrouillé */
+            /* If the mutex is not locked */
             if ( p_mkMutex->lock == 0 )
             {
-               /* Désallocation de l'objet de synchronisation */
+               /* Deallocate the synchronization object */
                l_result = mk_pool_free ( p_mkPool, ( T_mkAddr ) p_mkMutex );
             
-               /* Si aucune erreur ne s'est produite */
+               /* If no error occurred */
                if ( l_result == K_MK_OK )
                {
-                  /* Réinitialisation de l'objet */
-                  /* Le premier mot ne doit pas être effacé car la pool a écrit */
-                  /* l'adresse du prochain bloc à l'intérieur */
+                  /* Reset the object */
+                  /* The first word must not be erased because the pool has written */
+                  /* the address of the next block inside it */
                   _writeBytes ( ( void_t ) ( ( uint32_t* ) p_mkMutex + 1 ), 0xFF, p_mkObjectSize - 4 );
                }
 
-               /* Sinon */
                else
                {
-                  /* Ne rien faire */
+                  /* Do nothing */
                }
             }
             
-            /* Sinon */
             else
             {
-               /* Actualisation de la variable de retour */
                l_result = K_MK_ERROR_PARAM;
             }
          }
 
-         /* Sinon */
          else
          {
-            /* Actualisation de la variable de retour */
             l_result = K_MK_ERROR_RIGHT;
          }
       }
 
-      /* Sinon */
       else
       {
-         /* Actualisation de la variable de retour */
          l_result = K_MK_ERROR_PARAM;
       }
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return ( l_result );
 }
 
@@ -543,70 +479,60 @@ static T_mkCode mk_call_deleteMutex ( T_mkPool* p_mkPool, T_mkAddr p_mkArea, uin
 
 void mk_call_delete ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
 {
-   /* Si un gestionnaire d'allocation doit être détruit */
+   /* If a pool must be destroyed */
    if ( p_mkObject->type == K_MK_SYSCALL_DELETE_POOL_FUNCTION )
    {
-      /* Destruction du gestionnaire d'allocation */
       p_mkObject->result = mk_call_deleteObject ( &g_mkAreaPool.pool, ( T_mkAddr ) &g_mkAreaPool.poolArea [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_POOLS,
                            sizeof ( T_mkPool ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon si une boite de messages doit être détruite */
+   /* Else if a message box must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_MAIL_FUNCTION )
    {
-      /* Destruction de la boite de messages */
       p_mkObject->result = mk_call_deleteMail ( &g_mkMailPool.pool, ( T_mkAddr ) &g_mkMailPool.mail [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_MAILS,
                            sizeof ( T_mkMail ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon si un champ d'événements doit être détruit */
+   /* Else if an event field must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_EVENT_FUNCTION )
    {
-      /* Destruction du champ d'événements */
       p_mkObject->result = mk_call_deleteObject ( &g_mkEventPool.pool, ( T_mkAddr ) &g_mkEventPool.event [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_EVENTS,
                            sizeof ( T_mkEvent ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon si un mutex doit être détruit */
+   /* Else if a mutex must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_MUTEX_FUNCTION )
    {
-      /* Destruction du mutex */
       p_mkObject->result = mk_call_deleteMutex ( &g_mkMutexPool.pool, ( T_mkAddr ) &g_mkMutexPool.mutex [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_MUTEX,
                            sizeof ( T_mkMutex ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon si un sémaphore doit être détruit */
+   /* Else if a semaphore must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_SEMAPHORE_FUNCTION )
    {
-      /* Destruction du sémaphore */
       p_mkObject->result = mk_call_deleteObject ( &g_mkSemaphorePool.pool, ( T_mkAddr ) &g_mkSemaphorePool.semaphore [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_SEMAPHORES,
                            sizeof ( T_mkSemaphore ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon si un gestionnaire de rappel doit être détruit */
+   /* Else if a callback handler must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_CALLBACK_HANDLER_FUNCTION )
    {
-      /* Destruction du gestionnaire de rappel */
       p_mkObject->result = mk_call_deleteCallbackHandler ( &g_mkCallbackHandlerPool.pool, ( T_mkAddr ) &g_mkCallbackHandlerPool.handler [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_HANDLERS,
                             sizeof ( T_mkCallbackHandler ), p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
 
    }
 
-   /* Sinon si une fonction de rappel doit être détruite */
+   /* Else if a callback function must be destroyed */
    else if ( p_mkObject->type == K_MK_SYSCALL_DELETE_CALLBACK_FUNCTION )
    {
-      /* Destruction de la fonction de rappel */
       p_mkObject->result = mk_call_deleteCallbackFunction ( &g_mkCallbackFunctionPool.pool, ( T_mkAddr ) &g_mkCallbackFunctionPool.callback [ 0 ], K_MK_SCHEDULER_MAX_NUMBER_OF_CALLBACK_FUNCTIONS,
                            sizeof ( T_mkCallback ), ( T_mkAddr ) p_mkObject->data [ K_MK_OFFSET_SYNC_HANDLE ], p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-

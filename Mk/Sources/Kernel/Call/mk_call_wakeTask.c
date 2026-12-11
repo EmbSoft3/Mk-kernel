@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2024 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2024-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_wakeTask.c
-* @brief Définition de la fonction mk_call_wakeTask.
-* @date 17 mars 2024
+* @brief Definition of the mk_call_wakeTask function.
+* @date March 17, 2024
 *
 */
 
@@ -44,44 +44,41 @@
 
 void mk_call_wakeTask ( T_mkList* p_mkList, T_mkTask* p_mkTask, uint32_t p_mkStatus )
 {
-   /* Si la tâche la plus prioritaire a été temporisée */
+   /* If the task has been delayed */
    if ( ( p_mkTask->attribute.state & K_MK_STATE_DELAYED ) == K_MK_STATE_DELAYED )
    {
-     /* Suppression de la tâche de la liste temporisées */
+     /* Remove the task from the delayed list */
      mk_list_remove ( &g_mkScheduler.delayList, p_mkTask, K_MK_LIST_TASK );
    }
 
-   /* Sinon */
    else
    {
-     /* Ne rien faire */
+     /* Do nothing */
    }
 
-   /* Ajout de la tâche dans la liste des tâches prêtes à être exécutées */
+   /* Add the task to the list of tasks ready to be executed */
    mk_list_add ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask );
 
-   /* Actualisation du niveau de priorité */
+   /* Update the priority level */
    mk_call_increasePriority ( p_mkTask->attribute.currentPriority );
 
-   /* Suppression de la tâche de la liste des tâches bloquées */
+   /* Remove the task from the list of blocked tasks */
    mk_list_remove ( p_mkList, p_mkTask, K_MK_LIST_SYNC );
 
-   /* Actualisation de l'état de la tâche */
+   /* Update the state of the task */
    p_mkTask->attribute.state = K_MK_STATE_READY;
 
-   /* Si la priorité de la tâche réveillée est supérieure à la tâche courante */
+   /* If the priority of the woken task is higher than that of the current task */
    if ( p_mkTask->attribute.currentPriority > g_mkScheduler.currentTask->attribute.currentPriority )
    {
-     /* Déclenchement d'un changement de contexte */
+     /* Trigger a context switch */
      mk_scheduler_pend ( p_mkStatus );
    }
 
-   /* Sinon */
    else
    {
-     /* Ne rien faire */
+     /* Do nothing */
    }
 
-   /* Retour */
    return;
 }

@@ -1,6 +1,6 @@
 /**
 *
-* @copyright Copyright (C) 2018 RENARD Mathieu. All rights reserved.
+* @copyright Copyright (C) 2018-2026 RENARD Mathieu. All rights reserved.
 *
 * This file is part of Mk.
 *
@@ -29,8 +29,8 @@
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
 * @file mk_call_swapList.c
-* @brief Définition de la fonction mk_call_swapList.
-* @date 30 juin 2018
+* @brief Definition of the mk_call_swapList function.
+* @date June 30, 2018
 *
 */
 
@@ -44,34 +44,29 @@
 
 void mk_call_swapList ( T_mkTask* p_mkOwner, uint32_t p_mkNewPriority )
 {
-   /* Déclaration d'une variable qui stocke l'ancienne priorité de la tâche courante */
    uint32_t l_mkOldPriority = p_mkOwner->attribute.currentPriority;
 
-   /* Modification de la priorité courante de la tâche */
+   /* Modify the current priority of the task */
    p_mkOwner->attribute.currentPriority = p_mkNewPriority;
 
-   /* Si l'état de la tâche est prête à être exécutée */
+   /* If the state of the task is ready to be executed */
    if ( ( p_mkOwner->attribute.state & K_MK_STATE_READY ) == K_MK_STATE_READY )
    {
-      /* Permutation de la liste où doit être stocké la tâche */
+      /* Swap the list where the task must be stored */
       mk_call_swapToReadyList ( p_mkOwner, l_mkOldPriority, p_mkNewPriority );
    }
 
-   /* Sinon si l'état de la tâche propriétaire est bloquée */
+   /* Else if the state of the owner task is blocked */
    else if ( ( p_mkOwner->attribute.state & K_MK_STATE_BLOCKED ) == K_MK_STATE_BLOCKED )
    {
-      /* Modification de l'emplaçement de la tâche dans la liste bloquée */
+      /* Modify the position of the task in the blocked list */
       mk_call_swapToBlockedList ( ( T_mkList* ) ( ( T_mkAddr* ) p_mkOwner->synchro.object + 3 ), p_mkOwner );
    }
 
-   /* Sinon */
    else
    {
-      /* Ne rien faire */
+      /* Do nothing */
    }
 
-   /* Retour */
    return;
 }
-
-
