@@ -62,10 +62,10 @@ void mk_call_sleep ( T_mkSVCObject* p_mkObject, uint32_t p_mkStatus )
       l_task->attribute.state = K_MK_STATE_DELAYED;
 
       /* Suppression de la tâche courante de la liste des tâches prêtes à être exécutées */
-      mk_list_remove ( &g_mkScheduler.readyList [ l_task->attribute.priority ], l_task, K_MK_LIST_TASK );
+      mk_list_remove ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task, K_MK_LIST_TASK );
 
       /* Modification du niveau de priorité si nécessaire */
-      mk_call_decreasePriority ( &g_mkScheduler.readyList [ l_task->attribute.priority ], l_task->attribute.priority );
+      mk_call_decreasePriority ( &g_mkScheduler.readyList [ l_task->attribute.currentPriority ], l_task->attribute.currentPriority );
 
       /* Ajout de la tâche courante dans la liste des tâches temporisées */
       mk_list_addTimeout ( &g_mkScheduler.delayList, l_task );

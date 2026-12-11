@@ -53,10 +53,10 @@ static void mk_call_executeDelay ( T_mkTask* p_mkTask, uint32_t p_mkTick, uint32
    p_mkTask->attribute.state = K_MK_STATE_DELAYED;
 
    /* Suppression de la tâche courante de la liste des tâches prêtes à être exécutées */
-   mk_list_remove ( &g_mkScheduler.readyList [ p_mkTask->attribute.priority ], p_mkTask, K_MK_LIST_TASK );
+   mk_list_remove ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask, K_MK_LIST_TASK );
 
    /* Modification du niveau de priorité si nécessaire */
-   mk_call_decreasePriority ( &g_mkScheduler.readyList [ p_mkTask->attribute.priority ], p_mkTask->attribute.priority );
+   mk_call_decreasePriority ( &g_mkScheduler.readyList [ p_mkTask->attribute.currentPriority ], p_mkTask->attribute.currentPriority );
 
    /* Ajout de la tâche courante dans la liste des tâches temporisées */
    mk_list_addTimeout ( &g_mkScheduler.delayList, p_mkTask );
