@@ -28,14 +28,14 @@
 * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
 * ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 *
-* @file mk_peripheral_api.h
+* @file mk_peripheral.h
 * @brief Ce fichier contient les directives 'include' utilisées.
 * @date 18 févr. 2024
 *
 */
 
-#ifndef MK_PERIPHERAL_API_H
-#define MK_PERIPHERAL_API_H
+#ifndef MK_PERIPHERAL_H
+#define MK_PERIPHERAL_H
 
 /**
  *

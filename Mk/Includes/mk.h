@@ -42,7 +42,7 @@
  */
 
 #include "mk_types.h"
-#include "mk_peripheral_api.h"
+#include "mk_peripheral.h"
 
 /**
  *
